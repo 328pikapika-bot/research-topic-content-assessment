@@ -192,7 +192,13 @@
 .task-detail-page .modern-stage-output .comparison-evidence-detail blockquote{font-size:15px;line-height:1.8;background:transparent}
 .task-detail-page .modern-stage-output .comparison-evidence-detail small{font-size:13px}
 .task-detail-page .modern-nine-fields__grid p{font-size:15px}
-.task-detail-page .assessment-dimension>p{white-space:pre-line;font-size:15px;line-height:1.9;color:#334155}
+.task-detail-page .assessment-dimension>p{white-space:pre-line;font-size:15px;line-height:1.9;color:#334155;text-indent:2em}
+.task-detail-page .assessment-comparison-section>p,.task-detail-page .assessment-comparison-prose>p,.task-detail-page .assessment-comparison-source>p,.task-detail-page .assessment-research-synthesis{text-indent:2em}
+.task-detail-page .assessment-prose{white-space:pre-line;overflow-wrap:anywhere;text-indent:2em}
+.task-detail-page .modern-task-input>p,.task-detail-page .modern-nine-fields__grid p,.task-detail-page .assessment-observations p,.task-detail-page .assessment-requirements p{text-indent:2em}
+.task-detail-page .assessment-point>p,.task-detail-page .assessment-dimension details p,.task-detail-page .assessment-trend-analysis p{white-space:pre-line;text-indent:2em}
+.task-detail-page .modern-stage-output details>article>p.assessment-prose{margin:8px 0;font-size:15px;line-height:1.9;color:#334155}
+.task-detail-page .detail-report-summary .modern-summary-card__text{line-height:1.9}
 .task-detail-page .assessment-evaluation-pending{font-size:15px;line-height:1.8;color:#69768a}
 @media(max-width:480px){
   .task-detail-page .modern-artifact-section{padding-top:20px;margin-top:20px}

@@ -57,7 +57,7 @@ test('material intake stays active while point extraction runs, and the notice u
   assert.equal(steps[0].status, 'running')
   assert.equal(steps[0].duration_seconds, 12)
   const notice = stageRunPresentation(steps, traces, 'claim_extraction', 'running')
-  assert.match(notice.title, /材料解析.*12秒/)
+  assert.match(notice.title, /需求解析.*12秒/)
   assert.match(notice.description, /材料已读取.*提取研究要点/)
   assert.match(notice.reference, /参考耗时约10–90秒/)
   assert.equal(stageRunPresentation(steps, traces, 'claim_extraction', 'awaiting_clarification'), null)

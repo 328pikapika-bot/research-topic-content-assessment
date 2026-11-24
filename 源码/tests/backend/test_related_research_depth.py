@@ -287,10 +287,54 @@ def test_comparison_stage_uses_selected_context_and_pushes_before_repair(monkeyp
 
     graph._request_model_json, graph._emit_stage_update = request, update
     asyncio.run(graph._comparison_stage(state))
-    assert [e[0] for e in events] == ["call", "update", "call", "update"]
+    # The accepted point is visible before repair; the scheduler also publishes
+    # its final progress checkpoint after that repair finishes.
+    assert [e[0] for e in events] == ["call", "update", "call", "update", "update"]
     assert "material_passages" in events[0][1] and "记录实验温度和流量" in events[0][1]
     assert events[1][1]["reader_research_analyses"]["C1"]["material_summary"]
     assert state.output_json["reader_comparisons"]["C1"]["E1"]["similarity"]
+
+
+def test_budget_resume_reuses_comparison_response_and_only_finishes_its_repair(monkeypatch):
+    from app.agents.content_assessment import analysis_execution as execution
+    monkeypatch.setattr(graph_module, "CONTENT_ASSESSMENT_LLM_ENABLED", True)
+    monkeypatch.setattr(execution, "stage_budget_seconds", lambda: .03)
+    state, claim, source = example()
+    graph, calls = ContentAssessmentGraph(), []
+    graph._comparison = lambda _: None
+    graph._comparison_evidence_for_claim = lambda *_: [source]
+
+    async def initial_then_slow_repair(local, **kwargs):
+        calls.append(kwargs["user_prompt"])
+        if len(calls) == 1:
+            return {"links": [{"claim_id": "C1", "evidence_id": "E1",
+                "reader_comparison": {"similarity": [contact(state, source, "两者都关注TEER测量。")]} }],
+                "decisions": [{"claim_id": "C1", "label": "证据不足"}],
+                "reader_analysis": synthesis(state, source)}
+        await asyncio.sleep(10)
+
+    graph._request_model_json = initial_then_slow_repair
+    response = asyncio.run(graph._make_stage_node("comparison")({"payload": state.model_dump()}))
+    saved = ContentAssessmentState.model_validate(response["payload"])
+    assert saved.confirmation.reason == "analysis_budget"
+    assert saved.output_json["comparison_completion"]["C1"]["initial_received"]
+    accepted = copy.deepcopy(saved.output_json["reader_research_analyses"]["C1"]["material_summary"])
+    async def finish(local, **kwargs):
+        calls.append(kwargs["user_prompt"])
+        return {"links": [{"claim_id": "C1", "evidence_id": "E1",
+                "reader_comparison": {"similarity": [contact(state, source)]}}]}
+    graph._request_model_json = finish
+    monkeypatch.setattr(execution, "stage_budget_seconds", lambda: 1)
+    saved.confirmation.needed = False
+    response = asyncio.run(graph._make_stage_node("comparison")({"payload": saved.model_dump()}))
+    restored = ContentAssessmentState.model_validate(response["payload"])
+    assert len(calls) == 3  # initial, interrupted repair, resumed repair
+    assert restored.output_json["reader_research_analyses"]["C1"]["material_summary"] == accepted
+    assert len(restored.output_json["_model_comparison"]["decisions"]) == 1
+    assert restored.output_json["comparison_completion"]["C1"]["status"] == "completed"
+    assert restored.output_json["reader_comparisons"]["C1"]["E1"]["similarity"]
+    asyncio.run(graph._comparison_stage(restored))
+    assert len(calls) == 3
 
 
 def test_summary_only_model_reply_is_accepted(monkeypatch):

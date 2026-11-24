@@ -219,7 +219,70 @@ def test_saved_complete_point_is_emitted_before_next_point_finishes(monkeypatch)
     asyncio.run(evaluate_points(graph, state))
     assert seen[0][0]["C1"]["status"] == "completed"
     assert "C2" not in seen[0][0]
-    assert [row[1] for row in seen] == [1, 2]
+    counts = [row[1] for row in seen]
+    assert counts == sorted(counts) and set(counts) == {1, 2}
+    assert seen[-1][0]["C2"]["status"] == "completed"
+
+
+def test_parallel_evaluations_overlap_and_keep_each_source_with_its_point(monkeypatch):
+    import json
+    state, graph = material(), ContentAssessmentGraph()
+    state.claims += [state.claims[0].model_copy(update={"claim_id": f"C{i}"}) for i in (2, 3)]
+    state.evidence_records = [state.evidence_records[0].model_copy(update={"evidence_id": f"E{i}"}) for i in (1, 2, 3)]
+    busy, peak = 0, 0
+
+    async def request(local, **kwargs):
+        nonlocal busy, peak
+        prompt = kwargs["user_prompt"]
+        if "逐段核对下面评议" in prompt:
+            return {"checked": True, "replacements": []}
+        packet = json.loads(prompt.splitlines()[-1])
+        cid = packet["point"]["id"]
+        busy += 1
+        peak = max(peak, busy)
+        await asyncio.sleep(.03 if cid == "C1" else .005)
+        busy -= 1
+        return {"evaluations": [{**row, "evidence_ids": ["E" + cid[1:]]} for row in paragraphs()]}
+
+    monkeypatch.setattr(graph, "_request_model_json", request)
+    asyncio.run(evaluate_points(graph, state))
+    assert peak == 3
+    for cid, rows in state.output_json["reader_point_evaluations"].items():
+        assert all(row["evidence_ids"] == ["E" + cid[1:]] for row in rows)
+        assert state.output_json["reader_evaluation_completion"][cid]["status"] == "completed"
+
+
+def test_budget_pause_during_review_reuses_exact_draft_on_continue(monkeypatch):
+    from app.agents.content_assessment import analysis_execution as execution
+    state, graph = material(), ContentAssessmentGraph()
+    calls = []
+
+    async def slow_review(local, **kwargs):
+        calls.append("review" if "逐段核对下面评议" in kwargs["user_prompt"] else "write")
+        if calls[-1] == "review":
+            await asyncio.sleep(10)
+        return {"evaluations": paragraphs()}
+
+    monkeypatch.setattr(graph, "_request_model_json", slow_review)
+    monkeypatch.setattr(graph, "_assessment_stage", lambda _: None)
+    monkeypatch.setattr(execution, "stage_budget_seconds", lambda: .03)
+    paused = asyncio.run(graph._make_stage_node("assessment")({"payload": state.model_dump()}))
+    restored = ContentAssessmentState.model_validate(paused["payload"])
+    assert restored.confirmation.reason == "analysis_budget"
+    assert restored.output_json["reader_evaluation_drafts"]["C1"]["candidates"]
+    assert not restored.output_json["reader_point_evaluations"]
+    async def finish_review(local, **kwargs):
+        assert "逐段核对下面评议" in kwargs["user_prompt"]  # Do not generate a second draft.
+        calls.append("review")
+        return {"checked": True, "replacements": []}
+    monkeypatch.setattr(graph, "_request_model_json", finish_review)
+    monkeypatch.setattr(execution, "stage_budget_seconds", lambda: 1)
+    restored.confirmation.needed = False
+    result = asyncio.run(graph._make_stage_node("assessment")({"payload": restored.model_dump()}))
+    completed = ContentAssessmentState.model_validate(result["payload"])
+    assert completed.output_json["reader_evaluation_completion"]["C1"]["status"] == "completed"
+    assert not completed.output_json["reader_evaluation_drafts"]
+    assert calls == ["write", "review", "review"]
 
 
 def test_report_reuses_stage_evaluations_even_if_editor_tries_to_replace_them(monkeypatch):
@@ -297,3 +360,34 @@ def test_report_fills_only_missing_stage_dimensions_and_preserves_accepted_rows(
     assert generated in rows
     assert len([row for row in rows if row["dimension"] == "innovation"]) == 1
     assert len([row for row in rows if row["dimension"] == "advancedness"]) == 1
+
+
+def test_review_outage_retains_exact_draft_and_resume_only_reviews(monkeypatch):
+    state, graph = material(), ContentAssessmentGraph()
+    generated = copy.deepcopy(paragraphs())
+    calls = []
+    online = False
+
+    async def request(_state, **kwargs):
+        prompt = kwargs["user_prompt"]
+        if "逐段核对下面评议" in prompt:
+            calls.append("review")
+            return {"checked": True, "replacements": []} if online else None
+        calls.append("generation")
+        return {"evaluations": copy.deepcopy(generated)}
+
+    monkeypatch.setattr(graph, "_request_model_json", request)
+    monkeypatch.setattr(graph, "_assessment_stage", lambda s: None)
+    asyncio.run(graph._assessment_analysis(state))
+    assert state.current_stage == "failed"
+    assert state.resume_from_stage == "assessment"
+    assert state.output_json["reader_evaluation_drafts"]["C1"]["candidates"] == generated
+    assert state.output_json["reader_evaluation_completion"]["C1"]["reason"] == "review_protocol"
+    assert calls == ["generation", "review", "review"]
+
+    online = True
+    asyncio.run(evaluate_points(graph, state))
+    assert calls == ["generation", "review", "review", "review"]
+    assert state.output_json["reader_point_evaluations"]["C1"] == generated
+    assert state.output_json["reader_evaluation_completion"]["C1"]["status"] == "completed"
+    assert "C1" not in state.output_json["reader_evaluation_drafts"]

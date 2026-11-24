@@ -61,10 +61,12 @@ def test_context_only_candidate_shows_cited_background_without_claiming_support(
     candidate = TopicCandidate(candidate_id="C1", title="方法比较", research_question="如何比较两种方法？", evidence_ids=["E1"],
                                evidence_links=[CandidateEvidenceLink(link_id="C1:E1", candidate_id="C1",
                                    evidence_id="E1", relation="context")])
-    candidate.reader_content = TopicSelectionAgent._normalize_candidate_reader_content(candidate, {}, state)
-    assert candidate.reader_content["background_summary"]["evidence_ids"] == ["E1"]
+    candidate.reader_content = TopicSelectionAgent._normalize_candidate_reader_content(candidate, {
+        "background_summary": {"statements": [{"text": "该研究比较了不同方法在相近问题中的应用，提供了对照设计思路，可供本题设置统一的比较条件。", "evidence_ids": ["E1"]}]}
+    }, state)
+    assert candidate.reader_content["literature_review"][0]["evidence_ids"] == ["E1"]
     fields = candidate_reader_report_fields(candidate, {"E1": 1})
-    assert next(field["value"] for field in fields if field["label"] == "相关文献").endswith("[1]")
+    assert next(field["value"] for field in fields if field["label"] == "文献依据综述").endswith("[1]")
     assert not any(field["label"] == "文献依据" for field in fields)
 
 

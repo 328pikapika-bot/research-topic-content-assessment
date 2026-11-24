@@ -46,7 +46,7 @@ def evaluation_dimensions(kind):
 def chapter_definitions(kind):
     """Single source of titles, subheadings and prompt dimensions for V6."""
     dimensions = {
-        "scope": [("object", "评估对象与材料版本"), ("purpose", "评估目的与核心问题"),
+        "scope": [("object", "评估对象与材料范围"), ("purpose", "评估目的与核心问题"),
                   ("sources", "评估范围和证据来源"), ("principles", "评价原则与术语说明"),
                   ("limits", "结论适用范围与限制")],
         "object": [("background", "材料背景"), ("content", "研究内容、技术路线或条款结构"),
@@ -75,7 +75,9 @@ def chapter_definitions(kind):
 
 def compose_research_report(state):
     from .report_composition import refresh_section, material_sources, STATUS
-    from .scholarly_report import point_title, reader_prose, selected_sources
+    from .scholarly_report import (
+        point_title, reader_claim_fields, reader_field_value, reader_prose, selected_sources,
+    )
 
     kind = state.report_preferences.resolved_artifact_type
     definitions = chapter_definitions(kind)
@@ -92,7 +94,8 @@ def compose_research_report(state):
     def table(key, dimension, headers, rows, ids=()):
         if rows:
             def cell(value):
-                return str(value or "未提供").replace("|", "／").replace("\n", " ")
+                clean = reader_field_value(value) if isinstance(value, str) else value
+                return str(clean or "—").replace("|", "／").replace("\n", " ")
             text = "| " + " | ".join(headers) + " |\n| " + " | ".join("---" for _ in headers) + " |\n"
             text += "\n".join("| " + " | ".join(cell(v) for v in row) + " |" for row in rows)
             add(key, dimension, text, ids, block_kind="table")
@@ -102,17 +105,20 @@ def compose_research_report(state):
     materials = material_sources(state)
     drafts = state.output_json.get("scholarly_drafts", {})
     label = {"paper": "论文", "project": "项目", "guideline": "指南"}.get(kind, "研究材料")
-    boundary = profile.scope_boundary or state.boundary_matrix.evidence_boundary or "本次提交材料及实际引用的外部证据"
-    date = state.boundary_matrix.time_boundary or "以封面所列资料截止日期为准"
-    add("executive", "", f"评估对象为“{profile.assessment_object or profile.title}”，材料类型为{label}。"
-        f"评估目的为{profile.assessment_goal}，范围为{boundary}。材料目标、材料自述结果与外部文献结果分别评价。")
+    assessment_object = reader_field_value(profile.assessment_object) or reader_field_value(profile.title) or "用户提交的研究材料"
+    assessment_goal = reader_field_value(profile.assessment_goal)
+    boundary = reader_field_value(profile.scope_boundary) or reader_field_value(state.boundary_matrix.evidence_boundary) or "本次提交材料及实际引用的外部证据"
+    date = reader_field_value(state.boundary_matrix.time_boundary) or "以封面所列资料截止日期为准"
+    purpose = f"评估目的为{assessment_goal}" if assessment_goal else "围绕材料中的研究内容、相关文献及可验证依据开展评估"
+    add("executive", "", f"评估对象为“{assessment_object}”，材料类型为{label}。"
+        f"{purpose}，范围为{boundary}。材料目标、材料自述结果与外部文献结果分别评价。")
     for row in state.output_json.get("scholarly_summary", []):
         add("executive", "", row["text"], [eid for eid in row.get("evidence_ids", []) if eid in records])
-    add("scope", "object", profile.assessment_object or profile.title or "用户提交的研究材料")
-    table("scope", "object", ["材料", "版本或内容依据"],
-          [[d.name, d.content_hash or "材料未标注版本"] for d in profile.document_records]
-          or [[m.name, m.content_hash or "材料未标注版本"] for m in materials])
-    add("scope", "purpose", profile.assessment_goal)
+    add("scope", "object", assessment_object)
+    material_records = list(profile.document_records) or materials
+    material_names = [reader_field_value(record.name) for record in material_records if reader_field_value(record.name)]
+    table("scope", "object", ["评估材料"], [[name] for name in material_names])
+    add("scope", "purpose", assessment_goal)
     add("scope", "sources", f"范围：{boundary}。时间范围：{date}。检索来源和策略详见附录A。")
     add("scope", "principles", "创新性考察方法、结构、机制或应用方式的新增贡献；前沿性考察与当前研究问题的关联；"
         "先进性须基于可比较的对象、单位、基线和实验条件。检索未命中不构成原创证明。")
@@ -121,11 +127,14 @@ def compose_research_report(state):
     if limitations.get("claim_ids"):
         names = "、".join(point_title(c) for c in state.claims if c.claim_id in limitations["claim_ids"])
         add("scope", "limits", limitations["message"] + "涉及要点：" + names + "。")
-    add("object", "background", state.nine_fields.research_direction or profile.research_domain)
-    add("object", "content", state.nine_fields.research_content or state.nine_fields.technical_route
-        or profile.scope_summary or "以下按材料中的独立要点呈现其研究内容。")
+    add("object", "background", reader_field_value(state.nine_fields.research_direction)
+        or reader_field_value(profile.research_domain))
+    add("object", "content", reader_field_value(state.nine_fields.research_content)
+        or reader_field_value(state.nine_fields.technical_route)
+        or reader_field_value(profile.scope_summary) or "以下按材料中的独立要点呈现其研究内容。")
     table("object", "status", ["内容状态", "材料中的要点"],
-          [[STATUS.get(c.assertion_type, "状态待确认"), point_title(c)] for c in state.claims])
+          [["" if STATUS.get(c.assertion_type) == "状态待确认" else STATUS.get(c.assertion_type, ""), point_title(c)]
+           for c in state.claims])
     add("object", "scope", "、".join(point_title(c) for c in state.claims) or "当前材料未形成可独立评估的要点。")
     from .report_methods import representative_evidence_ids, structured_method_rows
     methods = state.output_json.get("scholarly_methods") or structured_method_rows(state)
@@ -146,13 +155,18 @@ def compose_research_report(state):
         allowed = {e.evidence_id for e in selected_sources(state, claim)}
         point = drafts.get(cid, {})
         add("object", "points", name, cid=cid, block_kind="heading")
-        add("object", "points", STATUS.get(claim.assertion_type, "材料陈述") + "：" + claim.text, cid=cid)
+        status = STATUS.get(claim.assertion_type, "")
+        if status == "状态待确认":
+            status = ""
+        claim_text = reader_field_value(claim.text)
+        add("object", "points", (status + "：" if status else "") + claim_text, cid=cid)
         shown = set()
+        claim_fields = reader_claim_fields(claim)
         for field, title in (("object", "研究对象"), ("method", "研究方法或拟采用方法"), ("baseline", "对照基础"),
                              ("metric", "观察指标"), ("validation", "材料中的验证安排")):
-            if claim.claim_fields.get(field):
+            if claim_fields.get(field):
                 clauses = []
-                for clause in re.split(r"(?<=[。；])\s*", claim.claim_fields[field]):
+                for clause in re.split(r"(?<=[。；])\s*", claim_fields[field]):
                     identity = re.sub(r"\s+", "", clause).strip("。； ")
                     if identity and identity not in shown:
                         clauses.append(clause)
@@ -207,9 +221,13 @@ def compose_research_report(state):
             if indicator.source_claim_id != cid and cid not in indicator.source_claim_ids:
                 continue
             validation = next((v for v in state.indicator_validations if v.indicator_id == indicator.indicator_id), None)
-            target = f"目标值{indicator.value} {indicator.unit}".strip() if indicator.value else "材料提出的指标"
-            method = indicator.test_method or indicator.acceptance_condition
-            metric_text = f"{name}——{indicator.name}：{target}。"
+            indicator_name = reader_field_value(indicator.name)
+            if not indicator_name:
+                continue
+            indicator_value = reader_field_value(indicator.value)
+            target = f"目标值{indicator_value} {reader_field_value(indicator.unit)}".strip() if indicator_value else "材料提出的指标"
+            method = reader_field_value(indicator.test_method) or reader_field_value(indicator.acceptance_condition)
+            metric_text = f"{name}——{indicator_name}：{target}。"
             if method:
                 metric_text += f"材料拟采用的验证方法为{method}。"
             ids = [eid for eid in validation.evidence_refs if eid in allowed] if validation else []

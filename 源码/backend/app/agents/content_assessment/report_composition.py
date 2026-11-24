@@ -815,8 +815,10 @@ def state_from_snapshot(snapshot: ReportSnapshot) -> ContentAssessmentState:
     plan = dict(context.get("report_plan", {}))
     plan.update({key: snapshot.cover_metadata[key] for key in ("report_type", "report_version", "evidence_cutoff_date") if key in snapshot.cover_metadata})
     plan["report_title"] = snapshot.cover_metadata.get("title", plan.get("report_title", "内容评估报告"))
-    plan["section_specs"] = [item.model_dump() for item in snapshot.sections]
-    plan["sections"] = [item.model_dump() for item in snapshot.sections]
+    from app.services.report_readability import readable_assessment_sections
+    readable = readable_assessment_sections(snapshot.sections)
+    plan["section_specs"] = [item.model_dump() for item in readable]
+    plan["sections"] = [item.model_dump() for item in readable]
     values["report_plan"] = plan
     values["output_json"] = {"search_trace": context.get("search_trace", [])}
     return ContentAssessmentState.model_validate(values).model_copy(deep=True)
@@ -839,6 +841,7 @@ def markdown(state: ContentAssessmentState, *, include_images: bool = False) -> 
     from app.services.report_markdown import superscript_citations
     snapshot = state.report_snapshot
     numbers = snapshot.citation_numbers if snapshot else {}
+    evidence_by_id = {item.get("evidence_id"): item for item in (snapshot.audit_data.get("evidence_records", []) if snapshot else [])}
     from app.services.content_assessment_report import _display_title, build_report_chart_assets, prepare_chart_manifest
     import base64
     prepare_chart_manifest(state)
@@ -870,7 +873,9 @@ def markdown(state: ContentAssessmentState, *, include_images: bool = False) -> 
     ]
     toc_index = lines.index("## 目录")
     lines[toc_index:toc_index] = cover
-    specs = snapshot.sections if snapshot else state.report_plan.section_specs
+    from app.services.report_readability import readable_assessment_sections, literature_count_text
+    specs = readable_assessment_sections(snapshot.sections if snapshot else state.report_plan.section_specs)
+    lines.insert(2, literature_count_text(state))
     research = bool(snapshot and snapshot.template_version in {TEMPLATE, "ContentAssessmentResearchReportV6"})
     for spec in specs:
         lines.append(f"{'  ' * (spec.level - 1)}- {spec.title}")
@@ -906,6 +911,12 @@ def markdown(state: ContentAssessmentState, *, include_images: bool = False) -> 
                 figure(block.text)
                 continue
             value = block_text_with_sources(block, references=spec.section_key == "references")
+            if spec.section_key == "references":
+                from app.common.retrieval.links import doi_url
+                source = next((evidence_by_id.get(eid) for eid in block.evidence_ids if evidence_by_id.get(eid)), None)
+                doi_link = doi_url(source.get("doi")) if source else ""
+                if doi_link and doi_link not in value:
+                    value += f" DOI直达：[DOI]({doi_link})。"
             value = reader_text(render_citations(value.strip(), numbers))
             if block.kind == "heading":
                 value = "#" * (block.heading_level + 1) + " " + value

@@ -7,7 +7,11 @@ import ts from '../../frontend/web/node_modules/typescript/lib/typescript.js'
 const source = fs.readFileSync(new URL('../../frontend/web/src/services/topicPagePresentation.ts', import.meta.url), 'utf8')
 const context = { exports: {} }
 vm.runInNewContext(ts.transpileModule(source, { compilerOptions: { module: ts.ModuleKind.CommonJS, target: ts.ScriptTarget.ES2022 } }).outputText, context)
-const { topicDisplayTitle, candidateDirection, orderedTopicCandidates, topicCandidateFields, topicCandidateReading, topicCandidateReaderText, topicThemeNodes, topicCitationMap, topicCitationSources, citationTextParts, uniqueTopicEvidence } = context.exports
+const { topicDisplayTitle, topicCandidateTitle, candidateDirection, orderedTopicCandidates, topicCandidateFields, topicCandidateReading, topicCandidateReaderText, topicReaderParagraphs, topicThemeNodes, topicCitationMap, topicCitationSources, citationTextParts, uniqueTopicEvidence } = context.exports
+
+test('candidate and trend prose preserves blank-line paragraph boundaries', () => {
+  assert.equal(topicReaderParagraphs('第一段。\r\n\r\n  第二段。\n\t\n第三段。').join('|'), '第一段。|第二段。|第三段。')
+})
 
 test('saved AI title is shown in full instead of a sliced original question', () => {
   const title = '长三角高密度城市夏季热环境与人体热暴露差异研究'
@@ -134,7 +138,7 @@ test('context-only sources are labelled as related literature in the candidate s
   const candidate = { candidate_id: 'C1', reader_content: { reason: { text: '拟比较方法', evidence_ids: [] },
     research_content: {}, background_summary: { text: '仅作研究背景。', evidence_ids: ['E1'] } } }
   const reading = topicCandidateReading(candidate, [candidate], [], { E1: 4 })
-  assert.equal(reading.evidenceLabel, '相关文献')
+  assert.equal(reading.evidenceLabel, '文献依据综述')
   assert.equal(reading.evidenceSummary, '仅作研究背景。 [4]')
 })
 
@@ -160,4 +164,11 @@ test('research fields preserve semicolons and citations within each complete fie
 
 test('scientific lifetime labels are not removed as internal theme identifiers', () => {
   assert.equal(topicCandidateReaderText('比较组件I-V、T80和失效记录。[1][2]'), '比较组件I-V、T80和失效记录。[1][2]')
+})
+
+
+test('candidate titles keep the complete research question and direction labels stay metadata', () => {
+  assert.equal(topicCandidateTitle({ title: '探索方向： 推荐方向: 城市形态对夏季热暴露的影响', display_title: '探索方向：城市形态' }), '城市形态对夏季热暴露的影响')
+  assert.equal(candidateDirection({ title: '探索方向：旧题名', direction_type: 'recommended', recommendation_level: 'pending_evidence' }), 'recommended')
+  assert.equal(candidateDirection({ title: '探索方向：旧题名', convergence_valid: true }), 'recommended')
 })

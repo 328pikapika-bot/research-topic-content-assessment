@@ -103,20 +103,21 @@ def test_report_metadata_compare_and_set_preserves_unrelated_state():
 
 
 def test_comparison_timeout_is_isolated_and_retry_clears_old_gap(monkeypatch):
+    from types import MethodType
     s = material_state()
     s.claims = explicit_claims(s)[:2]
     s.evidence_records = [EvidenceRecord(evidence_id="E1", title="微流控肝脏芯片灌流稳定性", source_type="literature")]
     s.output_json["comparison_gaps"] = [{"claim_id": s.claims[1].claim_id, "reason": "旧超时"}]
     graph = ContentAssessmentGraph()
     calls = []
-    async def compare(*args, **kwargs):
-        assert graph._model_unavailable is False
+    async def compare(worker, *args, **kwargs):
+        assert worker._model_unavailable is False
         calls.append(1)
         if len(calls) == 1:
-            graph._model_unavailable = True
+            worker._model_unavailable = True
             return None
         return {"decisions": [{"claim_id": s.claims[1].claim_id, "label": "证据不足"}]}
-    monkeypatch.setattr(graph, "_request_model_json", compare)
+    monkeypatch.setattr(graph, "_request_model_json", MethodType(compare, graph))
     asyncio.run(graph._comparison_stage(s))
     assert len(calls) == 2
     assert [x["claim_id"] for x in s.output_json["comparison_gaps"]] == [s.claims[0].claim_id]

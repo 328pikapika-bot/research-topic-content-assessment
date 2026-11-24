@@ -21,7 +21,7 @@ from app.core.config import BEIJING_TZ
 from app.services.content_assessment_report import build_content_assessment_docx
 
 # Presentation-only revision: invalidate exports without rewriting frozen reports.
-ASSESSMENT_EXPORT_LAYOUT_VERSION = "scholarly-report-v8-readable-markdown-references-v5"
+ASSESSMENT_EXPORT_LAYOUT_VERSION = "scholarly-report-v9-literature-readability-20261119"
 
 def _now_str() -> str:
     return datetime.now(BEIJING_TZ).strftime("%Y-%m-%d %H:%M")

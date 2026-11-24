@@ -1,0 +1,721 @@
+{
+  "version": "candidate-literature-v2",
+  "key": "ab04f475f86610e5994ef66c303eebf8f52daccb3bed13b0c18c17a5e23d5bfb",
+  "task_or_case": "topic-urban-heat-v2",
+  "source_review_passed": true,
+  "review_method": "source_read_editorial_revision",
+  "candidates": [
+    {
+      "candidate_id": "C1",
+      "statements": [
+        {
+          "text": "Landsat 8产品验证研究利用黑河流域三个气象站的地面观测对卫星地表温度进行精度检验；柏林研究则将卫星地表温度与近地气温联系起来，比较土地覆盖、季节和昼夜差异。本题拟结合地面验证与分层比较，在长三角不同下垫面上分析两类温度的关联。",
+          "evidence_ids": [
+            "E-480ecc39d7ec",
+            "E-f0d416aa1189"
+          ],
+          "basis_quotes": [
+            {
+              "evidence_id": "E-480ecc39d7ec",
+              "quote": "Landsat系列卫星热波段具有60～120m的空间分辨率,对各种环境监测起到了重要的作用.随着Landsat系列卫星在全球范围内地表温度(land surface temperature,LST)产品的发布,其验证工作也随之展开,然而对于长时间序列的精度验证工作仍然缺乏.以黑河流域中游为研究区,利用研究区内湿地站(SD)、戈壁站(GB)和大满超级站(CJZ)三个气象站的地面测量数据对2013-2016年清晰无云的31景Landsat 8地表温度产品进行了验证与分析,并将Landsat 8地表温度产品与广泛使用的普适性单通道算法(JMS)反演结果进行了对比.结果表明,Landsat 8地表温度产品与普适性单通道算法反演结果精度均较高,在各个站点处R2均优于0.949.基于所有站点分析,Landsat 8地表温度产品精度稍高于普适性单通道算法反演结果."
+            },
+            {
+              "evidence_id": "E-f0d416aa1189",
+              "quote": "Air temperature (T-2m or T-air) measurements from 20 ground weather stations in Berlin were used to estimate the relationship between air temperature and the remotely sensed land surface temperature (LST) measured by Moderate Resolution Imaging Spectroradiometer over different land-cover types (LCT). Knowing this relationship enables a better understanding of the magnitude and pattern of Urban Heat Island (UHI), by considering the contribution of land cover in the formation of UHI. In order to understand the seasonal behaviour of this relationship, the influence of the normalized difference vegetation index (NDVI) as an indicator of degree of vegetation on LST over different LCT was investigated. In order to evaluate the influence of LCT, a regression analysis between LST and NDVI was made. The results demonstrate that the slope of regression depends on the LCT. It depicts a negative correlation between LST and NDVI over all LCTs. Our analysis indicates that the strength of correlations between LST and NDVI depends on the season, time of day, and land cover. This statistical analysis can also be used to assess the variation of the LST-T-2m relationship during day-and night-time over different land covers. The results show that LSTDay and LSTNight are correlated significantly (p = 0.0001) with T-2mDay (daytime air temperature) and T-2mNight (night-time air temperature). The correlation (r) between LSTDay and T-Day is higher in cold seasons than in warm seasons. Moreover, during cold seasons over every LCT, a higher correlation was observed during daytime than during night-time. In contrast, a reverse relationship was observed during warm seasons. It was found that in most cases, during daytime and in cold seasons, LST is lower than T-2m. In warm seasons, however, a reverse relationship was observed over all land-cover types. In every season, LSTNight was lower than or close to T-2mNight."
+            }
+          ]
+        },
+        {
+          "text": "昆明遥感研究同时计算植被、水体和不透水面指数，发现它们与地表温度的相关性随季节而变化。本题拟将这些地表参数作为解释变量，检查土地覆盖差异对卫星温度与站点气温关联的影响。",
+          "evidence_ids": [
+            "E-9e1b8cd99907"
+          ],
+          "basis_quotes": [
+            {
+              "evidence_id": "E-9e1b8cd99907",
+              "quote": "以Landsat 8两期昆明市主城区影像为数据源通过计算归一化植被指数(NDVI)、改进的归一化水体指数(MNDWI)、不透水面指数(ISA)以及热场变异指数反映不同季节热岛效应的变化情况.结果显示:(1)利用改进的单窗算法反演地表温度(LST)是有效的;(2)热岛效应存在时空差异性5月的强效应等级比2月更明显分布也更集中热岛效应等级与土地利用类型关系密切强热岛效应分布于建筑用地在2月和5月均较大而水体所占比例最小在大的水域滇池则无热岛效应其他地类在不同季节的强度存在差异;(3)LST与地表参数的相关性在2月和5月表现出相同的趋势与ISA具有显著的正相关关系与NDVI和MNDWI具有显著的负相关关系LST与NDVI、ISA的相关性5月高于2月而与MNDWI的负相关性2月高于5月;(4)城市的绿地和水体对其地表温度起到降温作用保护好滇池和适度增加植被覆盖对抑制城市热岛效应具有积极作用."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "candidate_id": "C2",
+      "statements": [
+        {
+          "text": "美国中西部城市的自行车移动观测研究发现树冠覆盖与白天气温呈非线性关系，并比较了不同空间尺度和昼夜结果。本题拟借鉴移动采样与多尺度比较，分析树冠结构和绿地连通性对应的热暴露变化。",
+          "evidence_ids": [
+            "E-1726a05ec743"
+          ],
+          "basis_quotes": [
+            {
+              "evidence_id": "E-1726a05ec743",
+              "quote": "As cities warm and the need for climate adaptation strategies increases, a more detailed understanding of the cooling effects of land cover across a continuum of spatial scales will be necessary to guide management decisions. We asked how tree canopy cover and impervious surface cover interact to influence daytime and nighttime summer air temperature, and how effects vary with the spatial scale at which land-cover data are analyzed (10-, 30-, 60-, and 90-m radii). A bicycle-mounted measurement system was used to sample air temperature every 5 m along 10 transects (similar to 7 km length, sampled 3-12 times each) spanning a range of impervious and tree canopy cover (0-100%, each) in a midsized city in the Upper Midwest United States. Variability in daytime air temperature within the urban landscape averaged 3.5 degrees C (range, 1.1-5.7 degrees C). Temperature decreased nonlinearly with increasing canopy cover, with the greatest cooling when canopy cover exceeded 40%. The magnitude of daytime cooling also increased with spatial scale and was greatest at the size of a typical city block (60-90 m). Daytime air temperature increased linearly with increasing impervious cover, but the magnitude of warming was less than the cooling associated with increased canopy cover. Variation in nighttime air temperature averaged 2.1 degrees C (range, 1.2-3.0 degrees C), and temperature increased with impervious surface. Effects of canopy were limited at night; thus, reduction of impervious surfaces remains critical for reducing nighttime urban heat. Results suggest strategies for managing urban land-cover patterns to enhance resilience of cities to climate warming."
+            }
+          ]
+        },
+        {
+          "text": "亚热带城市ENVI-met参数化研究在不同建筑密度与树冠覆盖组合下分析降温效率，观察到非线性变化。本题拟将覆盖度、建筑密度与实测温度联结，用模拟中的变量组织方式帮助设置阈值分析的分层条件。",
+          "evidence_ids": [
+            "E-2fe852e81b85"
+          ],
+          "basis_quotes": [
+            {
+              "evidence_id": "E-2fe852e81b85",
+              "quote": "Urban greenery, especially trees, has been proven to be one of the effective measures for urban heat island mitigation. However, no consistent findings have been found for the relationship between greenery abundance and cooling magnitude; while some previous studies discovered a linear relationship, others opined it could a non-linear one. In addition, there are rare studies exploring whether or not the strength of the relationship is dependent on urban density. Therefore, in this study, we aim to discuss cooling efficiency by measuring the relationship between greenery coverage ratio and the cooling effects of greenery. Parametric studies were conducted in a validated ENVI-met model, with different combinations of urban densities (Low, Mid, and High) and tree coverage ratios (2-30% at 2% interval, and 56% for full area coverage other than building). Then the pattern of the cooling efficiency was explored under three urban densities scenarios and two selected temporal periods on a typical summer daytime. For a subtropical climate background, results showed a non-linear (logarithmic) pattern for tree coverage ratio (TCR) and cooling effects, irrespective of the urban density, temporal periods, and heat indicators. When TCR reached 20-30%, the optimal cooling efficiency of trees were achieved, irrespective of building densities and temporal periods. The optimal threshold for greenery coverage in this study can provide science-based suggestions to urban planners and designers for better microclimate and thermal comfort environments at the neighborhood scale."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "candidate_id": "C3",
+      "statements": [
+        {
+          "text": "魁北克热健康预警研究按气象同质区域分组，考虑死亡率趋势，并利用最高和最低温度的加权指标建立地区阈值。本题拟参考其区域分组、阈值校准及历史观测验证方式，比较预警模型迁移前后的表现。",
+          "evidence_ids": [
+            "E-068ce12dc1d5"
+          ],
+          "basis_quotes": [
+            {
+              "evidence_id": "E-068ce12dc1d5",
+              "quote": "Several watch and warning systems have been established in the world in recent years to prevent the effects of heat waves. However, many of these approaches can be applied only in regions with perfect conditions (e.g., enough data, stationary series or homogeneous regions). Furthermore, a number of these approaches do not account for possible trend in mortality and/or temperature series, whereas others are generally not adapted to regions with low population densities or low daily mortality levels. In addition, prediction based on multiple days preceding the event can be less accurate if it attributes the same importance to each of these days, since the forecasting accuracy actually decreases with the period. The aim of the present study was to identify appropriate indicators as well as flexible and general thresholds that can be applied to a variety of regions and conditions. From a practical point of view, the province of Quebec constitutes a typical case where a number of the above-mentioned constraints are present. On the other hand, until recently, the province's watch and warning system was based on a study conducted in 2005, covering only the city of Montreal and applied to the whole province. The proposed approach is applied to each one of the other health regions of the province often experiencing low daily counts of mortality and presenting trends. The first constraint led to grouping meteorologically homogeneous regions across the province in which the number of deaths is sufficient to carry out the appropriate data analyses. In each region, mortality trends are taken into account. In addition, the proposed indicators are defined by a 3-day weighted mean of maximal and minimal temperatures. The sensitivity of the results to the inclusion of traumatic deaths is also checked. The application shows that the proposed method improved the results in terms of sensitivity, specificity and number of yearly false alarms, compared to those of the existing and other classical approaches. An additional criterion based on the Humidex is applied in a second step and a local validation is applied to historical observations at reference forecasting stations. An integrated heat health watch and warning system with thresholds that are adapted to the regional climate has thus been established for each sub-region of the province of Quebec and became operational in June 2010."
+            }
+          ]
+        },
+        {
+          "text": "印度热浪监测框架使用百分位数和月平均超阈值指标组织空间监测，并结合时间预测。本题拟参考其指标构建方式，在长三角城市之间采用可比较的热浪指标，进一步分析本地校准对预警性能的影响。",
+          "evidence_ids": [
+            "E-b0ff1a91d613"
+          ],
+          "basis_quotes": [
+            {
+              "evidence_id": "E-b0ff1a91d613",
+              "quote": "Heatwaves are a major cause of environmental and health hazards. In a global warming scenario, the effect of heat stress associated with the increased frequency of heatwaves makes a large number of people vulnerable over the Indian subcontinent. For the development of a proper heatwave action plan in this region, heatwaves are required to be monitored, tracked, and predicted in real-time. In this study, we propose an operationally deployable empirical model using a set of indices to monitor and predict the heatwaves in the short range over the Indian region in real-time using gridded observation data and reanalysis data. The empirical operational model framework has two major components, (a) index-based monitoring over a spatial domain, and (b) temporal prediction over different locations (i.e. grid points). In the current version of the model framework, three heatwave indices are calculated for component (a), e.g., excess heat index, heat stress index, and excess heat factor index which were found suitable for the Indian region, and elsewhere. The advantage of these percentile-based and mean monthly exceedance-based indices is that they can be used to identify the heatwave affected blocks/districts/cities masking the local fluctuations. In addition, we also incorporate the effect of synoptic information like wind and humidity on heatwave intensity and duration in this component. This model component closely follows the existing operational criteria and the results from several cases are verified. For the second component (b), we have used a simple machine learning based method for the prediction of excess heat factor index to understand the recurrence properties of these indices. This simplistic method provides some reference skills for heatwave based on evolution memories. The results indicate that the overall heatwave indices can be predicted using this simplistic model up to a lead-time of 2-3 days for most of the regions of India."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "candidate_id": "C4",
+      "statements": [
+        {
+          "text": "树冠移动观测研究在多个空间半径上比较地表覆盖与气温，显示降温幅度随分析尺度变化。本题拟将尺度作为可靠性检验因素，对相同实测数据采用不同空间窗口重复分析，比较阈值识别的稳定性。",
+          "evidence_ids": [
+            "E-1726a05ec743"
+          ],
+          "basis_quotes": [
+            {
+              "evidence_id": "E-1726a05ec743",
+              "quote": "As cities warm and the need for climate adaptation strategies increases, a more detailed understanding of the cooling effects of land cover across a continuum of spatial scales will be necessary to guide management decisions. We asked how tree canopy cover and impervious surface cover interact to influence daytime and nighttime summer air temperature, and how effects vary with the spatial scale at which land-cover data are analyzed (10-, 30-, 60-, and 90-m radii). A bicycle-mounted measurement system was used to sample air temperature every 5 m along 10 transects (similar to 7 km length, sampled 3-12 times each) spanning a range of impervious and tree canopy cover (0-100%, each) in a midsized city in the Upper Midwest United States. Variability in daytime air temperature within the urban landscape averaged 3.5 degrees C (range, 1.1-5.7 degrees C). Temperature decreased nonlinearly with increasing canopy cover, with the greatest cooling when canopy cover exceeded 40%. The magnitude of daytime cooling also increased with spatial scale and was greatest at the size of a typical city block (60-90 m). Daytime air temperature increased linearly with increasing impervious cover, but the magnitude of warming was less than the cooling associated with increased canopy cover. Variation in nighttime air temperature averaged 2.1 degrees C (range, 1.2-3.0 degrees C), and temperature increased with impervious surface. Effects of canopy were limited at night; thus, reduction of impervious surfaces remains critical for reducing nighttime urban heat. Results suggest strategies for managing urban land-cover patterns to enhance resilience of cities to climate warming."
+            }
+          ]
+        },
+        {
+          "text": "土地覆盖与温度关系研究区分季节、昼夜及地表类型，ENVI-met研究则比较不同建筑密度条件。本题拟参考这些分层维度，检查观测时段和环境条件变化是否影响树冠与热暴露关系的结论。",
+          "evidence_ids": [
+            "E-f0d416aa1189",
+            "E-2fe852e81b85"
+          ],
+          "basis_quotes": [
+            {
+              "evidence_id": "E-f0d416aa1189",
+              "quote": "Air temperature (T-2m or T-air) measurements from 20 ground weather stations in Berlin were used to estimate the relationship between air temperature and the remotely sensed land surface temperature (LST) measured by Moderate Resolution Imaging Spectroradiometer over different land-cover types (LCT). Knowing this relationship enables a better understanding of the magnitude and pattern of Urban Heat Island (UHI), by considering the contribution of land cover in the formation of UHI. In order to understand the seasonal behaviour of this relationship, the influence of the normalized difference vegetation index (NDVI) as an indicator of degree of vegetation on LST over different LCT was investigated. In order to evaluate the influence of LCT, a regression analysis between LST and NDVI was made. The results demonstrate that the slope of regression depends on the LCT. It depicts a negative correlation between LST and NDVI over all LCTs. Our analysis indicates that the strength of correlations between LST and NDVI depends on the season, time of day, and land cover. This statistical analysis can also be used to assess the variation of the LST-T-2m relationship during day-and night-time over different land covers. The results show that LSTDay and LSTNight are correlated significantly (p = 0.0001) with T-2mDay (daytime air temperature) and T-2mNight (night-time air temperature). The correlation (r) between LSTDay and T-Day is higher in cold seasons than in warm seasons. Moreover, during cold seasons over every LCT, a higher correlation was observed during daytime than during night-time. In contrast, a reverse relationship was observed during warm seasons. It was found that in most cases, during daytime and in cold seasons, LST is lower than T-2m. In warm seasons, however, a reverse relationship was observed over all land-cover types. In every season, LSTNight was lower than or close to T-2mNight."
+            },
+            {
+              "evidence_id": "E-2fe852e81b85",
+              "quote": "Urban greenery, especially trees, has been proven to be one of the effective measures for urban heat island mitigation. However, no consistent findings have been found for the relationship between greenery abundance and cooling magnitude; while some previous studies discovered a linear relationship, others opined it could a non-linear one. In addition, there are rare studies exploring whether or not the strength of the relationship is dependent on urban density. Therefore, in this study, we aim to discuss cooling efficiency by measuring the relationship between greenery coverage ratio and the cooling effects of greenery. Parametric studies were conducted in a validated ENVI-met model, with different combinations of urban densities (Low, Mid, and High) and tree coverage ratios (2-30% at 2% interval, and 56% for full area coverage other than building). Then the pattern of the cooling efficiency was explored under three urban densities scenarios and two selected temporal periods on a typical summer daytime. For a subtropical climate background, results showed a non-linear (logarithmic) pattern for tree coverage ratio (TCR) and cooling effects, irrespective of the urban density, temporal periods, and heat indicators. When TCR reached 20-30%, the optimal cooling efficiency of trees were achieved, irrespective of building densities and temporal periods. The optimal threshold for greenery coverage in this study can provide science-based suggestions to urban planners and designers for better microclimate and thermal comfort environments at the neighborhood scale."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "candidate_id": "C5",
+      "statements": [
+        {
+          "text": "德国两城市研究联结城市内外气象站数据，通过多元回归分析海拔、人口密度和土地利用与热分布的关系，并提出成本较低的街区热暴露评估方式。本题拟参考其数据组织和回归方法，在有限站点条件下建立可运行的基础模型。",
+          "evidence_ids": [
+            "E-2d4cf433a7a6"
+          ],
+          "basis_quotes": [
+            {
+              "evidence_id": "E-2d4cf433a7a6",
+              "quote": "As many cities are increasingly affected by heat waves, knowledge regarding those parts of cities most susceptible to heat exposure is essential for the implementation of directed adaptation measures. The frequency of heat waves is projected to increase in both German cities considered for this study: Karlsruhe and Berlin. By aggregating temperature data from meteorological stations within the two cities and their hinterlands, the local temperature distribution within the administrative city boundaries was assessed. A multiple regression approach was used to reveal the regional inter-relationship between non-meteorological factors such as altitude, population density and land use, on the one hand, and the heat distribution, on the other. This functional relationship was then applied at the city quarter level for the two cities. A model selection process was undertaken to find the most significant models describing the heat exposure of two heat indicators: heat wave days (HWDs) and tropical nights (TRNs). While altitude and population density were found to be the most significant explanatory variables for Karlsruhe, population density had a dominating influence on the distribution of heat at the city quarter level for Berlin. In Karlsruhe, models describing the daytime temperature performed best, whereas in Berlin those describing the night time temperature distribution had the highest statistical significance. This method could be used with relatively low financial and material expense to assess heat exposure in different city quarters even if there are insufficient meteorological stations within a city."
+            }
+          ]
+        },
+        {
+          "text": "魁北克预警方法面向低人口密度、死亡计数较少等条件，通过气象同质分组与地区阈值实现本地化。印度热浪框架则把空间监测和时间预测分为两个模块。本题拟参考这些处理方式，组织有限数据条件下的模型迁移、校准和运行验证。",
+          "evidence_ids": [
+            "E-068ce12dc1d5",
+            "E-b0ff1a91d613"
+          ],
+          "basis_quotes": [
+            {
+              "evidence_id": "E-068ce12dc1d5",
+              "quote": "Several watch and warning systems have been established in the world in recent years to prevent the effects of heat waves. However, many of these approaches can be applied only in regions with perfect conditions (e.g., enough data, stationary series or homogeneous regions). Furthermore, a number of these approaches do not account for possible trend in mortality and/or temperature series, whereas others are generally not adapted to regions with low population densities or low daily mortality levels. In addition, prediction based on multiple days preceding the event can be less accurate if it attributes the same importance to each of these days, since the forecasting accuracy actually decreases with the period. The aim of the present study was to identify appropriate indicators as well as flexible and general thresholds that can be applied to a variety of regions and conditions. From a practical point of view, the province of Quebec constitutes a typical case where a number of the above-mentioned constraints are present. On the other hand, until recently, the province's watch and warning system was based on a study conducted in 2005, covering only the city of Montreal and applied to the whole province. The proposed approach is applied to each one of the other health regions of the province often experiencing low daily counts of mortality and presenting trends. The first constraint led to grouping meteorologically homogeneous regions across the province in which the number of deaths is sufficient to carry out the appropriate data analyses. In each region, mortality trends are taken into account. In addition, the proposed indicators are defined by a 3-day weighted mean of maximal and minimal temperatures. The sensitivity of the results to the inclusion of traumatic deaths is also checked. The application shows that the proposed method improved the results in terms of sensitivity, specificity and number of yearly false alarms, compared to those of the existing and other classical approaches. An additional criterion based on the Humidex is applied in a second step and a local validation is applied to historical observations at reference forecasting stations. An integrated heat health watch and warning system with thresholds that are adapted to the regional climate has thus been established for each sub-region of the province of Quebec and became operational in June 2010."
+            },
+            {
+              "evidence_id": "E-b0ff1a91d613",
+              "quote": "Heatwaves are a major cause of environmental and health hazards. In a global warming scenario, the effect of heat stress associated with the increased frequency of heatwaves makes a large number of people vulnerable over the Indian subcontinent. For the development of a proper heatwave action plan in this region, heatwaves are required to be monitored, tracked, and predicted in real-time. In this study, we propose an operationally deployable empirical model using a set of indices to monitor and predict the heatwaves in the short range over the Indian region in real-time using gridded observation data and reanalysis data. The empirical operational model framework has two major components, (a) index-based monitoring over a spatial domain, and (b) temporal prediction over different locations (i.e. grid points). In the current version of the model framework, three heatwave indices are calculated for component (a), e.g., excess heat index, heat stress index, and excess heat factor index which were found suitable for the Indian region, and elsewhere. The advantage of these percentile-based and mean monthly exceedance-based indices is that they can be used to identify the heatwave affected blocks/districts/cities masking the local fluctuations. In addition, we also incorporate the effect of synoptic information like wind and humidity on heatwave intensity and duration in this component. This model component closely follows the existing operational criteria and the results from several cases are verified. For the second component (b), we have used a simple machine learning based method for the prediction of excess heat factor index to understand the recurrence properties of these indices. This simplistic method provides some reference skills for heatwave based on evolution memories. The results indicate that the overall heatwave indices can be predicted using this simplistic model up to a lead-time of 2-3 days for most of the regions of India."
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "gaps": [],
+  "report_revisions": [
+    {
+      "path": [
+        "sections",
+        0,
+        "blocks",
+        0,
+        "text"
+      ],
+      "text": "Landsat 8产品验证研究利用黑河流域三个气象站的地面观测对卫星地表温度进行精度检验；柏林研究则将卫星地表温度与近地气温联系起来，比较土地覆盖、季节和昼夜差异。本题拟结合地面验证与分层比较，在长三角不同下垫面上分析两类温度的关联。 昆明遥感研究同时计算植被、水体和不透水面指数，发现它们与地表温度的相关性随季节而变化。本题拟将这些地表参数作为解释变量，检查土地覆盖差异对卫星温度与站点气温关联的影响。",
+      "evidence_ids": [
+        "E-480ecc39d7ec",
+        "E-f0d416aa1189",
+        "E-9e1b8cd99907"
+      ],
+      "basis_quotes": [
+        {
+          "evidence_id": "E-480ecc39d7ec",
+          "quote": "Landsat系列卫星热波段具有60～120m的空间分辨率,对各种环境监测起到了重要的作用.随着Landsat系列卫星在全球范围内地表温度(land surface temperature,LST)产品的发布,其验证工作也随之展开,然而对于长时间序列的精度验证工作仍然缺乏.以黑河流域中游为研究区,利用研究区内湿地站(SD)、戈壁站(GB)和大满超级站(CJZ)三个气象站的地面测量数据对2013-2016年清晰无云的31景Landsat 8地表温度产品进行了验证与分析,并将Landsat 8地表温度产品与广泛使用的普适性单通道算法(JMS)反演结果进行了对比.结果表明,Landsat 8地表温度产品与普适性单通道算法反演结果精度均较高,在各个站点处R2均优于0.949.基于所有站点分析,Landsat 8地表温度产品精度稍高于普适性单通道算法反演结果."
+        },
+        {
+          "evidence_id": "E-f0d416aa1189",
+          "quote": "Air temperature (T-2m or T-air) measurements from 20 ground weather stations in Berlin were used to estimate the relationship between air temperature and the remotely sensed land surface temperature (LST) measured by Moderate Resolution Imaging Spectroradiometer over different land-cover types (LCT). Knowing this relationship enables a better understanding of the magnitude and pattern of Urban Heat Island (UHI), by considering the contribution of land cover in the formation of UHI. In order to understand the seasonal behaviour of this relationship, the influence of the normalized difference vegetation index (NDVI) as an indicator of degree of vegetation on LST over different LCT was investigated. In order to evaluate the influence of LCT, a regression analysis between LST and NDVI was made. The results demonstrate that the slope of regression depends on the LCT. It depicts a negative correlation between LST and NDVI over all LCTs. Our analysis indicates that the strength of correlations between LST and NDVI depends on the season, time of day, and land cover. This statistical analysis can also be used to assess the variation of the LST-T-2m relationship during day-and night-time over different land covers. The results show that LSTDay and LSTNight are correlated significantly (p = 0.0001) with T-2mDay (daytime air temperature) and T-2mNight (night-time air temperature). The correlation (r) between LSTDay and T-Day is higher in cold seasons than in warm seasons. Moreover, during cold seasons over every LCT, a higher correlation was observed during daytime than during night-time. In contrast, a reverse relationship was observed during warm seasons. It was found that in most cases, during daytime and in cold seasons, LST is lower than T-2m. In warm seasons, however, a reverse relationship was observed over all land-cover types. In every season, LSTNight was lower than or close to T-2mNight."
+        },
+        {
+          "evidence_id": "E-9e1b8cd99907",
+          "quote": "以Landsat 8两期昆明市主城区影像为数据源通过计算归一化植被指数(NDVI)、改进的归一化水体指数(MNDWI)、不透水面指数(ISA)以及热场变异指数反映不同季节热岛效应的变化情况.结果显示:(1)利用改进的单窗算法反演地表温度(LST)是有效的;(2)热岛效应存在时空差异性5月的强效应等级比2月更明显分布也更集中热岛效应等级与土地利用类型关系密切强热岛效应分布于建筑用地在2月和5月均较大而水体所占比例最小在大的水域滇池则无热岛效应其他地类在不同季节的强度存在差异;(3)LST与地表参数的相关性在2月和5月表现出相同的趋势与ISA具有显著的正相关关系与NDVI和MNDWI具有显著的负相关关系LST与NDVI、ISA的相关性5月高于2月而与MNDWI的负相关性2月高于5月;(4)城市的绿地和水体对其地表温度起到降温作用保护好滇池和适度增加植被覆盖对抑制城市热岛效应具有积极作用."
+        }
+      ]
+    },
+    {
+      "path": [
+        "sections",
+        2,
+        "blocks",
+        0,
+        "text"
+      ],
+      "text": "Landsat 8产品验证研究利用黑河流域三个气象站的地面观测对卫星地表温度进行精度检验；柏林研究则将卫星地表温度与近地气温联系起来，比较土地覆盖、季节和昼夜差异。本题拟结合地面验证与分层比较，在长三角不同下垫面上分析两类温度的关联。 昆明遥感研究同时计算植被、水体和不透水面指数，发现它们与地表温度的相关性随季节而变化。本题拟将这些地表参数作为解释变量，检查土地覆盖差异对卫星温度与站点气温关联的影响。",
+      "evidence_ids": [
+        "E-480ecc39d7ec",
+        "E-f0d416aa1189",
+        "E-9e1b8cd99907"
+      ],
+      "basis_quotes": [
+        {
+          "evidence_id": "E-480ecc39d7ec",
+          "quote": "Landsat系列卫星热波段具有60～120m的空间分辨率,对各种环境监测起到了重要的作用.随着Landsat系列卫星在全球范围内地表温度(land surface temperature,LST)产品的发布,其验证工作也随之展开,然而对于长时间序列的精度验证工作仍然缺乏.以黑河流域中游为研究区,利用研究区内湿地站(SD)、戈壁站(GB)和大满超级站(CJZ)三个气象站的地面测量数据对2013-2016年清晰无云的31景Landsat 8地表温度产品进行了验证与分析,并将Landsat 8地表温度产品与广泛使用的普适性单通道算法(JMS)反演结果进行了对比.结果表明,Landsat 8地表温度产品与普适性单通道算法反演结果精度均较高,在各个站点处R2均优于0.949.基于所有站点分析,Landsat 8地表温度产品精度稍高于普适性单通道算法反演结果."
+        },
+        {
+          "evidence_id": "E-f0d416aa1189",
+          "quote": "Air temperature (T-2m or T-air) measurements from 20 ground weather stations in Berlin were used to estimate the relationship between air temperature and the remotely sensed land surface temperature (LST) measured by Moderate Resolution Imaging Spectroradiometer over different land-cover types (LCT). Knowing this relationship enables a better understanding of the magnitude and pattern of Urban Heat Island (UHI), by considering the contribution of land cover in the formation of UHI. In order to understand the seasonal behaviour of this relationship, the influence of the normalized difference vegetation index (NDVI) as an indicator of degree of vegetation on LST over different LCT was investigated. In order to evaluate the influence of LCT, a regression analysis between LST and NDVI was made. The results demonstrate that the slope of regression depends on the LCT. It depicts a negative correlation between LST and NDVI over all LCTs. Our analysis indicates that the strength of correlations between LST and NDVI depends on the season, time of day, and land cover. This statistical analysis can also be used to assess the variation of the LST-T-2m relationship during day-and night-time over different land covers. The results show that LSTDay and LSTNight are correlated significantly (p = 0.0001) with T-2mDay (daytime air temperature) and T-2mNight (night-time air temperature). The correlation (r) between LSTDay and T-Day is higher in cold seasons than in warm seasons. Moreover, during cold seasons over every LCT, a higher correlation was observed during daytime than during night-time. In contrast, a reverse relationship was observed during warm seasons. It was found that in most cases, during daytime and in cold seasons, LST is lower than T-2m. In warm seasons, however, a reverse relationship was observed over all land-cover types. In every season, LSTNight was lower than or close to T-2mNight."
+        },
+        {
+          "evidence_id": "E-9e1b8cd99907",
+          "quote": "以Landsat 8两期昆明市主城区影像为数据源通过计算归一化植被指数(NDVI)、改进的归一化水体指数(MNDWI)、不透水面指数(ISA)以及热场变异指数反映不同季节热岛效应的变化情况.结果显示:(1)利用改进的单窗算法反演地表温度(LST)是有效的;(2)热岛效应存在时空差异性5月的强效应等级比2月更明显分布也更集中热岛效应等级与土地利用类型关系密切强热岛效应分布于建筑用地在2月和5月均较大而水体所占比例最小在大的水域滇池则无热岛效应其他地类在不同季节的强度存在差异;(3)LST与地表参数的相关性在2月和5月表现出相同的趋势与ISA具有显著的正相关关系与NDVI和MNDWI具有显著的负相关关系LST与NDVI、ISA的相关性5月高于2月而与MNDWI的负相关性2月高于5月;(4)城市的绿地和水体对其地表温度起到降温作用保护好滇池和适度增加植被覆盖对抑制城市热岛效应具有积极作用."
+        }
+      ]
+    },
+    {
+      "path": [
+        "sections",
+        2,
+        "blocks",
+        1,
+        "text"
+      ],
+      "text": "Landsat 8产品验证研究利用黑河流域三个气象站的地面观测对卫星地表温度进行精度检验；柏林研究则将卫星地表温度与近地气温联系起来，比较土地覆盖、季节和昼夜差异。本题拟结合地面验证与分层比较，在长三角不同下垫面上分析两类温度的关联。 昆明遥感研究同时计算植被、水体和不透水面指数，发现它们与地表温度的相关性随季节而变化。本题拟将这些地表参数作为解释变量，检查土地覆盖差异对卫星温度与站点气温关联的影响。",
+      "evidence_ids": [
+        "E-480ecc39d7ec",
+        "E-f0d416aa1189",
+        "E-9e1b8cd99907"
+      ],
+      "basis_quotes": [
+        {
+          "evidence_id": "E-480ecc39d7ec",
+          "quote": "Landsat系列卫星热波段具有60～120m的空间分辨率,对各种环境监测起到了重要的作用.随着Landsat系列卫星在全球范围内地表温度(land surface temperature,LST)产品的发布,其验证工作也随之展开,然而对于长时间序列的精度验证工作仍然缺乏.以黑河流域中游为研究区,利用研究区内湿地站(SD)、戈壁站(GB)和大满超级站(CJZ)三个气象站的地面测量数据对2013-2016年清晰无云的31景Landsat 8地表温度产品进行了验证与分析,并将Landsat 8地表温度产品与广泛使用的普适性单通道算法(JMS)反演结果进行了对比.结果表明,Landsat 8地表温度产品与普适性单通道算法反演结果精度均较高,在各个站点处R2均优于0.949.基于所有站点分析,Landsat 8地表温度产品精度稍高于普适性单通道算法反演结果."
+        },
+        {
+          "evidence_id": "E-f0d416aa1189",
+          "quote": "Air temperature (T-2m or T-air) measurements from 20 ground weather stations in Berlin were used to estimate the relationship between air temperature and the remotely sensed land surface temperature (LST) measured by Moderate Resolution Imaging Spectroradiometer over different land-cover types (LCT). Knowing this relationship enables a better understanding of the magnitude and pattern of Urban Heat Island (UHI), by considering the contribution of land cover in the formation of UHI. In order to understand the seasonal behaviour of this relationship, the influence of the normalized difference vegetation index (NDVI) as an indicator of degree of vegetation on LST over different LCT was investigated. In order to evaluate the influence of LCT, a regression analysis between LST and NDVI was made. The results demonstrate that the slope of regression depends on the LCT. It depicts a negative correlation between LST and NDVI over all LCTs. Our analysis indicates that the strength of correlations between LST and NDVI depends on the season, time of day, and land cover. This statistical analysis can also be used to assess the variation of the LST-T-2m relationship during day-and night-time over different land covers. The results show that LSTDay and LSTNight are correlated significantly (p = 0.0001) with T-2mDay (daytime air temperature) and T-2mNight (night-time air temperature). The correlation (r) between LSTDay and T-Day is higher in cold seasons than in warm seasons. Moreover, during cold seasons over every LCT, a higher correlation was observed during daytime than during night-time. In contrast, a reverse relationship was observed during warm seasons. It was found that in most cases, during daytime and in cold seasons, LST is lower than T-2m. In warm seasons, however, a reverse relationship was observed over all land-cover types. In every season, LSTNight was lower than or close to T-2mNight."
+        },
+        {
+          "evidence_id": "E-9e1b8cd99907",
+          "quote": "以Landsat 8两期昆明市主城区影像为数据源通过计算归一化植被指数(NDVI)、改进的归一化水体指数(MNDWI)、不透水面指数(ISA)以及热场变异指数反映不同季节热岛效应的变化情况.结果显示:(1)利用改进的单窗算法反演地表温度(LST)是有效的;(2)热岛效应存在时空差异性5月的强效应等级比2月更明显分布也更集中热岛效应等级与土地利用类型关系密切强热岛效应分布于建筑用地在2月和5月均较大而水体所占比例最小在大的水域滇池则无热岛效应其他地类在不同季节的强度存在差异;(3)LST与地表参数的相关性在2月和5月表现出相同的趋势与ISA具有显著的正相关关系与NDVI和MNDWI具有显著的负相关关系LST与NDVI、ISA的相关性5月高于2月而与MNDWI的负相关性2月高于5月;(4)城市的绿地和水体对其地表温度起到降温作用保护好滇池和适度增加植被覆盖对抑制城市热岛效应具有积极作用."
+        }
+      ]
+    },
+    {
+      "path": [
+        "sections",
+        2,
+        "blocks",
+        2,
+        "text"
+      ],
+      "text": "Landsat 8产品验证研究利用黑河流域三个气象站的地面观测对卫星地表温度进行精度检验；柏林研究则将卫星地表温度与近地气温联系起来，比较土地覆盖、季节和昼夜差异。本题拟结合地面验证与分层比较，在长三角不同下垫面上分析两类温度的关联。 昆明遥感研究同时计算植被、水体和不透水面指数，发现它们与地表温度的相关性随季节而变化。本题拟将这些地表参数作为解释变量，检查土地覆盖差异对卫星温度与站点气温关联的影响。",
+      "evidence_ids": [
+        "E-480ecc39d7ec",
+        "E-f0d416aa1189",
+        "E-9e1b8cd99907"
+      ],
+      "basis_quotes": [
+        {
+          "evidence_id": "E-480ecc39d7ec",
+          "quote": "Landsat系列卫星热波段具有60～120m的空间分辨率,对各种环境监测起到了重要的作用.随着Landsat系列卫星在全球范围内地表温度(land surface temperature,LST)产品的发布,其验证工作也随之展开,然而对于长时间序列的精度验证工作仍然缺乏.以黑河流域中游为研究区,利用研究区内湿地站(SD)、戈壁站(GB)和大满超级站(CJZ)三个气象站的地面测量数据对2013-2016年清晰无云的31景Landsat 8地表温度产品进行了验证与分析,并将Landsat 8地表温度产品与广泛使用的普适性单通道算法(JMS)反演结果进行了对比.结果表明,Landsat 8地表温度产品与普适性单通道算法反演结果精度均较高,在各个站点处R2均优于0.949.基于所有站点分析,Landsat 8地表温度产品精度稍高于普适性单通道算法反演结果."
+        },
+        {
+          "evidence_id": "E-f0d416aa1189",
+          "quote": "Air temperature (T-2m or T-air) measurements from 20 ground weather stations in Berlin were used to estimate the relationship between air temperature and the remotely sensed land surface temperature (LST) measured by Moderate Resolution Imaging Spectroradiometer over different land-cover types (LCT). Knowing this relationship enables a better understanding of the magnitude and pattern of Urban Heat Island (UHI), by considering the contribution of land cover in the formation of UHI. In order to understand the seasonal behaviour of this relationship, the influence of the normalized difference vegetation index (NDVI) as an indicator of degree of vegetation on LST over different LCT was investigated. In order to evaluate the influence of LCT, a regression analysis between LST and NDVI was made. The results demonstrate that the slope of regression depends on the LCT. It depicts a negative correlation between LST and NDVI over all LCTs. Our analysis indicates that the strength of correlations between LST and NDVI depends on the season, time of day, and land cover. This statistical analysis can also be used to assess the variation of the LST-T-2m relationship during day-and night-time over different land covers. The results show that LSTDay and LSTNight are correlated significantly (p = 0.0001) with T-2mDay (daytime air temperature) and T-2mNight (night-time air temperature). The correlation (r) between LSTDay and T-Day is higher in cold seasons than in warm seasons. Moreover, during cold seasons over every LCT, a higher correlation was observed during daytime than during night-time. In contrast, a reverse relationship was observed during warm seasons. It was found that in most cases, during daytime and in cold seasons, LST is lower than T-2m. In warm seasons, however, a reverse relationship was observed over all land-cover types. In every season, LSTNight was lower than or close to T-2mNight."
+        },
+        {
+          "evidence_id": "E-9e1b8cd99907",
+          "quote": "以Landsat 8两期昆明市主城区影像为数据源通过计算归一化植被指数(NDVI)、改进的归一化水体指数(MNDWI)、不透水面指数(ISA)以及热场变异指数反映不同季节热岛效应的变化情况.结果显示:(1)利用改进的单窗算法反演地表温度(LST)是有效的;(2)热岛效应存在时空差异性5月的强效应等级比2月更明显分布也更集中热岛效应等级与土地利用类型关系密切强热岛效应分布于建筑用地在2月和5月均较大而水体所占比例最小在大的水域滇池则无热岛效应其他地类在不同季节的强度存在差异;(3)LST与地表参数的相关性在2月和5月表现出相同的趋势与ISA具有显著的正相关关系与NDVI和MNDWI具有显著的负相关关系LST与NDVI、ISA的相关性5月高于2月而与MNDWI的负相关性2月高于5月;(4)城市的绿地和水体对其地表温度起到降温作用保护好滇池和适度增加植被覆盖对抑制城市热岛效应具有积极作用."
+        }
+      ]
+    },
+    {
+      "path": [
+        "sections",
+        3,
+        "blocks",
+        1,
+        "text"
+      ],
+      "text": "Landsat 8产品验证研究利用黑河流域三个气象站的地面观测对卫星地表温度进行精度检验；柏林研究则将卫星地表温度与近地气温联系起来，比较土地覆盖、季节和昼夜差异。本题拟结合地面验证与分层比较，在长三角不同下垫面上分析两类温度的关联。 昆明遥感研究同时计算植被、水体和不透水面指数，发现它们与地表温度的相关性随季节而变化。本题拟将这些地表参数作为解释变量，检查土地覆盖差异对卫星温度与站点气温关联的影响。",
+      "evidence_ids": [
+        "E-480ecc39d7ec",
+        "E-f0d416aa1189",
+        "E-9e1b8cd99907"
+      ],
+      "basis_quotes": [
+        {
+          "evidence_id": "E-480ecc39d7ec",
+          "quote": "Landsat系列卫星热波段具有60～120m的空间分辨率,对各种环境监测起到了重要的作用.随着Landsat系列卫星在全球范围内地表温度(land surface temperature,LST)产品的发布,其验证工作也随之展开,然而对于长时间序列的精度验证工作仍然缺乏.以黑河流域中游为研究区,利用研究区内湿地站(SD)、戈壁站(GB)和大满超级站(CJZ)三个气象站的地面测量数据对2013-2016年清晰无云的31景Landsat 8地表温度产品进行了验证与分析,并将Landsat 8地表温度产品与广泛使用的普适性单通道算法(JMS)反演结果进行了对比.结果表明,Landsat 8地表温度产品与普适性单通道算法反演结果精度均较高,在各个站点处R2均优于0.949.基于所有站点分析,Landsat 8地表温度产品精度稍高于普适性单通道算法反演结果."
+        },
+        {
+          "evidence_id": "E-f0d416aa1189",
+          "quote": "Air temperature (T-2m or T-air) measurements from 20 ground weather stations in Berlin were used to estimate the relationship between air temperature and the remotely sensed land surface temperature (LST) measured by Moderate Resolution Imaging Spectroradiometer over different land-cover types (LCT). Knowing this relationship enables a better understanding of the magnitude and pattern of Urban Heat Island (UHI), by considering the contribution of land cover in the formation of UHI. In order to understand the seasonal behaviour of this relationship, the influence of the normalized difference vegetation index (NDVI) as an indicator of degree of vegetation on LST over different LCT was investigated. In order to evaluate the influence of LCT, a regression analysis between LST and NDVI was made. The results demonstrate that the slope of regression depends on the LCT. It depicts a negative correlation between LST and NDVI over all LCTs. Our analysis indicates that the strength of correlations between LST and NDVI depends on the season, time of day, and land cover. This statistical analysis can also be used to assess the variation of the LST-T-2m relationship during day-and night-time over different land covers. The results show that LSTDay and LSTNight are correlated significantly (p = 0.0001) with T-2mDay (daytime air temperature) and T-2mNight (night-time air temperature). The correlation (r) between LSTDay and T-Day is higher in cold seasons than in warm seasons. Moreover, during cold seasons over every LCT, a higher correlation was observed during daytime than during night-time. In contrast, a reverse relationship was observed during warm seasons. It was found that in most cases, during daytime and in cold seasons, LST is lower than T-2m. In warm seasons, however, a reverse relationship was observed over all land-cover types. In every season, LSTNight was lower than or close to T-2mNight."
+        },
+        {
+          "evidence_id": "E-9e1b8cd99907",
+          "quote": "以Landsat 8两期昆明市主城区影像为数据源通过计算归一化植被指数(NDVI)、改进的归一化水体指数(MNDWI)、不透水面指数(ISA)以及热场变异指数反映不同季节热岛效应的变化情况.结果显示:(1)利用改进的单窗算法反演地表温度(LST)是有效的;(2)热岛效应存在时空差异性5月的强效应等级比2月更明显分布也更集中热岛效应等级与土地利用类型关系密切强热岛效应分布于建筑用地在2月和5月均较大而水体所占比例最小在大的水域滇池则无热岛效应其他地类在不同季节的强度存在差异;(3)LST与地表参数的相关性在2月和5月表现出相同的趋势与ISA具有显著的正相关关系与NDVI和MNDWI具有显著的负相关关系LST与NDVI、ISA的相关性5月高于2月而与MNDWI的负相关性2月高于5月;(4)城市的绿地和水体对其地表温度起到降温作用保护好滇池和适度增加植被覆盖对抑制城市热岛效应具有积极作用."
+        }
+      ]
+    },
+    {
+      "path": [
+        "sections",
+        3,
+        "blocks",
+        4,
+        "text"
+      ],
+      "text": "Landsat 8产品验证研究利用黑河流域三个气象站的地面观测对卫星地表温度进行精度检验；柏林研究则将卫星地表温度与近地气温联系起来，比较土地覆盖、季节和昼夜差异。本题拟结合地面验证与分层比较，在长三角不同下垫面上分析两类温度的关联。 昆明遥感研究同时计算植被、水体和不透水面指数，发现它们与地表温度的相关性随季节而变化。本题拟将这些地表参数作为解释变量，检查土地覆盖差异对卫星温度与站点气温关联的影响。",
+      "evidence_ids": [
+        "E-480ecc39d7ec",
+        "E-f0d416aa1189",
+        "E-9e1b8cd99907"
+      ],
+      "basis_quotes": [
+        {
+          "evidence_id": "E-480ecc39d7ec",
+          "quote": "Landsat系列卫星热波段具有60～120m的空间分辨率,对各种环境监测起到了重要的作用.随着Landsat系列卫星在全球范围内地表温度(land surface temperature,LST)产品的发布,其验证工作也随之展开,然而对于长时间序列的精度验证工作仍然缺乏.以黑河流域中游为研究区,利用研究区内湿地站(SD)、戈壁站(GB)和大满超级站(CJZ)三个气象站的地面测量数据对2013-2016年清晰无云的31景Landsat 8地表温度产品进行了验证与分析,并将Landsat 8地表温度产品与广泛使用的普适性单通道算法(JMS)反演结果进行了对比.结果表明,Landsat 8地表温度产品与普适性单通道算法反演结果精度均较高,在各个站点处R2均优于0.949.基于所有站点分析,Landsat 8地表温度产品精度稍高于普适性单通道算法反演结果."
+        },
+        {
+          "evidence_id": "E-f0d416aa1189",
+          "quote": "Air temperature (T-2m or T-air) measurements from 20 ground weather stations in Berlin were used to estimate the relationship between air temperature and the remotely sensed land surface temperature (LST) measured by Moderate Resolution Imaging Spectroradiometer over different land-cover types (LCT). Knowing this relationship enables a better understanding of the magnitude and pattern of Urban Heat Island (UHI), by considering the contribution of land cover in the formation of UHI. In order to understand the seasonal behaviour of this relationship, the influence of the normalized difference vegetation index (NDVI) as an indicator of degree of vegetation on LST over different LCT was investigated. In order to evaluate the influence of LCT, a regression analysis between LST and NDVI was made. The results demonstrate that the slope of regression depends on the LCT. It depicts a negative correlation between LST and NDVI over all LCTs. Our analysis indicates that the strength of correlations between LST and NDVI depends on the season, time of day, and land cover. This statistical analysis can also be used to assess the variation of the LST-T-2m relationship during day-and night-time over different land covers. The results show that LSTDay and LSTNight are correlated significantly (p = 0.0001) with T-2mDay (daytime air temperature) and T-2mNight (night-time air temperature). The correlation (r) between LSTDay and T-Day is higher in cold seasons than in warm seasons. Moreover, during cold seasons over every LCT, a higher correlation was observed during daytime than during night-time. In contrast, a reverse relationship was observed during warm seasons. It was found that in most cases, during daytime and in cold seasons, LST is lower than T-2m. In warm seasons, however, a reverse relationship was observed over all land-cover types. In every season, LSTNight was lower than or close to T-2mNight."
+        },
+        {
+          "evidence_id": "E-9e1b8cd99907",
+          "quote": "以Landsat 8两期昆明市主城区影像为数据源通过计算归一化植被指数(NDVI)、改进的归一化水体指数(MNDWI)、不透水面指数(ISA)以及热场变异指数反映不同季节热岛效应的变化情况.结果显示:(1)利用改进的单窗算法反演地表温度(LST)是有效的;(2)热岛效应存在时空差异性5月的强效应等级比2月更明显分布也更集中热岛效应等级与土地利用类型关系密切强热岛效应分布于建筑用地在2月和5月均较大而水体所占比例最小在大的水域滇池则无热岛效应其他地类在不同季节的强度存在差异;(3)LST与地表参数的相关性在2月和5月表现出相同的趋势与ISA具有显著的正相关关系与NDVI和MNDWI具有显著的负相关关系LST与NDVI、ISA的相关性5月高于2月而与MNDWI的负相关性2月高于5月;(4)城市的绿地和水体对其地表温度起到降温作用保护好滇池和适度增加植被覆盖对抑制城市热岛效应具有积极作用."
+        }
+      ]
+    },
+    {
+      "path": [
+        "sections",
+        3,
+        "blocks",
+        6,
+        "text"
+      ],
+      "text": "Landsat 8产品验证研究利用黑河流域三个气象站的地面观测对卫星地表温度进行精度检验；柏林研究则将卫星地表温度与近地气温联系起来，比较土地覆盖、季节和昼夜差异。本题拟结合地面验证与分层比较，在长三角不同下垫面上分析两类温度的关联。 昆明遥感研究同时计算植被、水体和不透水面指数，发现它们与地表温度的相关性随季节而变化。本题拟将这些地表参数作为解释变量，检查土地覆盖差异对卫星温度与站点气温关联的影响。",
+      "evidence_ids": [
+        "E-480ecc39d7ec",
+        "E-f0d416aa1189",
+        "E-9e1b8cd99907"
+      ],
+      "basis_quotes": [
+        {
+          "evidence_id": "E-480ecc39d7ec",
+          "quote": "Landsat系列卫星热波段具有60～120m的空间分辨率,对各种环境监测起到了重要的作用.随着Landsat系列卫星在全球范围内地表温度(land surface temperature,LST)产品的发布,其验证工作也随之展开,然而对于长时间序列的精度验证工作仍然缺乏.以黑河流域中游为研究区,利用研究区内湿地站(SD)、戈壁站(GB)和大满超级站(CJZ)三个气象站的地面测量数据对2013-2016年清晰无云的31景Landsat 8地表温度产品进行了验证与分析,并将Landsat 8地表温度产品与广泛使用的普适性单通道算法(JMS)反演结果进行了对比.结果表明,Landsat 8地表温度产品与普适性单通道算法反演结果精度均较高,在各个站点处R2均优于0.949.基于所有站点分析,Landsat 8地表温度产品精度稍高于普适性单通道算法反演结果."
+        },
+        {
+          "evidence_id": "E-f0d416aa1189",
+          "quote": "Air temperature (T-2m or T-air) measurements from 20 ground weather stations in Berlin were used to estimate the relationship between air temperature and the remotely sensed land surface temperature (LST) measured by Moderate Resolution Imaging Spectroradiometer over different land-cover types (LCT). Knowing this relationship enables a better understanding of the magnitude and pattern of Urban Heat Island (UHI), by considering the contribution of land cover in the formation of UHI. In order to understand the seasonal behaviour of this relationship, the influence of the normalized difference vegetation index (NDVI) as an indicator of degree of vegetation on LST over different LCT was investigated. In order to evaluate the influence of LCT, a regression analysis between LST and NDVI was made. The results demonstrate that the slope of regression depends on the LCT. It depicts a negative correlation between LST and NDVI over all LCTs. Our analysis indicates that the strength of correlations between LST and NDVI depends on the season, time of day, and land cover. This statistical analysis can also be used to assess the variation of the LST-T-2m relationship during day-and night-time over different land covers. The results show that LSTDay and LSTNight are correlated significantly (p = 0.0001) with T-2mDay (daytime air temperature) and T-2mNight (night-time air temperature). The correlation (r) between LSTDay and T-Day is higher in cold seasons than in warm seasons. Moreover, during cold seasons over every LCT, a higher correlation was observed during daytime than during night-time. In contrast, a reverse relationship was observed during warm seasons. It was found that in most cases, during daytime and in cold seasons, LST is lower than T-2m. In warm seasons, however, a reverse relationship was observed over all land-cover types. In every season, LSTNight was lower than or close to T-2mNight."
+        },
+        {
+          "evidence_id": "E-9e1b8cd99907",
+          "quote": "以Landsat 8两期昆明市主城区影像为数据源通过计算归一化植被指数(NDVI)、改进的归一化水体指数(MNDWI)、不透水面指数(ISA)以及热场变异指数反映不同季节热岛效应的变化情况.结果显示:(1)利用改进的单窗算法反演地表温度(LST)是有效的;(2)热岛效应存在时空差异性5月的强效应等级比2月更明显分布也更集中热岛效应等级与土地利用类型关系密切强热岛效应分布于建筑用地在2月和5月均较大而水体所占比例最小在大的水域滇池则无热岛效应其他地类在不同季节的强度存在差异;(3)LST与地表参数的相关性在2月和5月表现出相同的趋势与ISA具有显著的正相关关系与NDVI和MNDWI具有显著的负相关关系LST与NDVI、ISA的相关性5月高于2月而与MNDWI的负相关性2月高于5月;(4)城市的绿地和水体对其地表温度起到降温作用保护好滇池和适度增加植被覆盖对抑制城市热岛效应具有积极作用."
+        }
+      ]
+    },
+    {
+      "path": [
+        "sections",
+        4,
+        "blocks",
+        0,
+        "text"
+      ],
+      "text": "魁北克热健康预警研究按气象同质区域分组，考虑死亡率趋势，并利用最高和最低温度的加权指标建立地区阈值。本题拟参考其区域分组、阈值校准及历史观测验证方式，比较预警模型迁移前后的表现。 印度热浪监测框架使用百分位数和月平均超阈值指标组织空间监测，并结合时间预测。本题拟参考其指标构建方式，在长三角城市之间采用可比较的热浪指标，进一步分析本地校准对预警性能的影响。",
+      "evidence_ids": [
+        "E-068ce12dc1d5",
+        "E-b0ff1a91d613"
+      ],
+      "basis_quotes": [
+        {
+          "evidence_id": "E-068ce12dc1d5",
+          "quote": "Several watch and warning systems have been established in the world in recent years to prevent the effects of heat waves. However, many of these approaches can be applied only in regions with perfect conditions (e.g., enough data, stationary series or homogeneous regions). Furthermore, a number of these approaches do not account for possible trend in mortality and/or temperature series, whereas others are generally not adapted to regions with low population densities or low daily mortality levels. In addition, prediction based on multiple days preceding the event can be less accurate if it attributes the same importance to each of these days, since the forecasting accuracy actually decreases with the period. The aim of the present study was to identify appropriate indicators as well as flexible and general thresholds that can be applied to a variety of regions and conditions. From a practical point of view, the province of Quebec constitutes a typical case where a number of the above-mentioned constraints are present. On the other hand, until recently, the province's watch and warning system was based on a study conducted in 2005, covering only the city of Montreal and applied to the whole province. The proposed approach is applied to each one of the other health regions of the province often experiencing low daily counts of mortality and presenting trends. The first constraint led to grouping meteorologically homogeneous regions across the province in which the number of deaths is sufficient to carry out the appropriate data analyses. In each region, mortality trends are taken into account. In addition, the proposed indicators are defined by a 3-day weighted mean of maximal and minimal temperatures. The sensitivity of the results to the inclusion of traumatic deaths is also checked. The application shows that the proposed method improved the results in terms of sensitivity, specificity and number of yearly false alarms, compared to those of the existing and other classical approaches. An additional criterion based on the Humidex is applied in a second step and a local validation is applied to historical observations at reference forecasting stations. An integrated heat health watch and warning system with thresholds that are adapted to the regional climate has thus been established for each sub-region of the province of Quebec and became operational in June 2010."
+        },
+        {
+          "evidence_id": "E-b0ff1a91d613",
+          "quote": "Heatwaves are a major cause of environmental and health hazards. In a global warming scenario, the effect of heat stress associated with the increased frequency of heatwaves makes a large number of people vulnerable over the Indian subcontinent. For the development of a proper heatwave action plan in this region, heatwaves are required to be monitored, tracked, and predicted in real-time. In this study, we propose an operationally deployable empirical model using a set of indices to monitor and predict the heatwaves in the short range over the Indian region in real-time using gridded observation data and reanalysis data. The empirical operational model framework has two major components, (a) index-based monitoring over a spatial domain, and (b) temporal prediction over different locations (i.e. grid points). In the current version of the model framework, three heatwave indices are calculated for component (a), e.g., excess heat index, heat stress index, and excess heat factor index which were found suitable for the Indian region, and elsewhere. The advantage of these percentile-based and mean monthly exceedance-based indices is that they can be used to identify the heatwave affected blocks/districts/cities masking the local fluctuations. In addition, we also incorporate the effect of synoptic information like wind and humidity on heatwave intensity and duration in this component. This model component closely follows the existing operational criteria and the results from several cases are verified. For the second component (b), we have used a simple machine learning based method for the prediction of excess heat factor index to understand the recurrence properties of these indices. This simplistic method provides some reference skills for heatwave based on evolution memories. The results indicate that the overall heatwave indices can be predicted using this simplistic model up to a lead-time of 2-3 days for most of the regions of India."
+        }
+      ]
+    },
+    {
+      "path": [
+        "sections",
+        4,
+        "blocks",
+        1,
+        "text"
+      ],
+      "text": "Landsat 8产品验证研究利用黑河流域三个气象站的地面观测对卫星地表温度进行精度检验；柏林研究则将卫星地表温度与近地气温联系起来，比较土地覆盖、季节和昼夜差异。本题拟结合地面验证与分层比较，在长三角不同下垫面上分析两类温度的关联。 昆明遥感研究同时计算植被、水体和不透水面指数，发现它们与地表温度的相关性随季节而变化。本题拟将这些地表参数作为解释变量，检查土地覆盖差异对卫星温度与站点气温关联的影响。",
+      "evidence_ids": [
+        "E-480ecc39d7ec",
+        "E-f0d416aa1189",
+        "E-9e1b8cd99907"
+      ],
+      "basis_quotes": [
+        {
+          "evidence_id": "E-480ecc39d7ec",
+          "quote": "Landsat系列卫星热波段具有60～120m的空间分辨率,对各种环境监测起到了重要的作用.随着Landsat系列卫星在全球范围内地表温度(land surface temperature,LST)产品的发布,其验证工作也随之展开,然而对于长时间序列的精度验证工作仍然缺乏.以黑河流域中游为研究区,利用研究区内湿地站(SD)、戈壁站(GB)和大满超级站(CJZ)三个气象站的地面测量数据对2013-2016年清晰无云的31景Landsat 8地表温度产品进行了验证与分析,并将Landsat 8地表温度产品与广泛使用的普适性单通道算法(JMS)反演结果进行了对比.结果表明,Landsat 8地表温度产品与普适性单通道算法反演结果精度均较高,在各个站点处R2均优于0.949.基于所有站点分析,Landsat 8地表温度产品精度稍高于普适性单通道算法反演结果."
+        },
+        {
+          "evidence_id": "E-f0d416aa1189",
+          "quote": "Air temperature (T-2m or T-air) measurements from 20 ground weather stations in Berlin were used to estimate the relationship between air temperature and the remotely sensed land surface temperature (LST) measured by Moderate Resolution Imaging Spectroradiometer over different land-cover types (LCT). Knowing this relationship enables a better understanding of the magnitude and pattern of Urban Heat Island (UHI), by considering the contribution of land cover in the formation of UHI. In order to understand the seasonal behaviour of this relationship, the influence of the normalized difference vegetation index (NDVI) as an indicator of degree of vegetation on LST over different LCT was investigated. In order to evaluate the influence of LCT, a regression analysis between LST and NDVI was made. The results demonstrate that the slope of regression depends on the LCT. It depicts a negative correlation between LST and NDVI over all LCTs. Our analysis indicates that the strength of correlations between LST and NDVI depends on the season, time of day, and land cover. This statistical analysis can also be used to assess the variation of the LST-T-2m relationship during day-and night-time over different land covers. The results show that LSTDay and LSTNight are correlated significantly (p = 0.0001) with T-2mDay (daytime air temperature) and T-2mNight (night-time air temperature). The correlation (r) between LSTDay and T-Day is higher in cold seasons than in warm seasons. Moreover, during cold seasons over every LCT, a higher correlation was observed during daytime than during night-time. In contrast, a reverse relationship was observed during warm seasons. It was found that in most cases, during daytime and in cold seasons, LST is lower than T-2m. In warm seasons, however, a reverse relationship was observed over all land-cover types. In every season, LSTNight was lower than or close to T-2mNight."
+        },
+        {
+          "evidence_id": "E-9e1b8cd99907",
+          "quote": "以Landsat 8两期昆明市主城区影像为数据源通过计算归一化植被指数(NDVI)、改进的归一化水体指数(MNDWI)、不透水面指数(ISA)以及热场变异指数反映不同季节热岛效应的变化情况.结果显示:(1)利用改进的单窗算法反演地表温度(LST)是有效的;(2)热岛效应存在时空差异性5月的强效应等级比2月更明显分布也更集中热岛效应等级与土地利用类型关系密切强热岛效应分布于建筑用地在2月和5月均较大而水体所占比例最小在大的水域滇池则无热岛效应其他地类在不同季节的强度存在差异;(3)LST与地表参数的相关性在2月和5月表现出相同的趋势与ISA具有显著的正相关关系与NDVI和MNDWI具有显著的负相关关系LST与NDVI、ISA的相关性5月高于2月而与MNDWI的负相关性2月高于5月;(4)城市的绿地和水体对其地表温度起到降温作用保护好滇池和适度增加植被覆盖对抑制城市热岛效应具有积极作用."
+        }
+      ]
+    },
+    {
+      "path": [
+        "sections",
+        4,
+        "blocks",
+        2,
+        "text"
+      ],
+      "text": "Landsat 8产品验证研究利用黑河流域三个气象站的地面观测对卫星地表温度进行精度检验；柏林研究则将卫星地表温度与近地气温联系起来，比较土地覆盖、季节和昼夜差异。本题拟结合地面验证与分层比较，在长三角不同下垫面上分析两类温度的关联。 昆明遥感研究同时计算植被、水体和不透水面指数，发现它们与地表温度的相关性随季节而变化。本题拟将这些地表参数作为解释变量，检查土地覆盖差异对卫星温度与站点气温关联的影响。",
+      "evidence_ids": [
+        "E-480ecc39d7ec",
+        "E-f0d416aa1189",
+        "E-9e1b8cd99907"
+      ],
+      "basis_quotes": [
+        {
+          "evidence_id": "E-480ecc39d7ec",
+          "quote": "Landsat系列卫星热波段具有60～120m的空间分辨率,对各种环境监测起到了重要的作用.随着Landsat系列卫星在全球范围内地表温度(land surface temperature,LST)产品的发布,其验证工作也随之展开,然而对于长时间序列的精度验证工作仍然缺乏.以黑河流域中游为研究区,利用研究区内湿地站(SD)、戈壁站(GB)和大满超级站(CJZ)三个气象站的地面测量数据对2013-2016年清晰无云的31景Landsat 8地表温度产品进行了验证与分析,并将Landsat 8地表温度产品与广泛使用的普适性单通道算法(JMS)反演结果进行了对比.结果表明,Landsat 8地表温度产品与普适性单通道算法反演结果精度均较高,在各个站点处R2均优于0.949.基于所有站点分析,Landsat 8地表温度产品精度稍高于普适性单通道算法反演结果."
+        },
+        {
+          "evidence_id": "E-f0d416aa1189",
+          "quote": "Air temperature (T-2m or T-air) measurements from 20 ground weather stations in Berlin were used to estimate the relationship between air temperature and the remotely sensed land surface temperature (LST) measured by Moderate Resolution Imaging Spectroradiometer over different land-cover types (LCT). Knowing this relationship enables a better understanding of the magnitude and pattern of Urban Heat Island (UHI), by considering the contribution of land cover in the formation of UHI. In order to understand the seasonal behaviour of this relationship, the influence of the normalized difference vegetation index (NDVI) as an indicator of degree of vegetation on LST over different LCT was investigated. In order to evaluate the influence of LCT, a regression analysis between LST and NDVI was made. The results demonstrate that the slope of regression depends on the LCT. It depicts a negative correlation between LST and NDVI over all LCTs. Our analysis indicates that the strength of correlations between LST and NDVI depends on the season, time of day, and land cover. This statistical analysis can also be used to assess the variation of the LST-T-2m relationship during day-and night-time over different land covers. The results show that LSTDay and LSTNight are correlated significantly (p = 0.0001) with T-2mDay (daytime air temperature) and T-2mNight (night-time air temperature). The correlation (r) between LSTDay and T-Day is higher in cold seasons than in warm seasons. Moreover, during cold seasons over every LCT, a higher correlation was observed during daytime than during night-time. In contrast, a reverse relationship was observed during warm seasons. It was found that in most cases, during daytime and in cold seasons, LST is lower than T-2m. In warm seasons, however, a reverse relationship was observed over all land-cover types. In every season, LSTNight was lower than or close to T-2mNight."
+        },
+        {
+          "evidence_id": "E-9e1b8cd99907",
+          "quote": "以Landsat 8两期昆明市主城区影像为数据源通过计算归一化植被指数(NDVI)、改进的归一化水体指数(MNDWI)、不透水面指数(ISA)以及热场变异指数反映不同季节热岛效应的变化情况.结果显示:(1)利用改进的单窗算法反演地表温度(LST)是有效的;(2)热岛效应存在时空差异性5月的强效应等级比2月更明显分布也更集中热岛效应等级与土地利用类型关系密切强热岛效应分布于建筑用地在2月和5月均较大而水体所占比例最小在大的水域滇池则无热岛效应其他地类在不同季节的强度存在差异;(3)LST与地表参数的相关性在2月和5月表现出相同的趋势与ISA具有显著的正相关关系与NDVI和MNDWI具有显著的负相关关系LST与NDVI、ISA的相关性5月高于2月而与MNDWI的负相关性2月高于5月;(4)城市的绿地和水体对其地表温度起到降温作用保护好滇池和适度增加植被覆盖对抑制城市热岛效应具有积极作用."
+        }
+      ]
+    },
+    {
+      "path": [
+        "table_specs",
+        0,
+        "rows",
+        0,
+        "参考文献"
+      ],
+      "text": "Landsat 8产品验证研究利用黑河流域三个气象站的地面观测对卫星地表温度进行精度检验；柏林研究则将卫星地表温度与近地气温联系起来，比较土地覆盖、季节和昼夜差异。本题拟结合地面验证与分层比较，在长三角不同下垫面上分析两类温度的关联。 昆明遥感研究同时计算植被、水体和不透水面指数，发现它们与地表温度的相关性随季节而变化。本题拟将这些地表参数作为解释变量，检查土地覆盖差异对卫星温度与站点气温关联的影响。",
+      "evidence_ids": [
+        "E-480ecc39d7ec",
+        "E-f0d416aa1189",
+        "E-9e1b8cd99907"
+      ],
+      "basis_quotes": [
+        {
+          "evidence_id": "E-480ecc39d7ec",
+          "quote": "Landsat系列卫星热波段具有60～120m的空间分辨率,对各种环境监测起到了重要的作用.随着Landsat系列卫星在全球范围内地表温度(land surface temperature,LST)产品的发布,其验证工作也随之展开,然而对于长时间序列的精度验证工作仍然缺乏.以黑河流域中游为研究区,利用研究区内湿地站(SD)、戈壁站(GB)和大满超级站(CJZ)三个气象站的地面测量数据对2013-2016年清晰无云的31景Landsat 8地表温度产品进行了验证与分析,并将Landsat 8地表温度产品与广泛使用的普适性单通道算法(JMS)反演结果进行了对比.结果表明,Landsat 8地表温度产品与普适性单通道算法反演结果精度均较高,在各个站点处R2均优于0.949.基于所有站点分析,Landsat 8地表温度产品精度稍高于普适性单通道算法反演结果."
+        },
+        {
+          "evidence_id": "E-f0d416aa1189",
+          "quote": "Air temperature (T-2m or T-air) measurements from 20 ground weather stations in Berlin were used to estimate the relationship between air temperature and the remotely sensed land surface temperature (LST) measured by Moderate Resolution Imaging Spectroradiometer over different land-cover types (LCT). Knowing this relationship enables a better understanding of the magnitude and pattern of Urban Heat Island (UHI), by considering the contribution of land cover in the formation of UHI. In order to understand the seasonal behaviour of this relationship, the influence of the normalized difference vegetation index (NDVI) as an indicator of degree of vegetation on LST over different LCT was investigated. In order to evaluate the influence of LCT, a regression analysis between LST and NDVI was made. The results demonstrate that the slope of regression depends on the LCT. It depicts a negative correlation between LST and NDVI over all LCTs. Our analysis indicates that the strength of correlations between LST and NDVI depends on the season, time of day, and land cover. This statistical analysis can also be used to assess the variation of the LST-T-2m relationship during day-and night-time over different land covers. The results show that LSTDay and LSTNight are correlated significantly (p = 0.0001) with T-2mDay (daytime air temperature) and T-2mNight (night-time air temperature). The correlation (r) between LSTDay and T-Day is higher in cold seasons than in warm seasons. Moreover, during cold seasons over every LCT, a higher correlation was observed during daytime than during night-time. In contrast, a reverse relationship was observed during warm seasons. It was found that in most cases, during daytime and in cold seasons, LST is lower than T-2m. In warm seasons, however, a reverse relationship was observed over all land-cover types. In every season, LSTNight was lower than or close to T-2mNight."
+        },
+        {
+          "evidence_id": "E-9e1b8cd99907",
+          "quote": "以Landsat 8两期昆明市主城区影像为数据源通过计算归一化植被指数(NDVI)、改进的归一化水体指数(MNDWI)、不透水面指数(ISA)以及热场变异指数反映不同季节热岛效应的变化情况.结果显示:(1)利用改进的单窗算法反演地表温度(LST)是有效的;(2)热岛效应存在时空差异性5月的强效应等级比2月更明显分布也更集中热岛效应等级与土地利用类型关系密切强热岛效应分布于建筑用地在2月和5月均较大而水体所占比例最小在大的水域滇池则无热岛效应其他地类在不同季节的强度存在差异;(3)LST与地表参数的相关性在2月和5月表现出相同的趋势与ISA具有显著的正相关关系与NDVI和MNDWI具有显著的负相关关系LST与NDVI、ISA的相关性5月高于2月而与MNDWI的负相关性2月高于5月;(4)城市的绿地和水体对其地表温度起到降温作用保护好滇池和适度增加植被覆盖对抑制城市热岛效应具有积极作用."
+        }
+      ]
+    },
+    {
+      "path": [
+        "table_specs",
+        0,
+        "rows",
+        1,
+        "参考文献"
+      ],
+      "text": "Landsat 8产品验证研究利用黑河流域三个气象站的地面观测对卫星地表温度进行精度检验；柏林研究则将卫星地表温度与近地气温联系起来，比较土地覆盖、季节和昼夜差异。本题拟结合地面验证与分层比较，在长三角不同下垫面上分析两类温度的关联。 昆明遥感研究同时计算植被、水体和不透水面指数，发现它们与地表温度的相关性随季节而变化。本题拟将这些地表参数作为解释变量，检查土地覆盖差异对卫星温度与站点气温关联的影响。",
+      "evidence_ids": [
+        "E-480ecc39d7ec",
+        "E-f0d416aa1189",
+        "E-9e1b8cd99907"
+      ],
+      "basis_quotes": [
+        {
+          "evidence_id": "E-480ecc39d7ec",
+          "quote": "Landsat系列卫星热波段具有60～120m的空间分辨率,对各种环境监测起到了重要的作用.随着Landsat系列卫星在全球范围内地表温度(land surface temperature,LST)产品的发布,其验证工作也随之展开,然而对于长时间序列的精度验证工作仍然缺乏.以黑河流域中游为研究区,利用研究区内湿地站(SD)、戈壁站(GB)和大满超级站(CJZ)三个气象站的地面测量数据对2013-2016年清晰无云的31景Landsat 8地表温度产品进行了验证与分析,并将Landsat 8地表温度产品与广泛使用的普适性单通道算法(JMS)反演结果进行了对比.结果表明,Landsat 8地表温度产品与普适性单通道算法反演结果精度均较高,在各个站点处R2均优于0.949.基于所有站点分析,Landsat 8地表温度产品精度稍高于普适性单通道算法反演结果."
+        },
+        {
+          "evidence_id": "E-f0d416aa1189",
+          "quote": "Air temperature (T-2m or T-air) measurements from 20 ground weather stations in Berlin were used to estimate the relationship between air temperature and the remotely sensed land surface temperature (LST) measured by Moderate Resolution Imaging Spectroradiometer over different land-cover types (LCT). Knowing this relationship enables a better understanding of the magnitude and pattern of Urban Heat Island (UHI), by considering the contribution of land cover in the formation of UHI. In order to understand the seasonal behaviour of this relationship, the influence of the normalized difference vegetation index (NDVI) as an indicator of degree of vegetation on LST over different LCT was investigated. In order to evaluate the influence of LCT, a regression analysis between LST and NDVI was made. The results demonstrate that the slope of regression depends on the LCT. It depicts a negative correlation between LST and NDVI over all LCTs. Our analysis indicates that the strength of correlations between LST and NDVI depends on the season, time of day, and land cover. This statistical analysis can also be used to assess the variation of the LST-T-2m relationship during day-and night-time over different land covers. The results show that LSTDay and LSTNight are correlated significantly (p = 0.0001) with T-2mDay (daytime air temperature) and T-2mNight (night-time air temperature). The correlation (r) between LSTDay and T-Day is higher in cold seasons than in warm seasons. Moreover, during cold seasons over every LCT, a higher correlation was observed during daytime than during night-time. In contrast, a reverse relationship was observed during warm seasons. It was found that in most cases, during daytime and in cold seasons, LST is lower than T-2m. In warm seasons, however, a reverse relationship was observed over all land-cover types. In every season, LSTNight was lower than or close to T-2mNight."
+        },
+        {
+          "evidence_id": "E-9e1b8cd99907",
+          "quote": "以Landsat 8两期昆明市主城区影像为数据源通过计算归一化植被指数(NDVI)、改进的归一化水体指数(MNDWI)、不透水面指数(ISA)以及热场变异指数反映不同季节热岛效应的变化情况.结果显示:(1)利用改进的单窗算法反演地表温度(LST)是有效的;(2)热岛效应存在时空差异性5月的强效应等级比2月更明显分布也更集中热岛效应等级与土地利用类型关系密切强热岛效应分布于建筑用地在2月和5月均较大而水体所占比例最小在大的水域滇池则无热岛效应其他地类在不同季节的强度存在差异;(3)LST与地表参数的相关性在2月和5月表现出相同的趋势与ISA具有显著的正相关关系与NDVI和MNDWI具有显著的负相关关系LST与NDVI、ISA的相关性5月高于2月而与MNDWI的负相关性2月高于5月;(4)城市的绿地和水体对其地表温度起到降温作用保护好滇池和适度增加植被覆盖对抑制城市热岛效应具有积极作用."
+        }
+      ]
+    }
+  ],
+  "excluded_sources": [
+    {
+      "evidence_id": "E-00c800bd6a5e",
+      "reason": "当前五题采用了更直接的对象、方法或数据来源，该条未纳入正式候选题依据。"
+    },
+    {
+      "evidence_id": "E-75f76508b956",
+      "reason": "当前五题采用了更直接的对象、方法或数据来源，该条未纳入正式候选题依据。"
+    },
+    {
+      "evidence_id": "E-ed05672c3bc3",
+      "reason": "当前五题采用了更直接的对象、方法或数据来源，该条未纳入正式候选题依据。"
+    },
+    {
+      "evidence_id": "E-9c7733abd71c",
+      "reason": "当前五题采用了更直接的对象、方法或数据来源，该条未纳入正式候选题依据。"
+    },
+    {
+      "evidence_id": "E-e08f21304efc",
+      "reason": "当前五题采用了更直接的对象、方法或数据来源，该条未纳入正式候选题依据。"
+    },
+    {
+      "evidence_id": "E-e070ca8f7181",
+      "reason": "当前五题采用了更直接的对象、方法或数据来源，该条未纳入正式候选题依据。"
+    },
+    {
+      "evidence_id": "E-03016eebf508",
+      "reason": "当前五题采用了更直接的对象、方法或数据来源，该条未纳入正式候选题依据。"
+    },
+    {
+      "evidence_id": "E-201afb926baf",
+      "reason": "当前五题采用了更直接的对象、方法或数据来源，该条未纳入正式候选题依据。"
+    },
+    {
+      "evidence_id": "E-6e09b9b12b12",
+      "reason": "当前五题采用了更直接的对象、方法或数据来源，该条未纳入正式候选题依据。"
+    },
+    {
+      "evidence_id": "E-ec55f3ec4a20",
+      "reason": "当前五题采用了更直接的对象、方法或数据来源，该条未纳入正式候选题依据。"
+    },
+    {
+      "evidence_id": "E-34e9d22e2628",
+      "reason": "当前五题采用了更直接的对象、方法或数据来源，该条未纳入正式候选题依据。"
+    },
+    {
+      "evidence_id": "E-ed137b637a6e",
+      "reason": "当前五题采用了更直接的对象、方法或数据来源，该条未纳入正式候选题依据。"
+    },
+    {
+      "evidence_id": "E-4ca94e65cf06",
+      "reason": "当前五题采用了更直接的对象、方法或数据来源，该条未纳入正式候选题依据。"
+    },
+    {
+      "evidence_id": "E-45f79da2d44d",
+      "reason": "当前五题采用了更直接的对象、方法或数据来源，该条未纳入正式候选题依据。"
+    },
+    {
+      "evidence_id": "E-46293b3b0de6",
+      "reason": "当前五题采用了更直接的对象、方法或数据来源，该条未纳入正式候选题依据。"
+    },
+    {
+      "evidence_id": "E-8bec43461b4f",
+      "reason": "当前五题采用了更直接的对象、方法或数据来源，该条未纳入正式候选题依据。"
+    },
+    {
+      "evidence_id": "E-017ca6f97057",
+      "reason": "当前五题采用了更直接的对象、方法或数据来源，该条未纳入正式候选题依据。"
+    },
+    {
+      "evidence_id": "E-fe93c3dec81c",
+      "reason": "当前五题采用了更直接的对象、方法或数据来源，该条未纳入正式候选题依据。"
+    },
+    {
+      "evidence_id": "E-5f6dc8e65e12",
+      "reason": "当前五题采用了更直接的对象、方法或数据来源，该条未纳入正式候选题依据。"
+    },
+    {
+      "evidence_id": "E-82a9e2926f76",
+      "reason": "当前五题采用了更直接的对象、方法或数据来源，该条未纳入正式候选题依据。"
+    },
+    {
+      "evidence_id": "E-ff0451b40cb4",
+      "reason": "当前五题采用了更直接的对象、方法或数据来源，该条未纳入正式候选题依据。"
+    },
+    {
+      "evidence_id": "E-77671acdc0ae",
+      "reason": "当前五题采用了更直接的对象、方法或数据来源，该条未纳入正式候选题依据。"
+    },
+    {
+      "evidence_id": "E-13446c37b220",
+      "reason": "当前五题采用了更直接的对象、方法或数据来源，该条未纳入正式候选题依据。"
+    },
+    {
+      "evidence_id": "E-03c6839e42b2",
+      "reason": "当前五题采用了更直接的对象、方法或数据来源，该条未纳入正式候选题依据。"
+    },
+    {
+      "evidence_id": "E-e965630a0728",
+      "reason": "当前五题采用了更直接的对象、方法或数据来源，该条未纳入正式候选题依据。"
+    },
+    {
+      "evidence_id": "E-1c8c1951f20b",
+      "reason": "当前五题采用了更直接的对象、方法或数据来源，该条未纳入正式候选题依据。"
+    },
+    {
+      "evidence_id": "E-8ca96b4f8f52",
+      "reason": "当前五题采用了更直接的对象、方法或数据来源，该条未纳入正式候选题依据。"
+    },
+    {
+      "evidence_id": "E-78c428f874d9",
+      "reason": "当前五题采用了更直接的对象、方法或数据来源，该条未纳入正式候选题依据。"
+    },
+    {
+      "evidence_id": "E-3429dc1f9004",
+      "reason": "当前五题采用了更直接的对象、方法或数据来源，该条未纳入正式候选题依据。"
+    },
+    {
+      "evidence_id": "E-efebe090680a",
+      "reason": "当前五题采用了更直接的对象、方法或数据来源，该条未纳入正式候选题依据。"
+    },
+    {
+      "evidence_id": "E-35ef56b50304",
+      "reason": "当前五题采用了更直接的对象、方法或数据来源，该条未纳入正式候选题依据。"
+    },
+    {
+      "evidence_id": "E-fac3ccbee7b9",
+      "reason": "当前五题采用了更直接的对象、方法或数据来源，该条未纳入正式候选题依据。"
+    },
+    {
+      "evidence_id": "E-af0df7dbbcc9",
+      "reason": "当前五题采用了更直接的对象、方法或数据来源，该条未纳入正式候选题依据。"
+    },
+    {
+      "evidence_id": "E-1694d28e7f1b",
+      "reason": "当前五题采用了更直接的对象、方法或数据来源，该条未纳入正式候选题依据。"
+    },
+    {
+      "evidence_id": "E-df1de357c1cf",
+      "reason": "当前五题采用了更直接的对象、方法或数据来源，该条未纳入正式候选题依据。"
+    },
+    {
+      "evidence_id": "E-f39384c087df",
+      "reason": "当前五题采用了更直接的对象、方法或数据来源，该条未纳入正式候选题依据。"
+    },
+    {
+      "evidence_id": "E-a566b524d358",
+      "reason": "当前五题采用了更直接的对象、方法或数据来源，该条未纳入正式候选题依据。"
+    },
+    {
+      "evidence_id": "E-7a06e80aa680",
+      "reason": "当前五题采用了更直接的对象、方法或数据来源，该条未纳入正式候选题依据。"
+    },
+    {
+      "evidence_id": "E-151338cb332b",
+      "reason": "当前五题采用了更直接的对象、方法或数据来源，该条未纳入正式候选题依据。"
+    },
+    {
+      "evidence_id": "E-2ffaba6a6795",
+      "reason": "当前五题采用了更直接的对象、方法或数据来源，该条未纳入正式候选题依据。"
+    },
+    {
+      "evidence_id": "E-7586121063b4",
+      "reason": "当前五题采用了更直接的对象、方法或数据来源，该条未纳入正式候选题依据。"
+    },
+    {
+      "evidence_id": "E-aaa82f6637c1",
+      "reason": "当前五题采用了更直接的对象、方法或数据来源，该条未纳入正式候选题依据。"
+    },
+    {
+      "evidence_id": "E-a196aa2e46e7",
+      "reason": "当前五题采用了更直接的对象、方法或数据来源，该条未纳入正式候选题依据。"
+    },
+    {
+      "evidence_id": "E-7d76c119c66e",
+      "reason": "当前五题采用了更直接的对象、方法或数据来源，该条未纳入正式候选题依据。"
+    },
+    {
+      "evidence_id": "E-b7b252e36a09",
+      "reason": "当前五题采用了更直接的对象、方法或数据来源，该条未纳入正式候选题依据。"
+    },
+    {
+      "evidence_id": "E-227e301e8130",
+      "reason": "当前五题采用了更直接的对象、方法或数据来源，该条未纳入正式候选题依据。"
+    },
+    {
+      "evidence_id": "E-06579a41ac19",
+      "reason": "当前五题采用了更直接的对象、方法或数据来源，该条未纳入正式候选题依据。"
+    },
+    {
+      "evidence_id": "E-516adbd3966c",
+      "reason": "当前五题采用了更直接的对象、方法或数据来源，该条未纳入正式候选题依据。"
+    },
+    {
+      "evidence_id": "E-80fe19de91d8",
+      "reason": "当前五题采用了更直接的对象、方法或数据来源，该条未纳入正式候选题依据。"
+    },
+    {
+      "evidence_id": "E-accefbdf66ec",
+      "reason": "当前五题采用了更直接的对象、方法或数据来源，该条未纳入正式候选题依据。"
+    },
+    {
+      "evidence_id": "E-d590b52ad133",
+      "reason": "当前五题采用了更直接的对象、方法或数据来源，该条未纳入正式候选题依据。"
+    }
+  ]
+}

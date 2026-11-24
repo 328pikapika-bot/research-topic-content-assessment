@@ -1,0 +1,806 @@
+{
+  "version": "candidate-literature-v2",
+  "key": "736d39a570f5316235189fdbc119adae0344effba25995c8b54e6e5278357f7d",
+  "task_or_case": "topic-phage-v2",
+  "source_review_passed": true,
+  "review_method": "source_read_editorial_revision",
+  "candidates": [
+    {
+      "candidate_id": "C1",
+      "statements": [
+        {
+          "text": "噬菌体1513研究同时记录了体外剂量依赖抑菌与小鼠肺炎模型中的肺部载菌量、炎症和生存结局。本题拟借鉴这种体外与体内联结的评价方式，为单药与鸡尾酒方案设置相同的结局指标和对照条件。",
+          "evidence_ids": [
+            "E-c18c12485764"
+          ],
+          "basis_quotes": [
+            {
+              "evidence_id": "E-c18c12485764",
+              "quote": "Multidrug-resistant Klebsiella pneumoniae (MRKP) has steadily grown beyond antibiotic control. However, a bacteriophage is considered to be a potential antibiotic alternative for treating bacterial infections. In this study, a lytic bacteriophage, phage 1513, was isolated using a clinical MRKP isolate KP 1513 as the host and was characterized. It produced a clear plaque with a halo and was classified as Siphoviridae. It had a short latent period of 30 min, a burst size of 264 and could inhibit KP 1513 growth in vitro with a dose-dependent pattern. Intranasal administration of a single dose of 2 x 109 PFU/mouse 2 h after KP 1513 inoculation was able to protect mice against lethal pneumonia. In a sublethal pneumonia model, phage-treated mice exhibited a lower level of K. pneumoniae burden in the lungs as compared to the untreated control. These mice lost less body weight and exhibited lower levels of inflammatory cytokines in their lungs. Lung lesion conditions were obviously improved by phage therapy. Therefore, phage 1513 has a great effect in vitro and in vivo, which has potential to be used as an alternative to an antibiotic treatment of pneumonia that is caused by the multidrug-resistant K. pneumoniae."
+            }
+          ]
+        },
+        {
+          "text": "铜绿假单胞菌噬菌体TG2研究测量了感染复数、体外抑菌活性和一步生长曲线；肺炎克雷伯菌噬菌体643研究记录了潜伏期、裂解周期及基因组信息。本题拟以这些表征维度描述候选组分，再比较其单独和组合应用的效果。",
+          "evidence_ids": [
+            "E-504669e15af7",
+            "E-0947201c36a8"
+          ],
+          "basis_quotes": [
+            {
+              "evidence_id": "E-504669e15af7",
+              "quote": "为控制铜绿假单胞菌的感染或污染提供生物制剂,分离到1株新的铜绿假单胞菌噬菌体,并研究其生物学特性.以铜绿假单胞菌为宿主细菌,从山西太谷某养鸡场的污水粪便混合物中分离出噬菌体.采用双层琼脂法对该噬菌体进行了分离和表征鉴定,用透射电镜(TEM)观察噬菌体的形态和大小,同时测定了噬菌体滴度、感染复数(MOI)、体外抑菌活性、一步生长曲线、温度、pH和氯仿稳定性.提取分离的噬菌体DNA,通过测序方法进行序列分析.结果显示,本研究分离出1株铜绿假单胞菌的烈性噬菌体,透射电镜显示该噬菌体属于肌病毒科,命名为vB_PaeM_TG2.噬菌斑大小为1～2mm,最佳MOI为0.1,潜伏期约为10min,暴发期约为30 min.vB_PaeM_TG2对温度、氯仿和pH具有良好的耐受性.vB_PaeM_TG2是双链环状DNA,基因组大小为206 910 bp,平均GC含量为62.07％,预测有387个开放阅读框.结果表明,分离的铜绿假单胞菌噬菌体vB_PaeM_TG2潜伏期较短,裂解能力强,在高温、高氯仿浓度和宽pH范围下比较稳定.本研究为铜绿假单胞杆菌病的防治提供了新的理论支持."
+            },
+            {
+              "evidence_id": "E-0947201c36a8",
+              "quote": "利用 自临床分离的肺炎克雷伯菌从污水中分离得到1株新噬菌体vB_KpnP_643,并对其生物学特性和基因组进行了研究与分析.噬菌体vB_KpnP_643可在涂布有肺炎克雷伯菌平板上呈现出中心透亮且周围有晕环的噬菌斑.电镜观察结果显示,该噬菌体属于短尾病毒科.一步生长曲线表明,噬菌体vB_KpnP_643的潜伏期约3 min,裂解周期约60 min.噬菌体vB_KpnP_643具有较好的热稳定性和酸碱耐受性,可适用于各种环境.此外,基于生物信息学分析,噬菌体vB_KpnP_643基因组全长43 331 bp,包含编码64个开放阅读框(ORF),未发现与耐药、毒力及溶原相关的基因,DNA聚合酶的系统发育树分析表明该噬菌体在一个相对独立的分支.本研究结果表明噬菌体vB_KpnP_643有望成为抗击肺炎克雷伯菌感染的一种抗生素替代药物."
+            }
+          ]
+        },
+        {
+          "text": "耐药菌噬菌体防控综述汇集了感染动物存活率改善的研究。本题拟将动物存活率与器官载菌量同时作为体内结局，比较体外抑菌效果相近的单药与组合方案在动物模型中的表现。",
+          "evidence_ids": [
+            "E-cfdffadcafb5"
+          ],
+          "basis_quotes": [
+            {
+              "evidence_id": "E-cfdffadcafb5",
+              "quote": "噬菌体发现之初,便被前苏联和东欧医学界用来治疗细菌感染.但是,随着抗生素时代的到来,人们慢慢忽略了对噬菌体的深入研究.近年来,由于全球耐药菌感染率不断攀升,用抗生素治疗细菌感染面临前所未有的挑战,一系列耐药病原菌的出现,如金黄色葡萄球菌(Staphylococcus aureus)、铜绿假单胞菌(Pseudomonas aeruginosa)、鲍曼不动杆菌(Acinetobacter baumannii)、结核杆菌(Mycobacterium tuberculosis)、粪肠球菌(Enterococcus faecalis),尤其是耐甲氧西林金黄色葡萄球菌(methicillin-resistant S.aureus,MRSA)的出现,使得一些科学家和临床工作者开始把注意力重新集中到噬菌体研究上来,并在这个领域取得了较大进展.大量的实验证明:噬菌体可以有效地提高细菌感染的实验动物的存活率.本文就近几年国内外科研工作者在噬菌体治疗金黄色葡萄球菌、铜绿假单胞菌和鲍曼不动杆菌三大耐药菌领域所取得的进展做一综述."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "candidate_id": "C2",
+      "statements": [
+        {
+          "text": "肺炎克雷伯菌个体化噬菌体治疗研究通过全基因组分析、基因敲除和吸附试验联系受体变化与噬菌体抗性，并在小鼠和斑马鱼中评价毒力。本题拟参考这一机制研究路径，将宿主受体变异、体外感染特征与动物模型表现联结。",
+          "evidence_ids": [
+            "E-3868ec4e512a"
+          ],
+          "basis_quotes": [
+            {
+              "evidence_id": "E-3868ec4e512a",
+              "quote": "Objectives: Phage-resistant bacteria often emerge rapidly when performing phage therapy. However, the relationship between the emergence of phage-resistant bacteria and improvements in clinical symptoms is still poorly understood. Methods: An inpatient developed a pulmonary infection caused by multidrug-resistant Klebsiella pneumoniae. He received a first course of treatment with a single nebulized phage (ΦKp_GWPB35) targeted at his bacterial isolate of Kp7450. After 14 days, he received a second course of treatment with a phage cocktail (ΦKp_GWPB35+ΦKp_GWPA139). Antibiotic treatment was continued throughout the course of phage therapy. Whole-genome analysis was used to identify mutations in phage-resistant strains. Mutated genes associated with resistance were further analysed by generating knockouts of Kp7450 and by measuring phage adsorption rates of bacteria treated with proteinase K and periodate. Bacterial virulence was evaluated in mouse and zebrafish infection models. Results: Phage-resistant Klebsiella pneumoniae strains emerged after the second phage treatment. Comparative genomic analyses revealed that fabF was deleted in phage-resistant strains. The fabF knockout strain (Kp7450ΔfabF) resulted in an altered structure of lipopolysaccharide (LPS), which was identified as the host receptor for the therapeutic phages. Virulence evaluations in mice and zebrafish models showed that LPS was the main determinant of virulence in Kp7450 and alteration of LPS structure in Kp7450ΔfabF, and the bacteriophage-resistant strains reduced their virulence at cost. Discussion: This study may shed light on the mechanism by which some patients experience clinical improvement in their symptoms post phage therapy, despite the incomplete elimination of pathogenic bacteria. ? 2023 European Society of Clinical Microbiology and Infectious Diseases"
+            }
+          ]
+        },
+        {
+          "text": "OmpC缺失型噬菌体抗性肺炎克雷伯菌研究比较了生长、毒力、药物敏感性和转录变化。本题拟参考其亲本与变异株的比较方式，分析受体改变对感染特性及后续疗效评价的影响。",
+          "evidence_ids": [
+            "E-0f4946a7c69e"
+          ],
+          "basis_quotes": [
+            {
+              "evidence_id": "E-0f4946a7c69e",
+              "quote": "© 2022 Elsevier LtdOuter membrane proteins (OMPs) play an important role in bacterial fitness costs. Derived from the interaction between Klebsiella pneumoniae K7 and phage GH-K3, K7RB is an outer membrane porin-deficient phage-resistant mutant strain triggered by ompC712 deletion, exhibits expression inhibition of OmpC, OmpN, KPN_02430 and OmpF, but its fitness costs and regulatory mechanism remains unknown. In this study, compared with K7, K7RB showed almost unaffected growth rate, slightly decreased virulence, and increased resistance to some antibiotics. Transcriptome analysis showed that the pathways of glycerolipid metabolism and nitrogen metabolism in K7RB were significantly inhibited, while the transcription of permeases belonging to ABC transporters tended to be active, nutrient uptakes such as citrate and phenylalanine were also enhanced. However, transcriptional up-regulation in K7RB was inhibited by overexpression of OmpC, OmpN, KPN_02430 and OmpF in general. Overexpression of OmpN, KPN_02430 and OmpF, respectively, restoring the sensitivity of strains to antibiotics to varying degrees, while OmpC overexpression aggravated the bacterial drug-resistance especially to β-lactam antibiotics. Besides, unlike OmpC and OmpF, overexpression of OmpN and KPN_02430 reduced bacterial virulence. In brief, by revealing the limited fitness costs of phage-resistant mutant K. pneumoniae with porin-deficiency, our study providing a reference for the design and development of drugs to inhibit the ways of bacterial metabolic rewiring and to increase fitness costs."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "candidate_id": "C3",
+      "statements": [
+        {
+          "text": "个体化治疗病例中的噬菌体抗性菌株出现fabF缺失与脂多糖结构改变，并在动物模型中表现出毒力代价。OmpC缺失研究则记录了较有限的生长和毒力代价，以及部分抗生素耐受增加。本题拟比较不同抗性机制对应的代价差异。",
+          "evidence_ids": [
+            "E-3868ec4e512a",
+            "E-0f4946a7c69e"
+          ],
+          "basis_quotes": [
+            {
+              "evidence_id": "E-3868ec4e512a",
+              "quote": "Objectives: Phage-resistant bacteria often emerge rapidly when performing phage therapy. However, the relationship between the emergence of phage-resistant bacteria and improvements in clinical symptoms is still poorly understood. Methods: An inpatient developed a pulmonary infection caused by multidrug-resistant Klebsiella pneumoniae. He received a first course of treatment with a single nebulized phage (ΦKp_GWPB35) targeted at his bacterial isolate of Kp7450. After 14 days, he received a second course of treatment with a phage cocktail (ΦKp_GWPB35+ΦKp_GWPA139). Antibiotic treatment was continued throughout the course of phage therapy. Whole-genome analysis was used to identify mutations in phage-resistant strains. Mutated genes associated with resistance were further analysed by generating knockouts of Kp7450 and by measuring phage adsorption rates of bacteria treated with proteinase K and periodate. Bacterial virulence was evaluated in mouse and zebrafish infection models. Results: Phage-resistant Klebsiella pneumoniae strains emerged after the second phage treatment. Comparative genomic analyses revealed that fabF was deleted in phage-resistant strains. The fabF knockout strain (Kp7450ΔfabF) resulted in an altered structure of lipopolysaccharide (LPS), which was identified as the host receptor for the therapeutic phages. Virulence evaluations in mice and zebrafish models showed that LPS was the main determinant of virulence in Kp7450 and alteration of LPS structure in Kp7450ΔfabF, and the bacteriophage-resistant strains reduced their virulence at cost. Discussion: This study may shed light on the mechanism by which some patients experience clinical improvement in their symptoms post phage therapy, despite the incomplete elimination of pathogenic bacteria. ? 2023 European Society of Clinical Microbiology and Infectious Diseases"
+            },
+            {
+              "evidence_id": "E-0f4946a7c69e",
+              "quote": "© 2022 Elsevier LtdOuter membrane proteins (OMPs) play an important role in bacterial fitness costs. Derived from the interaction between Klebsiella pneumoniae K7 and phage GH-K3, K7RB is an outer membrane porin-deficient phage-resistant mutant strain triggered by ompC712 deletion, exhibits expression inhibition of OmpC, OmpN, KPN_02430 and OmpF, but its fitness costs and regulatory mechanism remains unknown. In this study, compared with K7, K7RB showed almost unaffected growth rate, slightly decreased virulence, and increased resistance to some antibiotics. Transcriptome analysis showed that the pathways of glycerolipid metabolism and nitrogen metabolism in K7RB were significantly inhibited, while the transcription of permeases belonging to ABC transporters tended to be active, nutrient uptakes such as citrate and phenylalanine were also enhanced. However, transcriptional up-regulation in K7RB was inhibited by overexpression of OmpC, OmpN, KPN_02430 and OmpF in general. Overexpression of OmpN, KPN_02430 and OmpF, respectively, restoring the sensitivity of strains to antibiotics to varying degrees, while OmpC overexpression aggravated the bacterial drug-resistance especially to β-lactam antibiotics. Besides, unlike OmpC and OmpF, overexpression of OmpN and KPN_02430 reduced bacterial virulence. In brief, by revealing the limited fitness costs of phage-resistant mutant K. pneumoniae with porin-deficiency, our study providing a reference for the design and development of drugs to inhibit the ways of bacterial metabolic rewiring and to increase fitness costs."
+            }
+          ]
+        },
+        {
+          "text": "铜绿假单胞菌噬菌体预适应研究比较进化前后噬菌体抑制菌密度和抗性形成的情况，并测量抗性伴随的生长代价。本题拟参考其进化前后与不同菌株的对照方式，组织抗性代价的体外筛查及动物验证。",
+          "evidence_ids": [
+            "E-2b389f1e44fd"
+          ],
+          "basis_quotes": [
+            {
+              "evidence_id": "E-2b389f1e44fd",
+              "quote": "Recent years have seen renewed interest in phage therapy - the use of viruses to specifically kill disease-causing bacteria - because of the alarming rise in antibiotic resistance. However, a major limitation of phage therapy is the ease at with bacteria can evolve resistance to phages. Here, we determined whether invitro experimental coevolution can increase the efficiency of phage therapy by limiting the resistance evolution of intermittent and chronic cystic fibrosis Pseudomonas aeruginosa lung isolates to four different phages. We first pre-adapted all phage strains against all bacterial strains and then compared the efficacy of pre-adapted and nonadapted phages against ancestral bacterial strains. We found that evolved phages were more efficient in reducing bacterial densities than ancestral phages. This was primarily because only 50% of bacterial strains were able to evolve resistance to evolved phages, whereas all bacteria were able to evolve some level of resistance to ancestral phages. Although the rate of resistance evolution did not differ between intermittent and chronic isolates, it incurred a relatively higher growth cost for chronic isolates when measured in the absence of phages. This is likely to explain why evolved phages were more effective in reducing the densities of chronic isolates. Our data show that pathogen genotypes respond differently to phage pre-adaptation, and as a result, phage therapies might need to be individually adjusted for different patients."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "candidate_id": "C4",
+      "statements": [
+        {
+          "text": "多西环素与利福平联用研究以棋盘法、时间杀菌曲线和小鼠肺部感染模型联结体外联合评价与体内结局。本题拟借鉴这种分层评价设计，为噬菌体与抗生素组合安排体外筛查和动物模型对照。",
+          "evidence_ids": [
+            "E-a0fe5dc6891b"
+          ],
+          "basis_quotes": [
+            {
+              "evidence_id": "E-a0fe5dc6891b",
+              "quote": "目的 探究多西环素联合利福平对耐碳青霉烯类肺炎克雷伯菌(carbapenem-resistant Klebsiella pneumoniae,CRKP)体内外抗菌活性.方法 收集宜春市人民医院临床分离的非重复CRKP,测定多种常用抗菌药物对其最低抑菌浓度(minimum inhibitory concentration,MIC).通过棋盘稀释法进行联合药敏试验,计算部分抑菌浓度指数(fractional inhibitory concentration index,FIC)判定联合效果.体外时间-杀菌曲线观察联合杀菌作用.采用结晶紫染色法测定两药联用对生物膜形成的抑制作用及清除作用.鼻腔滴注法建立小鼠肺部肺炎克雷伯菌感染模型,检测鼠肺部细菌浓度变化、血清C-反应蛋白(CRP)、IL-6水平.HE染色观察肺组织病理形态学改变.结果 棋盘法显示多西环素联合利福平效果最好,两药联用时多西环素的MIC值从(4～256 μg/mL)下降到(2～8 μg/mL),利福平的MIC值从(16～256 μg/mL)下降到(2～16 μg/mL).时间-杀菌曲线显示,多西环素联合利福平对细菌作用24 h内,使细菌数较初始细菌数降低≥21gCFU/mL,呈现抑菌或杀菌作用.结晶紫染色法测定,联合组对细菌生物膜抑制生长和破坏作用较对照组差异性明显(P＜0.05).动物实验表明,联合组小鼠肺部组织细菌数、C-反应蛋白(CRP)、IL-6水平显著降低,感染情况明显改善,肺泡结构清晰,充血减少,差异均有统计学意义(P＜0.05).结论 体外实验表明,多西环素联用利福平对CRKP具有协同抗菌或杀菌作用,动物实验证实多西环素联用利福平可降低炎性指标,有效治疗肺组织细菌感染,有体内抗菌作用.此结果可供临床参考."
+            }
+          ]
+        },
+        {
+          "text": "沙门菌研究在噬菌体和抗生素单独或联合暴露后比较药敏、适应度与抗性形成，并记录两类抗性之间的权衡。本题拟参考其处理分组与连续暴露观察方式，分析碳青霉烯耐药菌联用效果的持续性。",
+          "evidence_ids": [
+            "E-8776856dc922"
+          ],
+          "basis_quotes": [
+            {
+              "evidence_id": "E-8776856dc922",
+              "quote": "This study was designed to evaluate the trade-offs between phage resistance and antibiotic resistance of Salmonella Typhimurium (STKCCM) exposed to bacteriophage PBST10 and antibiotics (ampicillin and ciprofloxacin). STKCCM was serially exposed to control (no PBST10/antibiotic added), phage alone, ampicillin alone, ampicillin with phage, ciprofloxacin alone, and ciprofloxacin with phage for 8 days at 37 ?C. The treated cells were used to evaluate the antibiotic susceptibility, beta-lactamase activity, relative fitness, gene expression, and phage-resistance frequency. The antibiotic susceptibility of STKCCM to ampicillin was increased in the presence of phages. The beta-lactamase activity was significantly increased in the phage alone and ampicillin with phage. The combination treatments of phages and antibiotics resulted in a greater fitness cost. The efflux pump-associated tolC was suppressed in STKCCM exposed to phage alone. The highest phage-resistance frequencies were observed at phage alone, followed by ampicillin with phage and ciprofloxacin with phage. The tolC-suppressed cells showed the enhanced antibiotic susceptibility. This study provides useful information for designing effective phage-antibiotic combination treatments. The evolutionary trade-offs of phage-resistant bacteria with antibiotic resistance might be good targets for controlling antibiotic-resistant bacteria."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "candidate_id": "C5",
+      "statements": [
+        {
+          "text": "OmpC缺失研究把外膜蛋白表达、噬菌体抗性和抗生素敏感性联系起来；沙门菌联合暴露研究也记录了噬菌体抗性与药敏变化的权衡。本题拟参考这些评价维度，筛查受体变异后仍适合联用的噬菌体与药物组合。",
+          "evidence_ids": [
+            "E-0f4946a7c69e",
+            "E-8776856dc922"
+          ],
+          "basis_quotes": [
+            {
+              "evidence_id": "E-0f4946a7c69e",
+              "quote": "© 2022 Elsevier LtdOuter membrane proteins (OMPs) play an important role in bacterial fitness costs. Derived from the interaction between Klebsiella pneumoniae K7 and phage GH-K3, K7RB is an outer membrane porin-deficient phage-resistant mutant strain triggered by ompC712 deletion, exhibits expression inhibition of OmpC, OmpN, KPN_02430 and OmpF, but its fitness costs and regulatory mechanism remains unknown. In this study, compared with K7, K7RB showed almost unaffected growth rate, slightly decreased virulence, and increased resistance to some antibiotics. Transcriptome analysis showed that the pathways of glycerolipid metabolism and nitrogen metabolism in K7RB were significantly inhibited, while the transcription of permeases belonging to ABC transporters tended to be active, nutrient uptakes such as citrate and phenylalanine were also enhanced. However, transcriptional up-regulation in K7RB was inhibited by overexpression of OmpC, OmpN, KPN_02430 and OmpF in general. Overexpression of OmpN, KPN_02430 and OmpF, respectively, restoring the sensitivity of strains to antibiotics to varying degrees, while OmpC overexpression aggravated the bacterial drug-resistance especially to β-lactam antibiotics. Besides, unlike OmpC and OmpF, overexpression of OmpN and KPN_02430 reduced bacterial virulence. In brief, by revealing the limited fitness costs of phage-resistant mutant K. pneumoniae with porin-deficiency, our study providing a reference for the design and development of drugs to inhibit the ways of bacterial metabolic rewiring and to increase fitness costs."
+            },
+            {
+              "evidence_id": "E-8776856dc922",
+              "quote": "This study was designed to evaluate the trade-offs between phage resistance and antibiotic resistance of Salmonella Typhimurium (STKCCM) exposed to bacteriophage PBST10 and antibiotics (ampicillin and ciprofloxacin). STKCCM was serially exposed to control (no PBST10/antibiotic added), phage alone, ampicillin alone, ampicillin with phage, ciprofloxacin alone, and ciprofloxacin with phage for 8 days at 37 ?C. The treated cells were used to evaluate the antibiotic susceptibility, beta-lactamase activity, relative fitness, gene expression, and phage-resistance frequency. The antibiotic susceptibility of STKCCM to ampicillin was increased in the presence of phages. The beta-lactamase activity was significantly increased in the phage alone and ampicillin with phage. The combination treatments of phages and antibiotics resulted in a greater fitness cost. The efflux pump-associated tolC was suppressed in STKCCM exposed to phage alone. The highest phage-resistance frequencies were observed at phage alone, followed by ampicillin with phage and ciprofloxacin with phage. The tolC-suppressed cells showed the enhanced antibiotic susceptibility. This study provides useful information for designing effective phage-antibiotic combination treatments. The evolutionary trade-offs of phage-resistant bacteria with antibiotic resistance might be good targets for controlling antibiotic-resistant bacteria."
+            }
+          ]
+        },
+        {
+          "text": "噬菌体643与TG2研究分别记录了热稳定性、酸碱耐受性、感染特征和基因组信息。本题拟将这些表征项目纳入候选组分的质量记录，并结合受体变异后的药敏结果组织联合方案筛选。",
+          "evidence_ids": [
+            "E-0947201c36a8",
+            "E-504669e15af7"
+          ],
+          "basis_quotes": [
+            {
+              "evidence_id": "E-0947201c36a8",
+              "quote": "利用 自临床分离的肺炎克雷伯菌从污水中分离得到1株新噬菌体vB_KpnP_643,并对其生物学特性和基因组进行了研究与分析.噬菌体vB_KpnP_643可在涂布有肺炎克雷伯菌平板上呈现出中心透亮且周围有晕环的噬菌斑.电镜观察结果显示,该噬菌体属于短尾病毒科.一步生长曲线表明,噬菌体vB_KpnP_643的潜伏期约3 min,裂解周期约60 min.噬菌体vB_KpnP_643具有较好的热稳定性和酸碱耐受性,可适用于各种环境.此外,基于生物信息学分析,噬菌体vB_KpnP_643基因组全长43 331 bp,包含编码64个开放阅读框(ORF),未发现与耐药、毒力及溶原相关的基因,DNA聚合酶的系统发育树分析表明该噬菌体在一个相对独立的分支.本研究结果表明噬菌体vB_KpnP_643有望成为抗击肺炎克雷伯菌感染的一种抗生素替代药物."
+            },
+            {
+              "evidence_id": "E-504669e15af7",
+              "quote": "为控制铜绿假单胞菌的感染或污染提供生物制剂,分离到1株新的铜绿假单胞菌噬菌体,并研究其生物学特性.以铜绿假单胞菌为宿主细菌,从山西太谷某养鸡场的污水粪便混合物中分离出噬菌体.采用双层琼脂法对该噬菌体进行了分离和表征鉴定,用透射电镜(TEM)观察噬菌体的形态和大小,同时测定了噬菌体滴度、感染复数(MOI)、体外抑菌活性、一步生长曲线、温度、pH和氯仿稳定性.提取分离的噬菌体DNA,通过测序方法进行序列分析.结果显示,本研究分离出1株铜绿假单胞菌的烈性噬菌体,透射电镜显示该噬菌体属于肌病毒科,命名为vB_PaeM_TG2.噬菌斑大小为1～2mm,最佳MOI为0.1,潜伏期约为10min,暴发期约为30 min.vB_PaeM_TG2对温度、氯仿和pH具有良好的耐受性.vB_PaeM_TG2是双链环状DNA,基因组大小为206 910 bp,平均GC含量为62.07％,预测有387个开放阅读框.结果表明,分离的铜绿假单胞菌噬菌体vB_PaeM_TG2潜伏期较短,裂解能力强,在高温、高氯仿浓度和宽pH范围下比较稳定.本研究为铜绿假单胞杆菌病的防治提供了新的理论支持."
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "gaps": [],
+  "report_revisions": [
+    {
+      "path": [
+        "sections",
+        0,
+        "blocks",
+        0,
+        "text"
+      ],
+      "text": "噬菌体1513研究同时记录了体外剂量依赖抑菌与小鼠肺炎模型中的肺部载菌量、炎症和生存结局。本题拟借鉴这种体外与体内联结的评价方式，为单药与鸡尾酒方案设置相同的结局指标和对照条件。 铜绿假单胞菌噬菌体TG2研究测量了感染复数、体外抑菌活性和一步生长曲线；肺炎克雷伯菌噬菌体643研究记录了潜伏期、裂解周期及基因组信息。本题拟以这些表征维度描述候选组分，再比较其单独和组合应用的效果。 耐药菌噬菌体防控综述汇集了感染动物存活率改善的研究。本题拟将动物存活率与器官载菌量同时作为体内结局，比较体外抑菌效果相近的单药与组合方案在动物模型中的表现。",
+      "evidence_ids": [
+        "E-c18c12485764",
+        "E-504669e15af7",
+        "E-0947201c36a8",
+        "E-cfdffadcafb5"
+      ],
+      "basis_quotes": [
+        {
+          "evidence_id": "E-c18c12485764",
+          "quote": "Multidrug-resistant Klebsiella pneumoniae (MRKP) has steadily grown beyond antibiotic control. However, a bacteriophage is considered to be a potential antibiotic alternative for treating bacterial infections. In this study, a lytic bacteriophage, phage 1513, was isolated using a clinical MRKP isolate KP 1513 as the host and was characterized. It produced a clear plaque with a halo and was classified as Siphoviridae. It had a short latent period of 30 min, a burst size of 264 and could inhibit KP 1513 growth in vitro with a dose-dependent pattern. Intranasal administration of a single dose of 2 x 109 PFU/mouse 2 h after KP 1513 inoculation was able to protect mice against lethal pneumonia. In a sublethal pneumonia model, phage-treated mice exhibited a lower level of K. pneumoniae burden in the lungs as compared to the untreated control. These mice lost less body weight and exhibited lower levels of inflammatory cytokines in their lungs. Lung lesion conditions were obviously improved by phage therapy. Therefore, phage 1513 has a great effect in vitro and in vivo, which has potential to be used as an alternative to an antibiotic treatment of pneumonia that is caused by the multidrug-resistant K. pneumoniae."
+        },
+        {
+          "evidence_id": "E-504669e15af7",
+          "quote": "为控制铜绿假单胞菌的感染或污染提供生物制剂,分离到1株新的铜绿假单胞菌噬菌体,并研究其生物学特性.以铜绿假单胞菌为宿主细菌,从山西太谷某养鸡场的污水粪便混合物中分离出噬菌体.采用双层琼脂法对该噬菌体进行了分离和表征鉴定,用透射电镜(TEM)观察噬菌体的形态和大小,同时测定了噬菌体滴度、感染复数(MOI)、体外抑菌活性、一步生长曲线、温度、pH和氯仿稳定性.提取分离的噬菌体DNA,通过测序方法进行序列分析.结果显示,本研究分离出1株铜绿假单胞菌的烈性噬菌体,透射电镜显示该噬菌体属于肌病毒科,命名为vB_PaeM_TG2.噬菌斑大小为1～2mm,最佳MOI为0.1,潜伏期约为10min,暴发期约为30 min.vB_PaeM_TG2对温度、氯仿和pH具有良好的耐受性.vB_PaeM_TG2是双链环状DNA,基因组大小为206 910 bp,平均GC含量为62.07％,预测有387个开放阅读框.结果表明,分离的铜绿假单胞菌噬菌体vB_PaeM_TG2潜伏期较短,裂解能力强,在高温、高氯仿浓度和宽pH范围下比较稳定.本研究为铜绿假单胞杆菌病的防治提供了新的理论支持."
+        },
+        {
+          "evidence_id": "E-0947201c36a8",
+          "quote": "利用 自临床分离的肺炎克雷伯菌从污水中分离得到1株新噬菌体vB_KpnP_643,并对其生物学特性和基因组进行了研究与分析.噬菌体vB_KpnP_643可在涂布有肺炎克雷伯菌平板上呈现出中心透亮且周围有晕环的噬菌斑.电镜观察结果显示,该噬菌体属于短尾病毒科.一步生长曲线表明,噬菌体vB_KpnP_643的潜伏期约3 min,裂解周期约60 min.噬菌体vB_KpnP_643具有较好的热稳定性和酸碱耐受性,可适用于各种环境.此外,基于生物信息学分析,噬菌体vB_KpnP_643基因组全长43 331 bp,包含编码64个开放阅读框(ORF),未发现与耐药、毒力及溶原相关的基因,DNA聚合酶的系统发育树分析表明该噬菌体在一个相对独立的分支.本研究结果表明噬菌体vB_KpnP_643有望成为抗击肺炎克雷伯菌感染的一种抗生素替代药物."
+        },
+        {
+          "evidence_id": "E-cfdffadcafb5",
+          "quote": "噬菌体发现之初,便被前苏联和东欧医学界用来治疗细菌感染.但是,随着抗生素时代的到来,人们慢慢忽略了对噬菌体的深入研究.近年来,由于全球耐药菌感染率不断攀升,用抗生素治疗细菌感染面临前所未有的挑战,一系列耐药病原菌的出现,如金黄色葡萄球菌(Staphylococcus aureus)、铜绿假单胞菌(Pseudomonas aeruginosa)、鲍曼不动杆菌(Acinetobacter baumannii)、结核杆菌(Mycobacterium tuberculosis)、粪肠球菌(Enterococcus faecalis),尤其是耐甲氧西林金黄色葡萄球菌(methicillin-resistant S.aureus,MRSA)的出现,使得一些科学家和临床工作者开始把注意力重新集中到噬菌体研究上来,并在这个领域取得了较大进展.大量的实验证明:噬菌体可以有效地提高细菌感染的实验动物的存活率.本文就近几年国内外科研工作者在噬菌体治疗金黄色葡萄球菌、铜绿假单胞菌和鲍曼不动杆菌三大耐药菌领域所取得的进展做一综述."
+        }
+      ]
+    },
+    {
+      "path": [
+        "sections",
+        2,
+        "blocks",
+        0,
+        "text"
+      ],
+      "text": "噬菌体1513研究同时记录了体外剂量依赖抑菌与小鼠肺炎模型中的肺部载菌量、炎症和生存结局。本题拟借鉴这种体外与体内联结的评价方式，为单药与鸡尾酒方案设置相同的结局指标和对照条件。 铜绿假单胞菌噬菌体TG2研究测量了感染复数、体外抑菌活性和一步生长曲线；肺炎克雷伯菌噬菌体643研究记录了潜伏期、裂解周期及基因组信息。本题拟以这些表征维度描述候选组分，再比较其单独和组合应用的效果。 耐药菌噬菌体防控综述汇集了感染动物存活率改善的研究。本题拟将动物存活率与器官载菌量同时作为体内结局，比较体外抑菌效果相近的单药与组合方案在动物模型中的表现。",
+      "evidence_ids": [
+        "E-c18c12485764",
+        "E-504669e15af7",
+        "E-0947201c36a8",
+        "E-cfdffadcafb5"
+      ],
+      "basis_quotes": [
+        {
+          "evidence_id": "E-c18c12485764",
+          "quote": "Multidrug-resistant Klebsiella pneumoniae (MRKP) has steadily grown beyond antibiotic control. However, a bacteriophage is considered to be a potential antibiotic alternative for treating bacterial infections. In this study, a lytic bacteriophage, phage 1513, was isolated using a clinical MRKP isolate KP 1513 as the host and was characterized. It produced a clear plaque with a halo and was classified as Siphoviridae. It had a short latent period of 30 min, a burst size of 264 and could inhibit KP 1513 growth in vitro with a dose-dependent pattern. Intranasal administration of a single dose of 2 x 109 PFU/mouse 2 h after KP 1513 inoculation was able to protect mice against lethal pneumonia. In a sublethal pneumonia model, phage-treated mice exhibited a lower level of K. pneumoniae burden in the lungs as compared to the untreated control. These mice lost less body weight and exhibited lower levels of inflammatory cytokines in their lungs. Lung lesion conditions were obviously improved by phage therapy. Therefore, phage 1513 has a great effect in vitro and in vivo, which has potential to be used as an alternative to an antibiotic treatment of pneumonia that is caused by the multidrug-resistant K. pneumoniae."
+        },
+        {
+          "evidence_id": "E-504669e15af7",
+          "quote": "为控制铜绿假单胞菌的感染或污染提供生物制剂,分离到1株新的铜绿假单胞菌噬菌体,并研究其生物学特性.以铜绿假单胞菌为宿主细菌,从山西太谷某养鸡场的污水粪便混合物中分离出噬菌体.采用双层琼脂法对该噬菌体进行了分离和表征鉴定,用透射电镜(TEM)观察噬菌体的形态和大小,同时测定了噬菌体滴度、感染复数(MOI)、体外抑菌活性、一步生长曲线、温度、pH和氯仿稳定性.提取分离的噬菌体DNA,通过测序方法进行序列分析.结果显示,本研究分离出1株铜绿假单胞菌的烈性噬菌体,透射电镜显示该噬菌体属于肌病毒科,命名为vB_PaeM_TG2.噬菌斑大小为1～2mm,最佳MOI为0.1,潜伏期约为10min,暴发期约为30 min.vB_PaeM_TG2对温度、氯仿和pH具有良好的耐受性.vB_PaeM_TG2是双链环状DNA,基因组大小为206 910 bp,平均GC含量为62.07％,预测有387个开放阅读框.结果表明,分离的铜绿假单胞菌噬菌体vB_PaeM_TG2潜伏期较短,裂解能力强,在高温、高氯仿浓度和宽pH范围下比较稳定.本研究为铜绿假单胞杆菌病的防治提供了新的理论支持."
+        },
+        {
+          "evidence_id": "E-0947201c36a8",
+          "quote": "利用 自临床分离的肺炎克雷伯菌从污水中分离得到1株新噬菌体vB_KpnP_643,并对其生物学特性和基因组进行了研究与分析.噬菌体vB_KpnP_643可在涂布有肺炎克雷伯菌平板上呈现出中心透亮且周围有晕环的噬菌斑.电镜观察结果显示,该噬菌体属于短尾病毒科.一步生长曲线表明,噬菌体vB_KpnP_643的潜伏期约3 min,裂解周期约60 min.噬菌体vB_KpnP_643具有较好的热稳定性和酸碱耐受性,可适用于各种环境.此外,基于生物信息学分析,噬菌体vB_KpnP_643基因组全长43 331 bp,包含编码64个开放阅读框(ORF),未发现与耐药、毒力及溶原相关的基因,DNA聚合酶的系统发育树分析表明该噬菌体在一个相对独立的分支.本研究结果表明噬菌体vB_KpnP_643有望成为抗击肺炎克雷伯菌感染的一种抗生素替代药物."
+        },
+        {
+          "evidence_id": "E-cfdffadcafb5",
+          "quote": "噬菌体发现之初,便被前苏联和东欧医学界用来治疗细菌感染.但是,随着抗生素时代的到来,人们慢慢忽略了对噬菌体的深入研究.近年来,由于全球耐药菌感染率不断攀升,用抗生素治疗细菌感染面临前所未有的挑战,一系列耐药病原菌的出现,如金黄色葡萄球菌(Staphylococcus aureus)、铜绿假单胞菌(Pseudomonas aeruginosa)、鲍曼不动杆菌(Acinetobacter baumannii)、结核杆菌(Mycobacterium tuberculosis)、粪肠球菌(Enterococcus faecalis),尤其是耐甲氧西林金黄色葡萄球菌(methicillin-resistant S.aureus,MRSA)的出现,使得一些科学家和临床工作者开始把注意力重新集中到噬菌体研究上来,并在这个领域取得了较大进展.大量的实验证明:噬菌体可以有效地提高细菌感染的实验动物的存活率.本文就近几年国内外科研工作者在噬菌体治疗金黄色葡萄球菌、铜绿假单胞菌和鲍曼不动杆菌三大耐药菌领域所取得的进展做一综述."
+        }
+      ]
+    },
+    {
+      "path": [
+        "sections",
+        2,
+        "blocks",
+        1,
+        "text"
+      ],
+      "text": "噬菌体1513研究同时记录了体外剂量依赖抑菌与小鼠肺炎模型中的肺部载菌量、炎症和生存结局。本题拟借鉴这种体外与体内联结的评价方式，为单药与鸡尾酒方案设置相同的结局指标和对照条件。 铜绿假单胞菌噬菌体TG2研究测量了感染复数、体外抑菌活性和一步生长曲线；肺炎克雷伯菌噬菌体643研究记录了潜伏期、裂解周期及基因组信息。本题拟以这些表征维度描述候选组分，再比较其单独和组合应用的效果。 耐药菌噬菌体防控综述汇集了感染动物存活率改善的研究。本题拟将动物存活率与器官载菌量同时作为体内结局，比较体外抑菌效果相近的单药与组合方案在动物模型中的表现。",
+      "evidence_ids": [
+        "E-c18c12485764",
+        "E-504669e15af7",
+        "E-0947201c36a8",
+        "E-cfdffadcafb5"
+      ],
+      "basis_quotes": [
+        {
+          "evidence_id": "E-c18c12485764",
+          "quote": "Multidrug-resistant Klebsiella pneumoniae (MRKP) has steadily grown beyond antibiotic control. However, a bacteriophage is considered to be a potential antibiotic alternative for treating bacterial infections. In this study, a lytic bacteriophage, phage 1513, was isolated using a clinical MRKP isolate KP 1513 as the host and was characterized. It produced a clear plaque with a halo and was classified as Siphoviridae. It had a short latent period of 30 min, a burst size of 264 and could inhibit KP 1513 growth in vitro with a dose-dependent pattern. Intranasal administration of a single dose of 2 x 109 PFU/mouse 2 h after KP 1513 inoculation was able to protect mice against lethal pneumonia. In a sublethal pneumonia model, phage-treated mice exhibited a lower level of K. pneumoniae burden in the lungs as compared to the untreated control. These mice lost less body weight and exhibited lower levels of inflammatory cytokines in their lungs. Lung lesion conditions were obviously improved by phage therapy. Therefore, phage 1513 has a great effect in vitro and in vivo, which has potential to be used as an alternative to an antibiotic treatment of pneumonia that is caused by the multidrug-resistant K. pneumoniae."
+        },
+        {
+          "evidence_id": "E-504669e15af7",
+          "quote": "为控制铜绿假单胞菌的感染或污染提供生物制剂,分离到1株新的铜绿假单胞菌噬菌体,并研究其生物学特性.以铜绿假单胞菌为宿主细菌,从山西太谷某养鸡场的污水粪便混合物中分离出噬菌体.采用双层琼脂法对该噬菌体进行了分离和表征鉴定,用透射电镜(TEM)观察噬菌体的形态和大小,同时测定了噬菌体滴度、感染复数(MOI)、体外抑菌活性、一步生长曲线、温度、pH和氯仿稳定性.提取分离的噬菌体DNA,通过测序方法进行序列分析.结果显示,本研究分离出1株铜绿假单胞菌的烈性噬菌体,透射电镜显示该噬菌体属于肌病毒科,命名为vB_PaeM_TG2.噬菌斑大小为1～2mm,最佳MOI为0.1,潜伏期约为10min,暴发期约为30 min.vB_PaeM_TG2对温度、氯仿和pH具有良好的耐受性.vB_PaeM_TG2是双链环状DNA,基因组大小为206 910 bp,平均GC含量为62.07％,预测有387个开放阅读框.结果表明,分离的铜绿假单胞菌噬菌体vB_PaeM_TG2潜伏期较短,裂解能力强,在高温、高氯仿浓度和宽pH范围下比较稳定.本研究为铜绿假单胞杆菌病的防治提供了新的理论支持."
+        },
+        {
+          "evidence_id": "E-0947201c36a8",
+          "quote": "利用 自临床分离的肺炎克雷伯菌从污水中分离得到1株新噬菌体vB_KpnP_643,并对其生物学特性和基因组进行了研究与分析.噬菌体vB_KpnP_643可在涂布有肺炎克雷伯菌平板上呈现出中心透亮且周围有晕环的噬菌斑.电镜观察结果显示,该噬菌体属于短尾病毒科.一步生长曲线表明,噬菌体vB_KpnP_643的潜伏期约3 min,裂解周期约60 min.噬菌体vB_KpnP_643具有较好的热稳定性和酸碱耐受性,可适用于各种环境.此外,基于生物信息学分析,噬菌体vB_KpnP_643基因组全长43 331 bp,包含编码64个开放阅读框(ORF),未发现与耐药、毒力及溶原相关的基因,DNA聚合酶的系统发育树分析表明该噬菌体在一个相对独立的分支.本研究结果表明噬菌体vB_KpnP_643有望成为抗击肺炎克雷伯菌感染的一种抗生素替代药物."
+        },
+        {
+          "evidence_id": "E-cfdffadcafb5",
+          "quote": "噬菌体发现之初,便被前苏联和东欧医学界用来治疗细菌感染.但是,随着抗生素时代的到来,人们慢慢忽略了对噬菌体的深入研究.近年来,由于全球耐药菌感染率不断攀升,用抗生素治疗细菌感染面临前所未有的挑战,一系列耐药病原菌的出现,如金黄色葡萄球菌(Staphylococcus aureus)、铜绿假单胞菌(Pseudomonas aeruginosa)、鲍曼不动杆菌(Acinetobacter baumannii)、结核杆菌(Mycobacterium tuberculosis)、粪肠球菌(Enterococcus faecalis),尤其是耐甲氧西林金黄色葡萄球菌(methicillin-resistant S.aureus,MRSA)的出现,使得一些科学家和临床工作者开始把注意力重新集中到噬菌体研究上来,并在这个领域取得了较大进展.大量的实验证明:噬菌体可以有效地提高细菌感染的实验动物的存活率.本文就近几年国内外科研工作者在噬菌体治疗金黄色葡萄球菌、铜绿假单胞菌和鲍曼不动杆菌三大耐药菌领域所取得的进展做一综述."
+        }
+      ]
+    },
+    {
+      "path": [
+        "sections",
+        2,
+        "blocks",
+        2,
+        "text"
+      ],
+      "text": "噬菌体1513研究同时记录了体外剂量依赖抑菌与小鼠肺炎模型中的肺部载菌量、炎症和生存结局。本题拟借鉴这种体外与体内联结的评价方式，为单药与鸡尾酒方案设置相同的结局指标和对照条件。 铜绿假单胞菌噬菌体TG2研究测量了感染复数、体外抑菌活性和一步生长曲线；肺炎克雷伯菌噬菌体643研究记录了潜伏期、裂解周期及基因组信息。本题拟以这些表征维度描述候选组分，再比较其单独和组合应用的效果。 耐药菌噬菌体防控综述汇集了感染动物存活率改善的研究。本题拟将动物存活率与器官载菌量同时作为体内结局，比较体外抑菌效果相近的单药与组合方案在动物模型中的表现。",
+      "evidence_ids": [
+        "E-c18c12485764",
+        "E-504669e15af7",
+        "E-0947201c36a8",
+        "E-cfdffadcafb5"
+      ],
+      "basis_quotes": [
+        {
+          "evidence_id": "E-c18c12485764",
+          "quote": "Multidrug-resistant Klebsiella pneumoniae (MRKP) has steadily grown beyond antibiotic control. However, a bacteriophage is considered to be a potential antibiotic alternative for treating bacterial infections. In this study, a lytic bacteriophage, phage 1513, was isolated using a clinical MRKP isolate KP 1513 as the host and was characterized. It produced a clear plaque with a halo and was classified as Siphoviridae. It had a short latent period of 30 min, a burst size of 264 and could inhibit KP 1513 growth in vitro with a dose-dependent pattern. Intranasal administration of a single dose of 2 x 109 PFU/mouse 2 h after KP 1513 inoculation was able to protect mice against lethal pneumonia. In a sublethal pneumonia model, phage-treated mice exhibited a lower level of K. pneumoniae burden in the lungs as compared to the untreated control. These mice lost less body weight and exhibited lower levels of inflammatory cytokines in their lungs. Lung lesion conditions were obviously improved by phage therapy. Therefore, phage 1513 has a great effect in vitro and in vivo, which has potential to be used as an alternative to an antibiotic treatment of pneumonia that is caused by the multidrug-resistant K. pneumoniae."
+        },
+        {
+          "evidence_id": "E-504669e15af7",
+          "quote": "为控制铜绿假单胞菌的感染或污染提供生物制剂,分离到1株新的铜绿假单胞菌噬菌体,并研究其生物学特性.以铜绿假单胞菌为宿主细菌,从山西太谷某养鸡场的污水粪便混合物中分离出噬菌体.采用双层琼脂法对该噬菌体进行了分离和表征鉴定,用透射电镜(TEM)观察噬菌体的形态和大小,同时测定了噬菌体滴度、感染复数(MOI)、体外抑菌活性、一步生长曲线、温度、pH和氯仿稳定性.提取分离的噬菌体DNA,通过测序方法进行序列分析.结果显示,本研究分离出1株铜绿假单胞菌的烈性噬菌体,透射电镜显示该噬菌体属于肌病毒科,命名为vB_PaeM_TG2.噬菌斑大小为1～2mm,最佳MOI为0.1,潜伏期约为10min,暴发期约为30 min.vB_PaeM_TG2对温度、氯仿和pH具有良好的耐受性.vB_PaeM_TG2是双链环状DNA,基因组大小为206 910 bp,平均GC含量为62.07％,预测有387个开放阅读框.结果表明,分离的铜绿假单胞菌噬菌体vB_PaeM_TG2潜伏期较短,裂解能力强,在高温、高氯仿浓度和宽pH范围下比较稳定.本研究为铜绿假单胞杆菌病的防治提供了新的理论支持."
+        },
+        {
+          "evidence_id": "E-0947201c36a8",
+          "quote": "利用 自临床分离的肺炎克雷伯菌从污水中分离得到1株新噬菌体vB_KpnP_643,并对其生物学特性和基因组进行了研究与分析.噬菌体vB_KpnP_643可在涂布有肺炎克雷伯菌平板上呈现出中心透亮且周围有晕环的噬菌斑.电镜观察结果显示,该噬菌体属于短尾病毒科.一步生长曲线表明,噬菌体vB_KpnP_643的潜伏期约3 min,裂解周期约60 min.噬菌体vB_KpnP_643具有较好的热稳定性和酸碱耐受性,可适用于各种环境.此外,基于生物信息学分析,噬菌体vB_KpnP_643基因组全长43 331 bp,包含编码64个开放阅读框(ORF),未发现与耐药、毒力及溶原相关的基因,DNA聚合酶的系统发育树分析表明该噬菌体在一个相对独立的分支.本研究结果表明噬菌体vB_KpnP_643有望成为抗击肺炎克雷伯菌感染的一种抗生素替代药物."
+        },
+        {
+          "evidence_id": "E-cfdffadcafb5",
+          "quote": "噬菌体发现之初,便被前苏联和东欧医学界用来治疗细菌感染.但是,随着抗生素时代的到来,人们慢慢忽略了对噬菌体的深入研究.近年来,由于全球耐药菌感染率不断攀升,用抗生素治疗细菌感染面临前所未有的挑战,一系列耐药病原菌的出现,如金黄色葡萄球菌(Staphylococcus aureus)、铜绿假单胞菌(Pseudomonas aeruginosa)、鲍曼不动杆菌(Acinetobacter baumannii)、结核杆菌(Mycobacterium tuberculosis)、粪肠球菌(Enterococcus faecalis),尤其是耐甲氧西林金黄色葡萄球菌(methicillin-resistant S.aureus,MRSA)的出现,使得一些科学家和临床工作者开始把注意力重新集中到噬菌体研究上来,并在这个领域取得了较大进展.大量的实验证明:噬菌体可以有效地提高细菌感染的实验动物的存活率.本文就近几年国内外科研工作者在噬菌体治疗金黄色葡萄球菌、铜绿假单胞菌和鲍曼不动杆菌三大耐药菌领域所取得的进展做一综述."
+        }
+      ]
+    },
+    {
+      "path": [
+        "sections",
+        3,
+        "blocks",
+        1,
+        "text"
+      ],
+      "text": "噬菌体1513研究同时记录了体外剂量依赖抑菌与小鼠肺炎模型中的肺部载菌量、炎症和生存结局。本题拟借鉴这种体外与体内联结的评价方式，为单药与鸡尾酒方案设置相同的结局指标和对照条件。 铜绿假单胞菌噬菌体TG2研究测量了感染复数、体外抑菌活性和一步生长曲线；肺炎克雷伯菌噬菌体643研究记录了潜伏期、裂解周期及基因组信息。本题拟以这些表征维度描述候选组分，再比较其单独和组合应用的效果。 耐药菌噬菌体防控综述汇集了感染动物存活率改善的研究。本题拟将动物存活率与器官载菌量同时作为体内结局，比较体外抑菌效果相近的单药与组合方案在动物模型中的表现。",
+      "evidence_ids": [
+        "E-c18c12485764",
+        "E-504669e15af7",
+        "E-0947201c36a8",
+        "E-cfdffadcafb5"
+      ],
+      "basis_quotes": [
+        {
+          "evidence_id": "E-c18c12485764",
+          "quote": "Multidrug-resistant Klebsiella pneumoniae (MRKP) has steadily grown beyond antibiotic control. However, a bacteriophage is considered to be a potential antibiotic alternative for treating bacterial infections. In this study, a lytic bacteriophage, phage 1513, was isolated using a clinical MRKP isolate KP 1513 as the host and was characterized. It produced a clear plaque with a halo and was classified as Siphoviridae. It had a short latent period of 30 min, a burst size of 264 and could inhibit KP 1513 growth in vitro with a dose-dependent pattern. Intranasal administration of a single dose of 2 x 109 PFU/mouse 2 h after KP 1513 inoculation was able to protect mice against lethal pneumonia. In a sublethal pneumonia model, phage-treated mice exhibited a lower level of K. pneumoniae burden in the lungs as compared to the untreated control. These mice lost less body weight and exhibited lower levels of inflammatory cytokines in their lungs. Lung lesion conditions were obviously improved by phage therapy. Therefore, phage 1513 has a great effect in vitro and in vivo, which has potential to be used as an alternative to an antibiotic treatment of pneumonia that is caused by the multidrug-resistant K. pneumoniae."
+        },
+        {
+          "evidence_id": "E-504669e15af7",
+          "quote": "为控制铜绿假单胞菌的感染或污染提供生物制剂,分离到1株新的铜绿假单胞菌噬菌体,并研究其生物学特性.以铜绿假单胞菌为宿主细菌,从山西太谷某养鸡场的污水粪便混合物中分离出噬菌体.采用双层琼脂法对该噬菌体进行了分离和表征鉴定,用透射电镜(TEM)观察噬菌体的形态和大小,同时测定了噬菌体滴度、感染复数(MOI)、体外抑菌活性、一步生长曲线、温度、pH和氯仿稳定性.提取分离的噬菌体DNA,通过测序方法进行序列分析.结果显示,本研究分离出1株铜绿假单胞菌的烈性噬菌体,透射电镜显示该噬菌体属于肌病毒科,命名为vB_PaeM_TG2.噬菌斑大小为1～2mm,最佳MOI为0.1,潜伏期约为10min,暴发期约为30 min.vB_PaeM_TG2对温度、氯仿和pH具有良好的耐受性.vB_PaeM_TG2是双链环状DNA,基因组大小为206 910 bp,平均GC含量为62.07％,预测有387个开放阅读框.结果表明,分离的铜绿假单胞菌噬菌体vB_PaeM_TG2潜伏期较短,裂解能力强,在高温、高氯仿浓度和宽pH范围下比较稳定.本研究为铜绿假单胞杆菌病的防治提供了新的理论支持."
+        },
+        {
+          "evidence_id": "E-0947201c36a8",
+          "quote": "利用 自临床分离的肺炎克雷伯菌从污水中分离得到1株新噬菌体vB_KpnP_643,并对其生物学特性和基因组进行了研究与分析.噬菌体vB_KpnP_643可在涂布有肺炎克雷伯菌平板上呈现出中心透亮且周围有晕环的噬菌斑.电镜观察结果显示,该噬菌体属于短尾病毒科.一步生长曲线表明,噬菌体vB_KpnP_643的潜伏期约3 min,裂解周期约60 min.噬菌体vB_KpnP_643具有较好的热稳定性和酸碱耐受性,可适用于各种环境.此外,基于生物信息学分析,噬菌体vB_KpnP_643基因组全长43 331 bp,包含编码64个开放阅读框(ORF),未发现与耐药、毒力及溶原相关的基因,DNA聚合酶的系统发育树分析表明该噬菌体在一个相对独立的分支.本研究结果表明噬菌体vB_KpnP_643有望成为抗击肺炎克雷伯菌感染的一种抗生素替代药物."
+        },
+        {
+          "evidence_id": "E-cfdffadcafb5",
+          "quote": "噬菌体发现之初,便被前苏联和东欧医学界用来治疗细菌感染.但是,随着抗生素时代的到来,人们慢慢忽略了对噬菌体的深入研究.近年来,由于全球耐药菌感染率不断攀升,用抗生素治疗细菌感染面临前所未有的挑战,一系列耐药病原菌的出现,如金黄色葡萄球菌(Staphylococcus aureus)、铜绿假单胞菌(Pseudomonas aeruginosa)、鲍曼不动杆菌(Acinetobacter baumannii)、结核杆菌(Mycobacterium tuberculosis)、粪肠球菌(Enterococcus faecalis),尤其是耐甲氧西林金黄色葡萄球菌(methicillin-resistant S.aureus,MRSA)的出现,使得一些科学家和临床工作者开始把注意力重新集中到噬菌体研究上来,并在这个领域取得了较大进展.大量的实验证明:噬菌体可以有效地提高细菌感染的实验动物的存活率.本文就近几年国内外科研工作者在噬菌体治疗金黄色葡萄球菌、铜绿假单胞菌和鲍曼不动杆菌三大耐药菌领域所取得的进展做一综述."
+        }
+      ]
+    },
+    {
+      "path": [
+        "sections",
+        3,
+        "blocks",
+        2,
+        "text"
+      ],
+      "text": "个体化治疗病例中的噬菌体抗性菌株出现fabF缺失与脂多糖结构改变，并在动物模型中表现出毒力代价。OmpC缺失研究则记录了较有限的生长和毒力代价，以及部分抗生素耐受增加。本题拟比较不同抗性机制对应的代价差异。 铜绿假单胞菌噬菌体预适应研究比较进化前后噬菌体抑制菌密度和抗性形成的情况，并测量抗性伴随的生长代价。本题拟参考其进化前后与不同菌株的对照方式，组织抗性代价的体外筛查及动物验证。",
+      "evidence_ids": [
+        "E-3868ec4e512a",
+        "E-0f4946a7c69e",
+        "E-2b389f1e44fd"
+      ],
+      "basis_quotes": [
+        {
+          "evidence_id": "E-3868ec4e512a",
+          "quote": "Objectives: Phage-resistant bacteria often emerge rapidly when performing phage therapy. However, the relationship between the emergence of phage-resistant bacteria and improvements in clinical symptoms is still poorly understood. Methods: An inpatient developed a pulmonary infection caused by multidrug-resistant Klebsiella pneumoniae. He received a first course of treatment with a single nebulized phage (ΦKp_GWPB35) targeted at his bacterial isolate of Kp7450. After 14 days, he received a second course of treatment with a phage cocktail (ΦKp_GWPB35+ΦKp_GWPA139). Antibiotic treatment was continued throughout the course of phage therapy. Whole-genome analysis was used to identify mutations in phage-resistant strains. Mutated genes associated with resistance were further analysed by generating knockouts of Kp7450 and by measuring phage adsorption rates of bacteria treated with proteinase K and periodate. Bacterial virulence was evaluated in mouse and zebrafish infection models. Results: Phage-resistant Klebsiella pneumoniae strains emerged after the second phage treatment. Comparative genomic analyses revealed that fabF was deleted in phage-resistant strains. The fabF knockout strain (Kp7450ΔfabF) resulted in an altered structure of lipopolysaccharide (LPS), which was identified as the host receptor for the therapeutic phages. Virulence evaluations in mice and zebrafish models showed that LPS was the main determinant of virulence in Kp7450 and alteration of LPS structure in Kp7450ΔfabF, and the bacteriophage-resistant strains reduced their virulence at cost. Discussion: This study may shed light on the mechanism by which some patients experience clinical improvement in their symptoms post phage therapy, despite the incomplete elimination of pathogenic bacteria. ? 2023 European Society of Clinical Microbiology and Infectious Diseases"
+        },
+        {
+          "evidence_id": "E-0f4946a7c69e",
+          "quote": "© 2022 Elsevier LtdOuter membrane proteins (OMPs) play an important role in bacterial fitness costs. Derived from the interaction between Klebsiella pneumoniae K7 and phage GH-K3, K7RB is an outer membrane porin-deficient phage-resistant mutant strain triggered by ompC712 deletion, exhibits expression inhibition of OmpC, OmpN, KPN_02430 and OmpF, but its fitness costs and regulatory mechanism remains unknown. In this study, compared with K7, K7RB showed almost unaffected growth rate, slightly decreased virulence, and increased resistance to some antibiotics. Transcriptome analysis showed that the pathways of glycerolipid metabolism and nitrogen metabolism in K7RB were significantly inhibited, while the transcription of permeases belonging to ABC transporters tended to be active, nutrient uptakes such as citrate and phenylalanine were also enhanced. However, transcriptional up-regulation in K7RB was inhibited by overexpression of OmpC, OmpN, KPN_02430 and OmpF in general. Overexpression of OmpN, KPN_02430 and OmpF, respectively, restoring the sensitivity of strains to antibiotics to varying degrees, while OmpC overexpression aggravated the bacterial drug-resistance especially to β-lactam antibiotics. Besides, unlike OmpC and OmpF, overexpression of OmpN and KPN_02430 reduced bacterial virulence. In brief, by revealing the limited fitness costs of phage-resistant mutant K. pneumoniae with porin-deficiency, our study providing a reference for the design and development of drugs to inhibit the ways of bacterial metabolic rewiring and to increase fitness costs."
+        },
+        {
+          "evidence_id": "E-2b389f1e44fd",
+          "quote": "Recent years have seen renewed interest in phage therapy - the use of viruses to specifically kill disease-causing bacteria - because of the alarming rise in antibiotic resistance. However, a major limitation of phage therapy is the ease at with bacteria can evolve resistance to phages. Here, we determined whether invitro experimental coevolution can increase the efficiency of phage therapy by limiting the resistance evolution of intermittent and chronic cystic fibrosis Pseudomonas aeruginosa lung isolates to four different phages. We first pre-adapted all phage strains against all bacterial strains and then compared the efficacy of pre-adapted and nonadapted phages against ancestral bacterial strains. We found that evolved phages were more efficient in reducing bacterial densities than ancestral phages. This was primarily because only 50% of bacterial strains were able to evolve resistance to evolved phages, whereas all bacteria were able to evolve some level of resistance to ancestral phages. Although the rate of resistance evolution did not differ between intermittent and chronic isolates, it incurred a relatively higher growth cost for chronic isolates when measured in the absence of phages. This is likely to explain why evolved phages were more effective in reducing the densities of chronic isolates. Our data show that pathogen genotypes respond differently to phage pre-adaptation, and as a result, phage therapies might need to be individually adjusted for different patients."
+        }
+      ]
+    },
+    {
+      "path": [
+        "sections",
+        4,
+        "blocks",
+        0,
+        "text"
+      ],
+      "text": "噬菌体1513研究同时记录了体外剂量依赖抑菌与小鼠肺炎模型中的肺部载菌量、炎症和生存结局。本题拟借鉴这种体外与体内联结的评价方式，为单药与鸡尾酒方案设置相同的结局指标和对照条件。 铜绿假单胞菌噬菌体TG2研究测量了感染复数、体外抑菌活性和一步生长曲线；肺炎克雷伯菌噬菌体643研究记录了潜伏期、裂解周期及基因组信息。本题拟以这些表征维度描述候选组分，再比较其单独和组合应用的效果。 耐药菌噬菌体防控综述汇集了感染动物存活率改善的研究。本题拟将动物存活率与器官载菌量同时作为体内结局，比较体外抑菌效果相近的单药与组合方案在动物模型中的表现。",
+      "evidence_ids": [
+        "E-c18c12485764",
+        "E-504669e15af7",
+        "E-0947201c36a8",
+        "E-cfdffadcafb5"
+      ],
+      "basis_quotes": [
+        {
+          "evidence_id": "E-c18c12485764",
+          "quote": "Multidrug-resistant Klebsiella pneumoniae (MRKP) has steadily grown beyond antibiotic control. However, a bacteriophage is considered to be a potential antibiotic alternative for treating bacterial infections. In this study, a lytic bacteriophage, phage 1513, was isolated using a clinical MRKP isolate KP 1513 as the host and was characterized. It produced a clear plaque with a halo and was classified as Siphoviridae. It had a short latent period of 30 min, a burst size of 264 and could inhibit KP 1513 growth in vitro with a dose-dependent pattern. Intranasal administration of a single dose of 2 x 109 PFU/mouse 2 h after KP 1513 inoculation was able to protect mice against lethal pneumonia. In a sublethal pneumonia model, phage-treated mice exhibited a lower level of K. pneumoniae burden in the lungs as compared to the untreated control. These mice lost less body weight and exhibited lower levels of inflammatory cytokines in their lungs. Lung lesion conditions were obviously improved by phage therapy. Therefore, phage 1513 has a great effect in vitro and in vivo, which has potential to be used as an alternative to an antibiotic treatment of pneumonia that is caused by the multidrug-resistant K. pneumoniae."
+        },
+        {
+          "evidence_id": "E-504669e15af7",
+          "quote": "为控制铜绿假单胞菌的感染或污染提供生物制剂,分离到1株新的铜绿假单胞菌噬菌体,并研究其生物学特性.以铜绿假单胞菌为宿主细菌,从山西太谷某养鸡场的污水粪便混合物中分离出噬菌体.采用双层琼脂法对该噬菌体进行了分离和表征鉴定,用透射电镜(TEM)观察噬菌体的形态和大小,同时测定了噬菌体滴度、感染复数(MOI)、体外抑菌活性、一步生长曲线、温度、pH和氯仿稳定性.提取分离的噬菌体DNA,通过测序方法进行序列分析.结果显示,本研究分离出1株铜绿假单胞菌的烈性噬菌体,透射电镜显示该噬菌体属于肌病毒科,命名为vB_PaeM_TG2.噬菌斑大小为1～2mm,最佳MOI为0.1,潜伏期约为10min,暴发期约为30 min.vB_PaeM_TG2对温度、氯仿和pH具有良好的耐受性.vB_PaeM_TG2是双链环状DNA,基因组大小为206 910 bp,平均GC含量为62.07％,预测有387个开放阅读框.结果表明,分离的铜绿假单胞菌噬菌体vB_PaeM_TG2潜伏期较短,裂解能力强,在高温、高氯仿浓度和宽pH范围下比较稳定.本研究为铜绿假单胞杆菌病的防治提供了新的理论支持."
+        },
+        {
+          "evidence_id": "E-0947201c36a8",
+          "quote": "利用 自临床分离的肺炎克雷伯菌从污水中分离得到1株新噬菌体vB_KpnP_643,并对其生物学特性和基因组进行了研究与分析.噬菌体vB_KpnP_643可在涂布有肺炎克雷伯菌平板上呈现出中心透亮且周围有晕环的噬菌斑.电镜观察结果显示,该噬菌体属于短尾病毒科.一步生长曲线表明,噬菌体vB_KpnP_643的潜伏期约3 min,裂解周期约60 min.噬菌体vB_KpnP_643具有较好的热稳定性和酸碱耐受性,可适用于各种环境.此外,基于生物信息学分析,噬菌体vB_KpnP_643基因组全长43 331 bp,包含编码64个开放阅读框(ORF),未发现与耐药、毒力及溶原相关的基因,DNA聚合酶的系统发育树分析表明该噬菌体在一个相对独立的分支.本研究结果表明噬菌体vB_KpnP_643有望成为抗击肺炎克雷伯菌感染的一种抗生素替代药物."
+        },
+        {
+          "evidence_id": "E-cfdffadcafb5",
+          "quote": "噬菌体发现之初,便被前苏联和东欧医学界用来治疗细菌感染.但是,随着抗生素时代的到来,人们慢慢忽略了对噬菌体的深入研究.近年来,由于全球耐药菌感染率不断攀升,用抗生素治疗细菌感染面临前所未有的挑战,一系列耐药病原菌的出现,如金黄色葡萄球菌(Staphylococcus aureus)、铜绿假单胞菌(Pseudomonas aeruginosa)、鲍曼不动杆菌(Acinetobacter baumannii)、结核杆菌(Mycobacterium tuberculosis)、粪肠球菌(Enterococcus faecalis),尤其是耐甲氧西林金黄色葡萄球菌(methicillin-resistant S.aureus,MRSA)的出现,使得一些科学家和临床工作者开始把注意力重新集中到噬菌体研究上来,并在这个领域取得了较大进展.大量的实验证明:噬菌体可以有效地提高细菌感染的实验动物的存活率.本文就近几年国内外科研工作者在噬菌体治疗金黄色葡萄球菌、铜绿假单胞菌和鲍曼不动杆菌三大耐药菌领域所取得的进展做一综述."
+        }
+      ]
+    },
+    {
+      "path": [
+        "sections",
+        4,
+        "blocks",
+        1,
+        "text"
+      ],
+      "text": "噬菌体1513研究同时记录了体外剂量依赖抑菌与小鼠肺炎模型中的肺部载菌量、炎症和生存结局。本题拟借鉴这种体外与体内联结的评价方式，为单药与鸡尾酒方案设置相同的结局指标和对照条件。 铜绿假单胞菌噬菌体TG2研究测量了感染复数、体外抑菌活性和一步生长曲线；肺炎克雷伯菌噬菌体643研究记录了潜伏期、裂解周期及基因组信息。本题拟以这些表征维度描述候选组分，再比较其单独和组合应用的效果。 耐药菌噬菌体防控综述汇集了感染动物存活率改善的研究。本题拟将动物存活率与器官载菌量同时作为体内结局，比较体外抑菌效果相近的单药与组合方案在动物模型中的表现。",
+      "evidence_ids": [
+        "E-c18c12485764",
+        "E-504669e15af7",
+        "E-0947201c36a8",
+        "E-cfdffadcafb5"
+      ],
+      "basis_quotes": [
+        {
+          "evidence_id": "E-c18c12485764",
+          "quote": "Multidrug-resistant Klebsiella pneumoniae (MRKP) has steadily grown beyond antibiotic control. However, a bacteriophage is considered to be a potential antibiotic alternative for treating bacterial infections. In this study, a lytic bacteriophage, phage 1513, was isolated using a clinical MRKP isolate KP 1513 as the host and was characterized. It produced a clear plaque with a halo and was classified as Siphoviridae. It had a short latent period of 30 min, a burst size of 264 and could inhibit KP 1513 growth in vitro with a dose-dependent pattern. Intranasal administration of a single dose of 2 x 109 PFU/mouse 2 h after KP 1513 inoculation was able to protect mice against lethal pneumonia. In a sublethal pneumonia model, phage-treated mice exhibited a lower level of K. pneumoniae burden in the lungs as compared to the untreated control. These mice lost less body weight and exhibited lower levels of inflammatory cytokines in their lungs. Lung lesion conditions were obviously improved by phage therapy. Therefore, phage 1513 has a great effect in vitro and in vivo, which has potential to be used as an alternative to an antibiotic treatment of pneumonia that is caused by the multidrug-resistant K. pneumoniae."
+        },
+        {
+          "evidence_id": "E-504669e15af7",
+          "quote": "为控制铜绿假单胞菌的感染或污染提供生物制剂,分离到1株新的铜绿假单胞菌噬菌体,并研究其生物学特性.以铜绿假单胞菌为宿主细菌,从山西太谷某养鸡场的污水粪便混合物中分离出噬菌体.采用双层琼脂法对该噬菌体进行了分离和表征鉴定,用透射电镜(TEM)观察噬菌体的形态和大小,同时测定了噬菌体滴度、感染复数(MOI)、体外抑菌活性、一步生长曲线、温度、pH和氯仿稳定性.提取分离的噬菌体DNA,通过测序方法进行序列分析.结果显示,本研究分离出1株铜绿假单胞菌的烈性噬菌体,透射电镜显示该噬菌体属于肌病毒科,命名为vB_PaeM_TG2.噬菌斑大小为1～2mm,最佳MOI为0.1,潜伏期约为10min,暴发期约为30 min.vB_PaeM_TG2对温度、氯仿和pH具有良好的耐受性.vB_PaeM_TG2是双链环状DNA,基因组大小为206 910 bp,平均GC含量为62.07％,预测有387个开放阅读框.结果表明,分离的铜绿假单胞菌噬菌体vB_PaeM_TG2潜伏期较短,裂解能力强,在高温、高氯仿浓度和宽pH范围下比较稳定.本研究为铜绿假单胞杆菌病的防治提供了新的理论支持."
+        },
+        {
+          "evidence_id": "E-0947201c36a8",
+          "quote": "利用 自临床分离的肺炎克雷伯菌从污水中分离得到1株新噬菌体vB_KpnP_643,并对其生物学特性和基因组进行了研究与分析.噬菌体vB_KpnP_643可在涂布有肺炎克雷伯菌平板上呈现出中心透亮且周围有晕环的噬菌斑.电镜观察结果显示,该噬菌体属于短尾病毒科.一步生长曲线表明,噬菌体vB_KpnP_643的潜伏期约3 min,裂解周期约60 min.噬菌体vB_KpnP_643具有较好的热稳定性和酸碱耐受性,可适用于各种环境.此外,基于生物信息学分析,噬菌体vB_KpnP_643基因组全长43 331 bp,包含编码64个开放阅读框(ORF),未发现与耐药、毒力及溶原相关的基因,DNA聚合酶的系统发育树分析表明该噬菌体在一个相对独立的分支.本研究结果表明噬菌体vB_KpnP_643有望成为抗击肺炎克雷伯菌感染的一种抗生素替代药物."
+        },
+        {
+          "evidence_id": "E-cfdffadcafb5",
+          "quote": "噬菌体发现之初,便被前苏联和东欧医学界用来治疗细菌感染.但是,随着抗生素时代的到来,人们慢慢忽略了对噬菌体的深入研究.近年来,由于全球耐药菌感染率不断攀升,用抗生素治疗细菌感染面临前所未有的挑战,一系列耐药病原菌的出现,如金黄色葡萄球菌(Staphylococcus aureus)、铜绿假单胞菌(Pseudomonas aeruginosa)、鲍曼不动杆菌(Acinetobacter baumannii)、结核杆菌(Mycobacterium tuberculosis)、粪肠球菌(Enterococcus faecalis),尤其是耐甲氧西林金黄色葡萄球菌(methicillin-resistant S.aureus,MRSA)的出现,使得一些科学家和临床工作者开始把注意力重新集中到噬菌体研究上来,并在这个领域取得了较大进展.大量的实验证明:噬菌体可以有效地提高细菌感染的实验动物的存活率.本文就近几年国内外科研工作者在噬菌体治疗金黄色葡萄球菌、铜绿假单胞菌和鲍曼不动杆菌三大耐药菌领域所取得的进展做一综述."
+        }
+      ]
+    },
+    {
+      "path": [
+        "sections",
+        4,
+        "blocks",
+        2,
+        "text"
+      ],
+      "text": "噬菌体1513研究同时记录了体外剂量依赖抑菌与小鼠肺炎模型中的肺部载菌量、炎症和生存结局。本题拟借鉴这种体外与体内联结的评价方式，为单药与鸡尾酒方案设置相同的结局指标和对照条件。 铜绿假单胞菌噬菌体TG2研究测量了感染复数、体外抑菌活性和一步生长曲线；肺炎克雷伯菌噬菌体643研究记录了潜伏期、裂解周期及基因组信息。本题拟以这些表征维度描述候选组分，再比较其单独和组合应用的效果。 耐药菌噬菌体防控综述汇集了感染动物存活率改善的研究。本题拟将动物存活率与器官载菌量同时作为体内结局，比较体外抑菌效果相近的单药与组合方案在动物模型中的表现。",
+      "evidence_ids": [
+        "E-c18c12485764",
+        "E-504669e15af7",
+        "E-0947201c36a8",
+        "E-cfdffadcafb5"
+      ],
+      "basis_quotes": [
+        {
+          "evidence_id": "E-c18c12485764",
+          "quote": "Multidrug-resistant Klebsiella pneumoniae (MRKP) has steadily grown beyond antibiotic control. However, a bacteriophage is considered to be a potential antibiotic alternative for treating bacterial infections. In this study, a lytic bacteriophage, phage 1513, was isolated using a clinical MRKP isolate KP 1513 as the host and was characterized. It produced a clear plaque with a halo and was classified as Siphoviridae. It had a short latent period of 30 min, a burst size of 264 and could inhibit KP 1513 growth in vitro with a dose-dependent pattern. Intranasal administration of a single dose of 2 x 109 PFU/mouse 2 h after KP 1513 inoculation was able to protect mice against lethal pneumonia. In a sublethal pneumonia model, phage-treated mice exhibited a lower level of K. pneumoniae burden in the lungs as compared to the untreated control. These mice lost less body weight and exhibited lower levels of inflammatory cytokines in their lungs. Lung lesion conditions were obviously improved by phage therapy. Therefore, phage 1513 has a great effect in vitro and in vivo, which has potential to be used as an alternative to an antibiotic treatment of pneumonia that is caused by the multidrug-resistant K. pneumoniae."
+        },
+        {
+          "evidence_id": "E-504669e15af7",
+          "quote": "为控制铜绿假单胞菌的感染或污染提供生物制剂,分离到1株新的铜绿假单胞菌噬菌体,并研究其生物学特性.以铜绿假单胞菌为宿主细菌,从山西太谷某养鸡场的污水粪便混合物中分离出噬菌体.采用双层琼脂法对该噬菌体进行了分离和表征鉴定,用透射电镜(TEM)观察噬菌体的形态和大小,同时测定了噬菌体滴度、感染复数(MOI)、体外抑菌活性、一步生长曲线、温度、pH和氯仿稳定性.提取分离的噬菌体DNA,通过测序方法进行序列分析.结果显示,本研究分离出1株铜绿假单胞菌的烈性噬菌体,透射电镜显示该噬菌体属于肌病毒科,命名为vB_PaeM_TG2.噬菌斑大小为1～2mm,最佳MOI为0.1,潜伏期约为10min,暴发期约为30 min.vB_PaeM_TG2对温度、氯仿和pH具有良好的耐受性.vB_PaeM_TG2是双链环状DNA,基因组大小为206 910 bp,平均GC含量为62.07％,预测有387个开放阅读框.结果表明,分离的铜绿假单胞菌噬菌体vB_PaeM_TG2潜伏期较短,裂解能力强,在高温、高氯仿浓度和宽pH范围下比较稳定.本研究为铜绿假单胞杆菌病的防治提供了新的理论支持."
+        },
+        {
+          "evidence_id": "E-0947201c36a8",
+          "quote": "利用 自临床分离的肺炎克雷伯菌从污水中分离得到1株新噬菌体vB_KpnP_643,并对其生物学特性和基因组进行了研究与分析.噬菌体vB_KpnP_643可在涂布有肺炎克雷伯菌平板上呈现出中心透亮且周围有晕环的噬菌斑.电镜观察结果显示,该噬菌体属于短尾病毒科.一步生长曲线表明,噬菌体vB_KpnP_643的潜伏期约3 min,裂解周期约60 min.噬菌体vB_KpnP_643具有较好的热稳定性和酸碱耐受性,可适用于各种环境.此外,基于生物信息学分析,噬菌体vB_KpnP_643基因组全长43 331 bp,包含编码64个开放阅读框(ORF),未发现与耐药、毒力及溶原相关的基因,DNA聚合酶的系统发育树分析表明该噬菌体在一个相对独立的分支.本研究结果表明噬菌体vB_KpnP_643有望成为抗击肺炎克雷伯菌感染的一种抗生素替代药物."
+        },
+        {
+          "evidence_id": "E-cfdffadcafb5",
+          "quote": "噬菌体发现之初,便被前苏联和东欧医学界用来治疗细菌感染.但是,随着抗生素时代的到来,人们慢慢忽略了对噬菌体的深入研究.近年来,由于全球耐药菌感染率不断攀升,用抗生素治疗细菌感染面临前所未有的挑战,一系列耐药病原菌的出现,如金黄色葡萄球菌(Staphylococcus aureus)、铜绿假单胞菌(Pseudomonas aeruginosa)、鲍曼不动杆菌(Acinetobacter baumannii)、结核杆菌(Mycobacterium tuberculosis)、粪肠球菌(Enterococcus faecalis),尤其是耐甲氧西林金黄色葡萄球菌(methicillin-resistant S.aureus,MRSA)的出现,使得一些科学家和临床工作者开始把注意力重新集中到噬菌体研究上来,并在这个领域取得了较大进展.大量的实验证明:噬菌体可以有效地提高细菌感染的实验动物的存活率.本文就近几年国内外科研工作者在噬菌体治疗金黄色葡萄球菌、铜绿假单胞菌和鲍曼不动杆菌三大耐药菌领域所取得的进展做一综述."
+        }
+      ]
+    },
+    {
+      "path": [
+        "sections",
+        4,
+        "blocks",
+        3,
+        "text"
+      ],
+      "text": "噬菌体1513研究同时记录了体外剂量依赖抑菌与小鼠肺炎模型中的肺部载菌量、炎症和生存结局。本题拟借鉴这种体外与体内联结的评价方式，为单药与鸡尾酒方案设置相同的结局指标和对照条件。 铜绿假单胞菌噬菌体TG2研究测量了感染复数、体外抑菌活性和一步生长曲线；肺炎克雷伯菌噬菌体643研究记录了潜伏期、裂解周期及基因组信息。本题拟以这些表征维度描述候选组分，再比较其单独和组合应用的效果。 耐药菌噬菌体防控综述汇集了感染动物存活率改善的研究。本题拟将动物存活率与器官载菌量同时作为体内结局，比较体外抑菌效果相近的单药与组合方案在动物模型中的表现。",
+      "evidence_ids": [
+        "E-c18c12485764",
+        "E-504669e15af7",
+        "E-0947201c36a8",
+        "E-cfdffadcafb5"
+      ],
+      "basis_quotes": [
+        {
+          "evidence_id": "E-c18c12485764",
+          "quote": "Multidrug-resistant Klebsiella pneumoniae (MRKP) has steadily grown beyond antibiotic control. However, a bacteriophage is considered to be a potential antibiotic alternative for treating bacterial infections. In this study, a lytic bacteriophage, phage 1513, was isolated using a clinical MRKP isolate KP 1513 as the host and was characterized. It produced a clear plaque with a halo and was classified as Siphoviridae. It had a short latent period of 30 min, a burst size of 264 and could inhibit KP 1513 growth in vitro with a dose-dependent pattern. Intranasal administration of a single dose of 2 x 109 PFU/mouse 2 h after KP 1513 inoculation was able to protect mice against lethal pneumonia. In a sublethal pneumonia model, phage-treated mice exhibited a lower level of K. pneumoniae burden in the lungs as compared to the untreated control. These mice lost less body weight and exhibited lower levels of inflammatory cytokines in their lungs. Lung lesion conditions were obviously improved by phage therapy. Therefore, phage 1513 has a great effect in vitro and in vivo, which has potential to be used as an alternative to an antibiotic treatment of pneumonia that is caused by the multidrug-resistant K. pneumoniae."
+        },
+        {
+          "evidence_id": "E-504669e15af7",
+          "quote": "为控制铜绿假单胞菌的感染或污染提供生物制剂,分离到1株新的铜绿假单胞菌噬菌体,并研究其生物学特性.以铜绿假单胞菌为宿主细菌,从山西太谷某养鸡场的污水粪便混合物中分离出噬菌体.采用双层琼脂法对该噬菌体进行了分离和表征鉴定,用透射电镜(TEM)观察噬菌体的形态和大小,同时测定了噬菌体滴度、感染复数(MOI)、体外抑菌活性、一步生长曲线、温度、pH和氯仿稳定性.提取分离的噬菌体DNA,通过测序方法进行序列分析.结果显示,本研究分离出1株铜绿假单胞菌的烈性噬菌体,透射电镜显示该噬菌体属于肌病毒科,命名为vB_PaeM_TG2.噬菌斑大小为1～2mm,最佳MOI为0.1,潜伏期约为10min,暴发期约为30 min.vB_PaeM_TG2对温度、氯仿和pH具有良好的耐受性.vB_PaeM_TG2是双链环状DNA,基因组大小为206 910 bp,平均GC含量为62.07％,预测有387个开放阅读框.结果表明,分离的铜绿假单胞菌噬菌体vB_PaeM_TG2潜伏期较短,裂解能力强,在高温、高氯仿浓度和宽pH范围下比较稳定.本研究为铜绿假单胞杆菌病的防治提供了新的理论支持."
+        },
+        {
+          "evidence_id": "E-0947201c36a8",
+          "quote": "利用 自临床分离的肺炎克雷伯菌从污水中分离得到1株新噬菌体vB_KpnP_643,并对其生物学特性和基因组进行了研究与分析.噬菌体vB_KpnP_643可在涂布有肺炎克雷伯菌平板上呈现出中心透亮且周围有晕环的噬菌斑.电镜观察结果显示,该噬菌体属于短尾病毒科.一步生长曲线表明,噬菌体vB_KpnP_643的潜伏期约3 min,裂解周期约60 min.噬菌体vB_KpnP_643具有较好的热稳定性和酸碱耐受性,可适用于各种环境.此外,基于生物信息学分析,噬菌体vB_KpnP_643基因组全长43 331 bp,包含编码64个开放阅读框(ORF),未发现与耐药、毒力及溶原相关的基因,DNA聚合酶的系统发育树分析表明该噬菌体在一个相对独立的分支.本研究结果表明噬菌体vB_KpnP_643有望成为抗击肺炎克雷伯菌感染的一种抗生素替代药物."
+        },
+        {
+          "evidence_id": "E-cfdffadcafb5",
+          "quote": "噬菌体发现之初,便被前苏联和东欧医学界用来治疗细菌感染.但是,随着抗生素时代的到来,人们慢慢忽略了对噬菌体的深入研究.近年来,由于全球耐药菌感染率不断攀升,用抗生素治疗细菌感染面临前所未有的挑战,一系列耐药病原菌的出现,如金黄色葡萄球菌(Staphylococcus aureus)、铜绿假单胞菌(Pseudomonas aeruginosa)、鲍曼不动杆菌(Acinetobacter baumannii)、结核杆菌(Mycobacterium tuberculosis)、粪肠球菌(Enterococcus faecalis),尤其是耐甲氧西林金黄色葡萄球菌(methicillin-resistant S.aureus,MRSA)的出现,使得一些科学家和临床工作者开始把注意力重新集中到噬菌体研究上来,并在这个领域取得了较大进展.大量的实验证明:噬菌体可以有效地提高细菌感染的实验动物的存活率.本文就近几年国内外科研工作者在噬菌体治疗金黄色葡萄球菌、铜绿假单胞菌和鲍曼不动杆菌三大耐药菌领域所取得的进展做一综述."
+        }
+      ]
+    },
+    {
+      "path": [
+        "table_specs",
+        0,
+        "rows",
+        1,
+        "参考文献"
+      ],
+      "text": "噬菌体1513研究同时记录了体外剂量依赖抑菌与小鼠肺炎模型中的肺部载菌量、炎症和生存结局。本题拟借鉴这种体外与体内联结的评价方式，为单药与鸡尾酒方案设置相同的结局指标和对照条件。 铜绿假单胞菌噬菌体TG2研究测量了感染复数、体外抑菌活性和一步生长曲线；肺炎克雷伯菌噬菌体643研究记录了潜伏期、裂解周期及基因组信息。本题拟以这些表征维度描述候选组分，再比较其单独和组合应用的效果。 耐药菌噬菌体防控综述汇集了感染动物存活率改善的研究。本题拟将动物存活率与器官载菌量同时作为体内结局，比较体外抑菌效果相近的单药与组合方案在动物模型中的表现。",
+      "evidence_ids": [
+        "E-c18c12485764",
+        "E-504669e15af7",
+        "E-0947201c36a8",
+        "E-cfdffadcafb5"
+      ],
+      "basis_quotes": [
+        {
+          "evidence_id": "E-c18c12485764",
+          "quote": "Multidrug-resistant Klebsiella pneumoniae (MRKP) has steadily grown beyond antibiotic control. However, a bacteriophage is considered to be a potential antibiotic alternative for treating bacterial infections. In this study, a lytic bacteriophage, phage 1513, was isolated using a clinical MRKP isolate KP 1513 as the host and was characterized. It produced a clear plaque with a halo and was classified as Siphoviridae. It had a short latent period of 30 min, a burst size of 264 and could inhibit KP 1513 growth in vitro with a dose-dependent pattern. Intranasal administration of a single dose of 2 x 109 PFU/mouse 2 h after KP 1513 inoculation was able to protect mice against lethal pneumonia. In a sublethal pneumonia model, phage-treated mice exhibited a lower level of K. pneumoniae burden in the lungs as compared to the untreated control. These mice lost less body weight and exhibited lower levels of inflammatory cytokines in their lungs. Lung lesion conditions were obviously improved by phage therapy. Therefore, phage 1513 has a great effect in vitro and in vivo, which has potential to be used as an alternative to an antibiotic treatment of pneumonia that is caused by the multidrug-resistant K. pneumoniae."
+        },
+        {
+          "evidence_id": "E-504669e15af7",
+          "quote": "为控制铜绿假单胞菌的感染或污染提供生物制剂,分离到1株新的铜绿假单胞菌噬菌体,并研究其生物学特性.以铜绿假单胞菌为宿主细菌,从山西太谷某养鸡场的污水粪便混合物中分离出噬菌体.采用双层琼脂法对该噬菌体进行了分离和表征鉴定,用透射电镜(TEM)观察噬菌体的形态和大小,同时测定了噬菌体滴度、感染复数(MOI)、体外抑菌活性、一步生长曲线、温度、pH和氯仿稳定性.提取分离的噬菌体DNA,通过测序方法进行序列分析.结果显示,本研究分离出1株铜绿假单胞菌的烈性噬菌体,透射电镜显示该噬菌体属于肌病毒科,命名为vB_PaeM_TG2.噬菌斑大小为1～2mm,最佳MOI为0.1,潜伏期约为10min,暴发期约为30 min.vB_PaeM_TG2对温度、氯仿和pH具有良好的耐受性.vB_PaeM_TG2是双链环状DNA,基因组大小为206 910 bp,平均GC含量为62.07％,预测有387个开放阅读框.结果表明,分离的铜绿假单胞菌噬菌体vB_PaeM_TG2潜伏期较短,裂解能力强,在高温、高氯仿浓度和宽pH范围下比较稳定.本研究为铜绿假单胞杆菌病的防治提供了新的理论支持."
+        },
+        {
+          "evidence_id": "E-0947201c36a8",
+          "quote": "利用 自临床分离的肺炎克雷伯菌从污水中分离得到1株新噬菌体vB_KpnP_643,并对其生物学特性和基因组进行了研究与分析.噬菌体vB_KpnP_643可在涂布有肺炎克雷伯菌平板上呈现出中心透亮且周围有晕环的噬菌斑.电镜观察结果显示,该噬菌体属于短尾病毒科.一步生长曲线表明,噬菌体vB_KpnP_643的潜伏期约3 min,裂解周期约60 min.噬菌体vB_KpnP_643具有较好的热稳定性和酸碱耐受性,可适用于各种环境.此外,基于生物信息学分析,噬菌体vB_KpnP_643基因组全长43 331 bp,包含编码64个开放阅读框(ORF),未发现与耐药、毒力及溶原相关的基因,DNA聚合酶的系统发育树分析表明该噬菌体在一个相对独立的分支.本研究结果表明噬菌体vB_KpnP_643有望成为抗击肺炎克雷伯菌感染的一种抗生素替代药物."
+        },
+        {
+          "evidence_id": "E-cfdffadcafb5",
+          "quote": "噬菌体发现之初,便被前苏联和东欧医学界用来治疗细菌感染.但是,随着抗生素时代的到来,人们慢慢忽略了对噬菌体的深入研究.近年来,由于全球耐药菌感染率不断攀升,用抗生素治疗细菌感染面临前所未有的挑战,一系列耐药病原菌的出现,如金黄色葡萄球菌(Staphylococcus aureus)、铜绿假单胞菌(Pseudomonas aeruginosa)、鲍曼不动杆菌(Acinetobacter baumannii)、结核杆菌(Mycobacterium tuberculosis)、粪肠球菌(Enterococcus faecalis),尤其是耐甲氧西林金黄色葡萄球菌(methicillin-resistant S.aureus,MRSA)的出现,使得一些科学家和临床工作者开始把注意力重新集中到噬菌体研究上来,并在这个领域取得了较大进展.大量的实验证明:噬菌体可以有效地提高细菌感染的实验动物的存活率.本文就近几年国内外科研工作者在噬菌体治疗金黄色葡萄球菌、铜绿假单胞菌和鲍曼不动杆菌三大耐药菌领域所取得的进展做一综述."
+        }
+      ]
+    },
+    {
+      "path": [
+        "table_specs",
+        0,
+        "rows",
+        2,
+        "参考文献"
+      ],
+      "text": "噬菌体1513研究同时记录了体外剂量依赖抑菌与小鼠肺炎模型中的肺部载菌量、炎症和生存结局。本题拟借鉴这种体外与体内联结的评价方式，为单药与鸡尾酒方案设置相同的结局指标和对照条件。 铜绿假单胞菌噬菌体TG2研究测量了感染复数、体外抑菌活性和一步生长曲线；肺炎克雷伯菌噬菌体643研究记录了潜伏期、裂解周期及基因组信息。本题拟以这些表征维度描述候选组分，再比较其单独和组合应用的效果。 耐药菌噬菌体防控综述汇集了感染动物存活率改善的研究。本题拟将动物存活率与器官载菌量同时作为体内结局，比较体外抑菌效果相近的单药与组合方案在动物模型中的表现。",
+      "evidence_ids": [
+        "E-c18c12485764",
+        "E-504669e15af7",
+        "E-0947201c36a8",
+        "E-cfdffadcafb5"
+      ],
+      "basis_quotes": [
+        {
+          "evidence_id": "E-c18c12485764",
+          "quote": "Multidrug-resistant Klebsiella pneumoniae (MRKP) has steadily grown beyond antibiotic control. However, a bacteriophage is considered to be a potential antibiotic alternative for treating bacterial infections. In this study, a lytic bacteriophage, phage 1513, was isolated using a clinical MRKP isolate KP 1513 as the host and was characterized. It produced a clear plaque with a halo and was classified as Siphoviridae. It had a short latent period of 30 min, a burst size of 264 and could inhibit KP 1513 growth in vitro with a dose-dependent pattern. Intranasal administration of a single dose of 2 x 109 PFU/mouse 2 h after KP 1513 inoculation was able to protect mice against lethal pneumonia. In a sublethal pneumonia model, phage-treated mice exhibited a lower level of K. pneumoniae burden in the lungs as compared to the untreated control. These mice lost less body weight and exhibited lower levels of inflammatory cytokines in their lungs. Lung lesion conditions were obviously improved by phage therapy. Therefore, phage 1513 has a great effect in vitro and in vivo, which has potential to be used as an alternative to an antibiotic treatment of pneumonia that is caused by the multidrug-resistant K. pneumoniae."
+        },
+        {
+          "evidence_id": "E-504669e15af7",
+          "quote": "为控制铜绿假单胞菌的感染或污染提供生物制剂,分离到1株新的铜绿假单胞菌噬菌体,并研究其生物学特性.以铜绿假单胞菌为宿主细菌,从山西太谷某养鸡场的污水粪便混合物中分离出噬菌体.采用双层琼脂法对该噬菌体进行了分离和表征鉴定,用透射电镜(TEM)观察噬菌体的形态和大小,同时测定了噬菌体滴度、感染复数(MOI)、体外抑菌活性、一步生长曲线、温度、pH和氯仿稳定性.提取分离的噬菌体DNA,通过测序方法进行序列分析.结果显示,本研究分离出1株铜绿假单胞菌的烈性噬菌体,透射电镜显示该噬菌体属于肌病毒科,命名为vB_PaeM_TG2.噬菌斑大小为1～2mm,最佳MOI为0.1,潜伏期约为10min,暴发期约为30 min.vB_PaeM_TG2对温度、氯仿和pH具有良好的耐受性.vB_PaeM_TG2是双链环状DNA,基因组大小为206 910 bp,平均GC含量为62.07％,预测有387个开放阅读框.结果表明,分离的铜绿假单胞菌噬菌体vB_PaeM_TG2潜伏期较短,裂解能力强,在高温、高氯仿浓度和宽pH范围下比较稳定.本研究为铜绿假单胞杆菌病的防治提供了新的理论支持."
+        },
+        {
+          "evidence_id": "E-0947201c36a8",
+          "quote": "利用 自临床分离的肺炎克雷伯菌从污水中分离得到1株新噬菌体vB_KpnP_643,并对其生物学特性和基因组进行了研究与分析.噬菌体vB_KpnP_643可在涂布有肺炎克雷伯菌平板上呈现出中心透亮且周围有晕环的噬菌斑.电镜观察结果显示,该噬菌体属于短尾病毒科.一步生长曲线表明,噬菌体vB_KpnP_643的潜伏期约3 min,裂解周期约60 min.噬菌体vB_KpnP_643具有较好的热稳定性和酸碱耐受性,可适用于各种环境.此外,基于生物信息学分析,噬菌体vB_KpnP_643基因组全长43 331 bp,包含编码64个开放阅读框(ORF),未发现与耐药、毒力及溶原相关的基因,DNA聚合酶的系统发育树分析表明该噬菌体在一个相对独立的分支.本研究结果表明噬菌体vB_KpnP_643有望成为抗击肺炎克雷伯菌感染的一种抗生素替代药物."
+        },
+        {
+          "evidence_id": "E-cfdffadcafb5",
+          "quote": "噬菌体发现之初,便被前苏联和东欧医学界用来治疗细菌感染.但是,随着抗生素时代的到来,人们慢慢忽略了对噬菌体的深入研究.近年来,由于全球耐药菌感染率不断攀升,用抗生素治疗细菌感染面临前所未有的挑战,一系列耐药病原菌的出现,如金黄色葡萄球菌(Staphylococcus aureus)、铜绿假单胞菌(Pseudomonas aeruginosa)、鲍曼不动杆菌(Acinetobacter baumannii)、结核杆菌(Mycobacterium tuberculosis)、粪肠球菌(Enterococcus faecalis),尤其是耐甲氧西林金黄色葡萄球菌(methicillin-resistant S.aureus,MRSA)的出现,使得一些科学家和临床工作者开始把注意力重新集中到噬菌体研究上来,并在这个领域取得了较大进展.大量的实验证明:噬菌体可以有效地提高细菌感染的实验动物的存活率.本文就近几年国内外科研工作者在噬菌体治疗金黄色葡萄球菌、铜绿假单胞菌和鲍曼不动杆菌三大耐药菌领域所取得的进展做一综述."
+        }
+      ]
+    }
+  ],
+  "excluded_sources": [
+    {
+      "evidence_id": "E-261130f6aa28",
+      "reason": "当前五题采用了更直接的对象、方法或数据来源，该条未纳入正式候选题依据。"
+    },
+    {
+      "evidence_id": "E-20898dc34f6a",
+      "reason": "当前五题采用了更直接的对象、方法或数据来源，该条未纳入正式候选题依据。"
+    },
+    {
+      "evidence_id": "E-53a551d095d1",
+      "reason": "当前五题采用了更直接的对象、方法或数据来源，该条未纳入正式候选题依据。"
+    },
+    {
+      "evidence_id": "E-44ac42d2dbb0",
+      "reason": "当前五题采用了更直接的对象、方法或数据来源，该条未纳入正式候选题依据。"
+    },
+    {
+      "evidence_id": "E-38f21312cf3a",
+      "reason": "当前五题采用了更直接的对象、方法或数据来源，该条未纳入正式候选题依据。"
+    },
+    {
+      "evidence_id": "E-c8a7b787e434",
+      "reason": "当前五题采用了更直接的对象、方法或数据来源，该条未纳入正式候选题依据。"
+    },
+    {
+      "evidence_id": "E-5083b77f6a49",
+      "reason": "当前五题采用了更直接的对象、方法或数据来源，该条未纳入正式候选题依据。"
+    },
+    {
+      "evidence_id": "E-2f7d633ce6bb",
+      "reason": "当前五题采用了更直接的对象、方法或数据来源，该条未纳入正式候选题依据。"
+    },
+    {
+      "evidence_id": "E-680efb23f29a",
+      "reason": "当前五题采用了更直接的对象、方法或数据来源，该条未纳入正式候选题依据。"
+    },
+    {
+      "evidence_id": "E-d386c92f4419",
+      "reason": "当前五题采用了更直接的对象、方法或数据来源，该条未纳入正式候选题依据。"
+    },
+    {
+      "evidence_id": "E-2d2abfa8cca7",
+      "reason": "当前五题采用了更直接的对象、方法或数据来源，该条未纳入正式候选题依据。"
+    },
+    {
+      "evidence_id": "E-43838f921901",
+      "reason": "当前五题采用了更直接的对象、方法或数据来源，该条未纳入正式候选题依据。"
+    },
+    {
+      "evidence_id": "E-4e6618c02b5c",
+      "reason": "当前五题采用了更直接的对象、方法或数据来源，该条未纳入正式候选题依据。"
+    },
+    {
+      "evidence_id": "E-a413f8661d43",
+      "reason": "当前五题采用了更直接的对象、方法或数据来源，该条未纳入正式候选题依据。"
+    },
+    {
+      "evidence_id": "E-ec8d858f7c07",
+      "reason": "当前五题采用了更直接的对象、方法或数据来源，该条未纳入正式候选题依据。"
+    },
+    {
+      "evidence_id": "E-d786707ec057",
+      "reason": "当前五题采用了更直接的对象、方法或数据来源，该条未纳入正式候选题依据。"
+    },
+    {
+      "evidence_id": "E-59785a0eae2d",
+      "reason": "当前五题采用了更直接的对象、方法或数据来源，该条未纳入正式候选题依据。"
+    },
+    {
+      "evidence_id": "E-c2e2c542fc77",
+      "reason": "当前五题采用了更直接的对象、方法或数据来源，该条未纳入正式候选题依据。"
+    },
+    {
+      "evidence_id": "E-ab90f74a2737",
+      "reason": "当前五题采用了更直接的对象、方法或数据来源，该条未纳入正式候选题依据。"
+    },
+    {
+      "evidence_id": "E-1a2aa2ef1ebb",
+      "reason": "当前五题采用了更直接的对象、方法或数据来源，该条未纳入正式候选题依据。"
+    },
+    {
+      "evidence_id": "E-ff46985df5e9",
+      "reason": "当前五题采用了更直接的对象、方法或数据来源，该条未纳入正式候选题依据。"
+    },
+    {
+      "evidence_id": "E-08b8647700ed",
+      "reason": "当前五题采用了更直接的对象、方法或数据来源，该条未纳入正式候选题依据。"
+    },
+    {
+      "evidence_id": "E-a96d938a01cd",
+      "reason": "当前五题采用了更直接的对象、方法或数据来源，该条未纳入正式候选题依据。"
+    },
+    {
+      "evidence_id": "E-39772a0255ee",
+      "reason": "当前五题采用了更直接的对象、方法或数据来源，该条未纳入正式候选题依据。"
+    },
+    {
+      "evidence_id": "E-b4ca22972164",
+      "reason": "当前五题采用了更直接的对象、方法或数据来源，该条未纳入正式候选题依据。"
+    },
+    {
+      "evidence_id": "E-cc6d3e6b6a15",
+      "reason": "当前五题采用了更直接的对象、方法或数据来源，该条未纳入正式候选题依据。"
+    },
+    {
+      "evidence_id": "E-6f8dc1d0e3f4",
+      "reason": "当前五题采用了更直接的对象、方法或数据来源，该条未纳入正式候选题依据。"
+    },
+    {
+      "evidence_id": "E-ce5d3c05d13d",
+      "reason": "当前五题采用了更直接的对象、方法或数据来源，该条未纳入正式候选题依据。"
+    },
+    {
+      "evidence_id": "E-a653ae77a71a",
+      "reason": "当前五题采用了更直接的对象、方法或数据来源，该条未纳入正式候选题依据。"
+    },
+    {
+      "evidence_id": "E-d9bc41a308e7",
+      "reason": "当前五题采用了更直接的对象、方法或数据来源，该条未纳入正式候选题依据。"
+    },
+    {
+      "evidence_id": "E-654286627850",
+      "reason": "当前五题采用了更直接的对象、方法或数据来源，该条未纳入正式候选题依据。"
+    },
+    {
+      "evidence_id": "E-6b212eab3615",
+      "reason": "当前五题采用了更直接的对象、方法或数据来源，该条未纳入正式候选题依据。"
+    },
+    {
+      "evidence_id": "E-6d433f0170d9",
+      "reason": "当前五题采用了更直接的对象、方法或数据来源，该条未纳入正式候选题依据。"
+    },
+    {
+      "evidence_id": "E-da8a6ff32850",
+      "reason": "当前五题采用了更直接的对象、方法或数据来源，该条未纳入正式候选题依据。"
+    },
+    {
+      "evidence_id": "E-f07273b7f237",
+      "reason": "当前五题采用了更直接的对象、方法或数据来源，该条未纳入正式候选题依据。"
+    },
+    {
+      "evidence_id": "E-a938263f3a8e",
+      "reason": "当前五题采用了更直接的对象、方法或数据来源，该条未纳入正式候选题依据。"
+    },
+    {
+      "evidence_id": "E-4cc37e88a544",
+      "reason": "当前五题采用了更直接的对象、方法或数据来源，该条未纳入正式候选题依据。"
+    },
+    {
+      "evidence_id": "E-43672648038e",
+      "reason": "当前五题采用了更直接的对象、方法或数据来源，该条未纳入正式候选题依据。"
+    },
+    {
+      "evidence_id": "E-ffcf4bccd2c3",
+      "reason": "当前五题采用了更直接的对象、方法或数据来源，该条未纳入正式候选题依据。"
+    },
+    {
+      "evidence_id": "E-db882cbbb41c",
+      "reason": "当前五题采用了更直接的对象、方法或数据来源，该条未纳入正式候选题依据。"
+    },
+    {
+      "evidence_id": "E-74f2f9d2a4c7",
+      "reason": "当前五题采用了更直接的对象、方法或数据来源，该条未纳入正式候选题依据。"
+    },
+    {
+      "evidence_id": "E-eb4f6dd990df",
+      "reason": "当前五题采用了更直接的对象、方法或数据来源，该条未纳入正式候选题依据。"
+    },
+    {
+      "evidence_id": "E-66c3f321c867",
+      "reason": "当前五题采用了更直接的对象、方法或数据来源，该条未纳入正式候选题依据。"
+    },
+    {
+      "evidence_id": "E-fcdddae84264",
+      "reason": "当前五题采用了更直接的对象、方法或数据来源，该条未纳入正式候选题依据。"
+    },
+    {
+      "evidence_id": "E-9caf46c95c4e",
+      "reason": "当前五题采用了更直接的对象、方法或数据来源，该条未纳入正式候选题依据。"
+    },
+    {
+      "evidence_id": "E-56de13deaef0",
+      "reason": "当前五题采用了更直接的对象、方法或数据来源，该条未纳入正式候选题依据。"
+    },
+    {
+      "evidence_id": "E-cc347778493c",
+      "reason": "当前五题采用了更直接的对象、方法或数据来源，该条未纳入正式候选题依据。"
+    },
+    {
+      "evidence_id": "E-5abd9beb4b6f",
+      "reason": "当前五题采用了更直接的对象、方法或数据来源，该条未纳入正式候选题依据。"
+    },
+    {
+      "evidence_id": "E-30f1c7dde1a4",
+      "reason": "当前五题采用了更直接的对象、方法或数据来源，该条未纳入正式候选题依据。"
+    },
+    {
+      "evidence_id": "E-2ce74dd616ce",
+      "reason": "当前五题采用了更直接的对象、方法或数据来源，该条未纳入正式候选题依据。"
+    },
+    {
+      "evidence_id": "E-bbe07ae1cc01",
+      "reason": "当前五题采用了更直接的对象、方法或数据来源，该条未纳入正式候选题依据。"
+    },
+    {
+      "evidence_id": "E-e9cc0146f745",
+      "reason": "当前五题采用了更直接的对象、方法或数据来源，该条未纳入正式候选题依据。"
+    },
+    {
+      "evidence_id": "E-e51dbf295ee8",
+      "reason": "当前五题采用了更直接的对象、方法或数据来源，该条未纳入正式候选题依据。"
+    }
+  ]
+}

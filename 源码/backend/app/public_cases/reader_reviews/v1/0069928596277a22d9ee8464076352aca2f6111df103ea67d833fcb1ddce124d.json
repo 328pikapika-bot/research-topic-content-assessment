@@ -1,0 +1,33 @@
+{
+  "case_id": "topic-perovskite-v2",
+  "candidate_id": "C1",
+  "source_review_passed": true,
+  "statements": [
+    {
+      "text": "已有研究将钙钛矿层的初始降解定位于界面而非体相，为本题设置界面与体相的失效位置对照提供了线索；器件面积是否改变初始失效位置仍须由本题实验检验。",
+      "evidence_ids": [
+        "E-7a7e5c053276"
+      ]
+    },
+    {
+      "text": "电子传输层界面研究观察到界面优先热分解，并分析氧从氧化物层向钙钛矿迁移的作用，可供本题选择界面表征位置和解释热老化结果时参考。这不能直接证明失效会随面积转移至电极或封装边缘。",
+      "evidence_ids": [
+        "E-1b4cd95ba6cc"
+      ]
+    }
+  ],
+  "source_quotes": [
+    [
+      {
+        "evidence_id": "E-7a7e5c053276",
+        "quote": "initiation of degradation in perovskite starts from interface instead of degradation in the bulk of perovskite layer"
+      }
+    ],
+    [
+      {
+        "evidence_id": "E-1b4cd95ba6cc",
+        "quote": "a preferential thermal decomposition of the perovskite layer at the SnO_2–perovskite interface was confirmed to be an adverse factor inducing the performance degradation of PSCs"
+      }
+    ]
+  ]
+}

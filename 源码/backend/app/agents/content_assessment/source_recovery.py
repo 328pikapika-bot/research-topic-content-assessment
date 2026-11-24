@@ -1,6 +1,7 @@
 """Recover individual evidence gaps without discarding completed appraisals."""
 from __future__ import annotations
 
+import asyncio
 import hashlib
 import json
 import re
@@ -32,28 +33,42 @@ async def recover_point_sources(graph, state):
     if not LITERATURE_SEARCH_API_URL:
         return missing
     client = LiteratureSearchClient()
+    # The main stage deadline also includes these calls. A bounded transport
+    # timeout prevents cancelled executor work from occupying threads for minutes.
+    client.timeout = min(getattr(client, "timeout", 30), 30)
     audit = state.output_json.setdefault("point_source_recovery", {})
     for claim in missing:
         cid = claim.claim_id
-        entry = {"input_key": source_input_key(state, claim), "status": "searching", "attempts": []}
+        input_key = source_input_key(state, claim)
+        previous = audit.get(cid, {})
+        if (previous.get("input_key") == input_key and previous.get("status") == "unavailable"
+                and state.output_json.get("analysis_budget", {}).get("continuing")):
+            # Finish the remaining materials before another explicit service
+            # retry; otherwise early slow points can starve every later point.
+            continue
+        entry = previous if previous.get("input_key") == input_key and previous.get("status") == "searching" else {
+            "input_key": input_key, "status": "searching", "attempts": []}
         audit[cid] = entry
         domain = state.nine_fields.research_direction or state.assessment_profile.research_domain
         terms = " ".join(claim.searchable_terms[:5]) or claim.claim_fields.get("method") or claim.text[:100]
         terms = re.sub(r"\bSOP\b", "标准操作流程", terms, flags=re.I)
         queries = list(dict.fromkeys([f"{domain} {terms}".strip(),
             f"{domain} {claim.claim_fields.get('object', '')} {claim.claim_fields.get('method', '')}".strip()]))
-        successful = False
+        successful = any(row.get("success") for row in entry["attempts"])
         for query in queries[:2]:
+            if any(row.get("query") == query and row.get("finished") for row in entry["attempts"]):
+                continue
             try:
-                response = await retrieval_io(client.search, SearchRequest(query=query, paper_num=20,
+                response = await asyncio.wait_for(retrieval_io(client.search, SearchRequest(query=query, paper_num=20,
                     year_range=tuple(state.output_json["year_range"]) if len(state.output_json.get("year_range", [])) == 2 else None,
                     user_scope=state.user_scope or None, source_agent="content_assessment",
-                    context={"claim_id": cid, "purpose": "missing_source_recovery"}))
+                    context={"claim_id": cid, "purpose": "missing_source_recovery"})), timeout=35)
             except Exception as exc:
-                entry["attempts"].append({"query": query, "success": False, "error_type": type(exc).__name__})
+                entry["attempts"].append({"query": query, "success": False, "finished": True,
+                                          "error_type": type(exc).__name__})
                 continue
             successful |= response.success
-            entry["attempts"].append({"query": query, "success": response.success,
+            entry["attempts"].append({"query": query, "success": response.success, "finished": True,
                 "returned": len(response.papers), "error": response.error})
             state.query_plans.append(QueryPlan(claim_id=cid, claim_ids=[cid], query=query,
                 query_group="point_source_recovery", query_role="point_supplement",

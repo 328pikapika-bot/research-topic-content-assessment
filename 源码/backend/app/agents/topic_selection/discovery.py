@@ -125,7 +125,7 @@ def method_sources(state, method: str, proposed: list[dict[str, Any]]) -> list[d
             if normalized(quote) not in normalized(text):
                 continue
             name_verified = normalized(source_method) in normalized(text)
-            if not name_verified and not re.search(r'\b(?:method|technique|analysis|model|control|measurement|learning|culture|microfluidic|perfusion|voltage|spectroscopy|transport|algorithm|ranking|bioreactor)\b|采用|分析|培养|控制|测量|检索|算法|模型|方法|技术|灌流|微流控|电压|阻抗', quote, re.I):
+            if not name_verified and not re.search(r'\b(?:method|technique|analysis|model|control|measurement|learning|culture|microfluidic|perfusion|voltage|spectroscopy|transport|algorithm|ranking|bioreactor|assay|fitness|growth\s+rate|virulence|resistance|survival|infection|mutagenesis|adsorption|competition|treatment|treated|dose|phenotype|evaluation|measured|quantified|tested|test)\b|采用|分析|培养|控制|测量|检索|算法|模型|方法|技术|灌流|微流控|电压|阻抗|生长率|毒力|耐药|存活率|感染模型|突变|吸附|适应性代价|表型|评价|检测|定量|测试', quote, re.I):
                 continue
             # A named method can be introduced earlier in the same abstract or
             # located passage. Retain both exact excerpts rather than rejecting
@@ -199,8 +199,7 @@ def ground_discovery(state, proposals: list[dict[str, Any]]) -> None:
         is_primary = lambda source: normalized(source.get("proposed_method_name", "")) == normalized(primary)
         if primary and not any(is_primary(source) for source in link.method_evidence):
             recovered = primary_method_sources(state, primary, link.support_evidence_ids)
-            if recovered:
-                link.method_evidence = recovered + link.method_evidence
+            link.method_evidence = recovered + link.method_evidence if recovered else []
         # Always show the primary technique's literal source before supporting
         # instrumentation or other related techniques.
         link.method_evidence.sort(key=lambda source: not is_primary(source))
@@ -232,7 +231,8 @@ def ground_discovery(state, proposals: list[dict[str, Any]]) -> None:
                 reason="检索服务返回的学科标签" if tagged else reason, evidence_ids=list(dict.fromkeys([*tagged, *ids]))))
         link.participating_disciplines = participants
         link.discipline_sources = [p.model_dump() for p in participants]
-        different = len({normalized(p.discipline) for p in participants if p.evidence_ids}) > 1
+        different = (len({normalized(p.discipline) for p in participants}) > 1
+                     and any(p.evidence_ids for p in participants))
         link.association_kind = "interdisciplinary" if different else "theme_association" if link.core_discipline else "unverified"
         generic = normalized(link.transferable_method) in {"人工智能", "机器学习", "深度学习", "统计分析", "数学方法", "优化方法", "ai"}
         grounded = bool(link.method_evidence and any(is_primary(source) for source in link.method_evidence)
@@ -247,21 +247,15 @@ def ground_discovery(state, proposals: list[dict[str, Any]]) -> None:
         else:
             link.uncertainty = (link.uncertainty + " 方法来源有文献依据，迁移效果仍须在当前对象上验证。").strip()
 
-    # Keep the strongest recorded expansion disciplines, never pad a target count.
-    strength = {}
     for link in state.crosslinks:
-        for p in link.participating_disciplines:
-            if p.role == "expansion":
-                key = normalized(p.discipline)
-                rank = (p.source == "retrieval_label", len(p.evidence_ids))
-                strength[key] = max(strength.get(key, (False, 0)), rank)
-    allowed = set(sorted(strength, key=lambda key: strength[key], reverse=True)[:6])
-    for link in state.crosslinks:
-        link.participating_disciplines = [p for p in link.participating_disciplines if p.role == "core" or normalized(p.discipline) in allowed]
         link.expansion_discipline = next((p.discipline for p in link.participating_disciplines if p.role == "expansion"), "")
         link.discipline_sources = [p.model_dump() for p in link.participating_disciplines]
-        if len({normalized(p.discipline) for p in link.participating_disciplines if p.evidence_ids}) < 2:
-            link.association_kind = "theme_association" if link.core_discipline else "unverified"
+        distinct_disciplines = {normalized(p.discipline) for p in link.participating_disciplines}
+        has_grounded_participant = any(p.evidence_ids for p in link.participating_disciplines)
+        link.association_kind = (
+            "interdisciplinary" if len(distinct_disciplines) > 1 and has_grounded_participant
+            else "theme_association" if link.core_discipline else "unverified"
+        )
 
 
 def evolution_period(item: dict[str, Any]) -> str:
@@ -297,7 +291,7 @@ def method_evolution(state, proposed: list[dict[str, Any]]) -> list[dict[str, An
 
 
 def selected_opportunities(state):
-    """One shared, bounded selection for charts, cards and new reports."""
+    """All distinct, grounded results shared by charts, cards and reports."""
     rows = sorted(state.crosslinks, key=lambda link: (link.status == 'validated', len(link.support_evidence_ids)), reverse=True)
     selected, seen = [], set()
     for link in rows:
@@ -314,6 +308,4 @@ def selected_opportunities(state):
             continue
         seen.add(key)
         selected.append(link)
-        if len(selected) == 3:
-            break
     return selected

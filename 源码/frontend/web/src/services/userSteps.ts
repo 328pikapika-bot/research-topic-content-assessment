@@ -1,6 +1,24 @@
 /** User steps are a projection of execution traces; they never rewrite them. */
 export interface StepDefinition { key: string; title: string; description: string; artifact: string; completion: string; stages: string[] }
 export interface ExecutionTrace { stage_key: string; status: string; progress_percent?: number; duration_seconds?: number | null; prior_duration_seconds?: number; started_at?: string | null; completed_at?: string | null; finished_at?: string | null; updated_at?: string | null; model_status?: string; degradation_reason?: string }
+export interface AssessmentStageProgress { completed: number; total: number; active_claim_ids?: string[]; concurrency?: number; display_name?: string }
+export interface AssessmentWorkloadContext { progress?: Record<string, AssessmentStageProgress>; claimIds?: string[]; concurrency?: number }
+
+export function isAssessmentAnalysisPaused(status: string, confirmation?: { needed?: boolean; reason?: string }): boolean {
+  return ['awaiting_clarification', 'awaiting_confirmation', 'blocked'].includes(status)
+    && confirmation?.needed === true && confirmation?.reason === 'analysis_budget'
+}
+
+export function assessmentWorkloadProgress(stageKey: string, progress?: AssessmentStageProgress, claimIds: string[] = [], live = false): string {
+  const reportPoints = stageKey === 'report' && progress?.display_name === '报告研究要点'
+  if ((!['comparison', 'assessment'].includes(stageKey) && !reportPoints) || !progress || !(progress.total > 0)) return ''
+  const total = Math.max(0, Math.floor(progress.total))
+  const done = Math.max(0, Math.min(total, Math.floor(progress.completed || 0)))
+  const verb = reportPoints ? '完成报告研究要点' : stageKey === 'comparison' ? '分析' : '评价'
+  const active = live ? [...new Set(progress.active_claim_ids || [])]
+    .map(id => claimIds.indexOf(id) + 1).filter(index => index > 0) : []
+  return `已${verb} ${done}/${total} 项${active.length ? `，正在处理第 ${active.join('、')} 项` : ''}`
+}
 function timestamp(value?: string | null): number {
   if (!value) return NaN
   // Legacy topic timestamps were saved in the server's Beijing local time.
@@ -25,7 +43,7 @@ export const TOPIC_STEPS: StepDefinition[] = [
   { key: 'report', title: '选题报告', description: '核对引用、生成报告并提供阅读和下载。', artifact: '选题报告', completion: '报告检查完成并已发布。', stages: ['quality_gate', 'report_publish'] },
 ]
 export const ASSESSMENT_STEPS: StepDefinition[] = [
-  { key: 'material', title: '材料解析', description: '识别材料类型、研究内容和评估要点。', artifact: '材料与研究要点', completion: '材料与评估要点已整理。', stages: ['document_intake', 'claim_extraction'] },
+  { key: 'material', title: '需求解析', description: '识别材料类型、研究内容和评估要点。', artifact: '需求解析结果与研究要点', completion: '材料与评估要点已整理。', stages: ['document_intake', 'claim_extraction'] },
   { key: 'literature', title: '文献检索', description: '按评估要点检索代表性文献并整理证据。', artifact: '检索主题与代表文献', completion: '文献与证据已整理。', stages: ['retrieval'] },
   { key: 'comparison', title: '相关研究分析', description: '围绕各项研究内容，分析相关文献的方法、研究条件与具体差异。', artifact: '逐项内容与指标对照', completion: '各要点的比较与证据关联已形成。', stages: ['comparison'] },
   { key: 'assessment', title: '创新性评估', description: '分别评价创新性、前沿性和先进性，并分析技术趋势。', artifact: '分类判断与技术趋势', completion: '评价结论及其证据边界已形成。', stages: ['assessment', 'landscape'] },
@@ -81,7 +99,7 @@ const runMessages: Record<string, string> = {
   quality_gate: '正在核对报告内容与文献引用。', report: '正在整理报告并准备预览和下载。', report_publish: '正在整理报告并准备预览和下载。',
 }
 
-export function stageRunPresentation(steps: ReturnType<typeof aggregateSteps>, traces: ExecutionTrace[], currentStage: string, taskStatus: string, syncing = false) {
+export function stageRunPresentation(steps: ReturnType<typeof aggregateSteps>, traces: ExecutionTrace[], currentStage: string, taskStatus: string, syncing = false, workload: AssessmentWorkloadContext = {}) {
   if (!['running', 'queued'].includes(taskStatus)) return null
   if (taskStatus === 'queued') return { title: '任务已提交，等待开始', description: '开始处理后将显示当前阶段和实时用时。', reference: '', syncing }
   const running = traces.find(trace => trace.stage_key === currentStage && trace.status === 'running') || traces.find(trace => trace.status === 'running')
@@ -89,6 +107,26 @@ export function stageRunPresentation(steps: ReturnType<typeof aggregateSteps>, t
   if (!step) return { title: '正在同步执行进度', description: '已完成的结果可通过上方步骤查看。', reference: '', syncing }
   const early = ['intent', 'themes', 'material'].includes(step.key)
   const report = step.key === 'report'
+  const stageKey = running?.stage_key || currentStage
+  const reportPoints = stageKey === 'report' && workload.progress?.report?.display_name === '报告研究要点'
+  const pointProgress = ['comparison', 'assessment'].includes(stageKey) || reportPoints ? workload.progress?.[stageKey] : undefined
+  if (pointProgress && pointProgress.total > 0) {
+    const total = Math.max(1, Math.floor(pointProgress.total))
+    const concurrency = Math.max(1, Math.min(3, Math.floor(pointProgress.concurrency || workload.concurrency || 3)))
+    const waves = Math.ceil(total / concurrency)
+    const lowerMinutes = Math.max(1, Math.ceil(waves * (stageKey === 'comparison' ? 30 : 20) / 60))
+    const upperMinutes = Math.max(lowerMinutes + 1, Math.ceil(waves * (reportPoints ? 120 : stageKey === 'comparison' ? 90 : 60) / 60))
+    const overdue = step.duration_seconds != null && step.duration_seconds > upperMinutes * 60
+    const progress = assessmentWorkloadProgress(stageKey, pointProgress, workload.claimIds, true)
+    return {
+      title: `正在${step.title}${stepDurationLabel(step)}`,
+      description: `${progress}。${runMessages[stageKey] || step.description}`,
+      reference: overdue
+        ? '当前耗时已超出参考范围，进度将随每项处理结果更新。'
+        : `按 ${total} 项要点估算，本阶段参考耗时约${lowerMinutes}–${upperMinutes}分钟，随文献及校核情况变化。`,
+      syncing,
+    }
+  }
   const maximum = early ? 90 : 300
   const overdue = step.duration_seconds != null && step.duration_seconds > maximum
   return {

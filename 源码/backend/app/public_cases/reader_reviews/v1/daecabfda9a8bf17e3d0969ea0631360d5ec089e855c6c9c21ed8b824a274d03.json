@@ -1,0 +1,33 @@
+{
+  "case_id": "topic-perovskite-v2",
+  "candidate_id": "C5",
+  "source_review_passed": true,
+  "statements": [
+    {
+      "text": "界面降解研究为本题设置界面和体相的失效定位对照提供线索。其初始降解结论不能直接作为反向偏压或不同面积器件的基准，相关位置变化应由本题实验确定。",
+      "evidence_ids": [
+        "E-7a7e5c053276"
+      ]
+    },
+    {
+      "text": "电子传输层界面热降解研究记录了界面优先分解及氧迁移机制，可供本题分析热应力下的界面变化时参考。银电极边缘失效和银迁移属于本题另一组观察变量，不能由氧迁移结果推定。",
+      "evidence_ids": [
+        "E-1b4cd95ba6cc"
+      ]
+    }
+  ],
+  "source_quotes": [
+    [
+      {
+        "evidence_id": "E-7a7e5c053276",
+        "quote": "initiation of degradation in perovskite starts from interface instead of degradation in the bulk of perovskite layer"
+      }
+    ],
+    [
+      {
+        "evidence_id": "E-1b4cd95ba6cc",
+        "quote": "a preferential thermal decomposition of the perovskite layer at the SnO_2–perovskite interface was confirmed to be an adverse factor inducing the performance degradation of PSCs"
+      }
+    ]
+  ]
+}

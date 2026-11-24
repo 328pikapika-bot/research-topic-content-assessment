@@ -1,0 +1,33 @@
+{
+  "case_id": "topic-urban-heat-v2",
+  "candidate_id": "C4",
+  "source_review_passed": true,
+  "statements": [
+    {
+      "text": "自行车移动测量研究记录了树冠覆盖度与白天气温的非线性关系，并比较了不同空间尺度的结果。本题可参考其采样方式与尺度设置，将空间尺度作为实测分析中的检查因素；这些结果本身不等同于测量误差或数据可靠性结论。",
+      "evidence_ids": [
+        "E-1726a05ec743"
+      ]
+    },
+    {
+      "text": "ENVI-met参数化研究观察到树冠覆盖率与降温效应的非线性关系及模拟阈值。本题可将这类模拟关系作为实测结果的对照，分别检验模型条件和观测尺度的适用性，不能直接把模拟阈值作为实测数据稳健性的证明。",
+      "evidence_ids": [
+        "E-2fe852e81b85"
+      ]
+    }
+  ],
+  "source_quotes": [
+    [
+      {
+        "evidence_id": "E-1726a05ec743",
+        "quote": "A bicycle-mounted measurement system was used to sample air temperature every 5 m along 10 transects (similar to 7 km length, sampled 3-12 times each) spanning a range of impervious and tree canopy cover (0-100%, each)"
+      }
+    ],
+    [
+      {
+        "evidence_id": "E-2fe852e81b85",
+        "quote": "results showed a non-linear (logarithmic) pattern for tree coverage ratio (TCR) and cooling effects, irrespective of the urban density, temporal periods, and heat indicators."
+      }
+    ]
+  ]
+}

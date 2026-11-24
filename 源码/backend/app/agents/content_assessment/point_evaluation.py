@@ -13,6 +13,7 @@ from .scholarly_report import (
 
 
 DIMENSIONS = {"innovation": "创新性", "frontier": "前沿性", "advancedness": "先进性"}
+EVALUATION_PROSE_VERSION = "reader-assessment-prose-v2"
 EVALUATION_WRITING_RULES = """你是科研评议人员，依据给定材料和文献原文评价研究设计。输出结构化JSON。
 评价对象是材料实际提出的方案：说明它如何组织研究问题、方法与验证，再以文献明确记载的做法说明联系。
 研究贡献可以体现为研究问题、方法组织或验证设计的具体价值；选取的文献不能证明领域首创或文献空白。
@@ -22,6 +23,10 @@ EVALUATION_WRITING_RULES = """你是科研评议人员，依据给定材料和�
 不要反复以“本材料”“本项目”“该研究”作句首；优先从具体科学问题、方法选择、验证环节或适用对象切入。避免“材料如何、文献如何、因此有意义”的固定三段式。
 确需多段时用空行分段；每段围绕一个判断展开，保留能说明条件、对象和文献联系的细节，不用套话填充篇幅。
 只论述资料实际记载的研究做法，避免以资料未提及什么来代替评价；不得编造数值、方法或结果。
+"""
+EVALUATION_WRITING_RULES += """
+结构化输入中单独出现的“未明确”“未提供”“待补充”“待补证”等占位值表示字段没有可用内容，不能作为材料事实照抄，也不要改写成泛泛免责声明。
+正文避免使用“未明确”“待补充”“待补证”作笼统判断。确有某项信息缺失且会影响判断时，改为点明材料没有给出什么、这限制了哪项比较或结论；合并重复缺口，不编造缺失信息，也不列字段清单。
 """
 INSTRUCTION = """根据实际材料及相关文献，为当前研究要点撰写三项研究评价。
 返回 {evaluations:[{dimension,text,evidence_ids,kind}]}；dimension只能使用
@@ -142,7 +147,8 @@ def evaluation_packet(state, claim):
 def input_fingerprint(packet):
     # A report may refine the display name; that is not a change of research input.
     packet = {**packet, "point": {k: v for k, v in packet["point"].items() if k != "name"}}
-    return hashlib.sha256(json.dumps(packet, ensure_ascii=False, sort_keys=True).encode()).hexdigest()
+    return hashlib.sha256(json.dumps({"packet": packet, "prose_version": EVALUATION_PROSE_VERSION},
+        ensure_ascii=False, sort_keys=True).encode()).hexdigest()
 
 
 def substantive_rows(rows):
@@ -193,92 +199,125 @@ async def evaluate_points(graph, state):
     # Runtime appraisals do not rewrite any published snapshot or report.
     if state.report_snapshot:
         return
+    from .analysis_execution import run_point_jobs
+    pending = [claim for claim in state.claims if not reviewed_evaluations(state, claim)]
+    await run_point_jobs(graph, state, stage="assessment", claims=pending, handler=evaluate_point)
+
+
+async def evaluate_point(graph, state, claim):
     evaluations = state.output_json.setdefault("reader_point_evaluations", {})
     fingerprints = state.output_json.setdefault("reader_evaluation_inputs", {})
     completion = state.output_json.setdefault("reader_evaluation_completion", {})
-    for claim in state.claims:
-        cid = claim.claim_id
-        packet = evaluation_packet(state, claim)
-        fingerprint = input_fingerprint(packet)
-        if reviewed_evaluations(state, claim):
-            continue
-        # Reuse accepted dimensions on retry; invalidate only changed inputs.
-        rows = substantive_rows(evaluations.get(cid, [])) if fingerprints.get(cid) == fingerprint else []
-        if rows:
-            evaluations[cid] = rows
+    drafts = state.output_json.setdefault("reader_evaluation_drafts", {})
+    cid = claim.claim_id
+    packet = evaluation_packet(state, claim)
+    fingerprint = input_fingerprint(packet)
+    if reviewed_evaluations(state, claim):
+        return
+    if fingerprints.get(cid) != fingerprint:
+        drafts.pop(cid, None)
+    # Reuse accepted dimensions on retry; invalidate only changed inputs.
+    rows = substantive_rows(evaluations.get(cid, [])) if fingerprints.get(cid) == fingerprint else []
+    if rows:
+        evaluations[cid] = rows
+    else:
+        evaluations.pop(cid, None)
+    dims = completed_dimensions(rows)
+    previous_feedback = completion.get(cid, {}).get("feedback", [])
+    completion[cid] = {"status": "partial" if rows else "pending", "completed_dimensions": sorted(dims),
+                       "missing_dimensions": [dim for dim in DIMENSIONS if dim not in dims]}
+    fingerprints[cid] = fingerprint
+    if not packet["literature"]:
+        from .source_recovery import source_limited
+        if source_limited(state, claim):
+            completion[cid].update(status="limited", reason="no_comparable_source",
+                message="补充检索后仍未取得直接可比文献，该要点保留材料说明并明确判断范围。")
+        return
+    feedback = previous_feedback
+    # Initial generation plus at most one targeted repair in this attempt.
+    for attempt in range(2):
+        missing = [dim for dim in DIMENSIONS if dim not in completed_dimensions(rows)]
+        if not missing:
+            break
+        graph._model_unavailable = False
+        prompt = INSTRUCTION + "\n只返回以下尚未通过的维度，不改写已有评价：" + json.dumps(missing, ensure_ascii=False)
+        if attempt:
+            prompt += ("\n这是本次唯一的定向补写。请按validation_feedback中的具体校核原因修改，补齐完整、有具体材料与文献联系的自然段。"
+                "逐句修正失败表述，保留能够成立的分析。可以按‘材料计划采用的具体做法；所引文献明确使用的具体做法；"
+                "本材料这一设计适合检验什么问题’组织。不要评价文献或材料没有做什么，"
+                "不声称现有文献尚未系统整合，不用无法评估、缺少数据的长段落替代方法或验证设计的评价。")
+        # Do not feed rejected paragraphs back as writing examples. They
+        # anchor repairs to the same unsupported survey/absence assertions.
+        # Keep their full text in the audit, but send the actual source
+        # packet and dimension-specific correction reasons to the writer.
+        repair_feedback = [{key: item[key] for key in ("dimension", "reason") if key in item}
+                           for item in feedback]
+        if attempt or repair_feedback:
+            prompt = ("返回 {evaluations:[{dimension,text,evidence_ids,kind}]}，kind为analysis。\n"
+                "只返回以下尚未通过的维度，不改写已有评价：" + json.dumps(missing, ensure_ascii=False) +
+                "\n这是定向修复，请根据原始材料和所引文献重新组织完整自然段。"
+                "通常每项约二百字，按事实量调整，不凑字数。三个维度分别从问题设置、方法演进、验证设计或应用对象等不同事实切入，避免重复相同开头、结构和结尾。"
+                "优先从具体科学问题或方法起笔，不要每项都以‘本材料’‘本项目’开头；再结合来源实际记载的方法，解释设计适合研究什么问题。"
+                "innovation评价具体问题设置或方法组织的贡献；frontier评价与相关研究问题、应用需求的联系；"
+                "advancedness评价技术机制及验证设计的特点。计划始终作为计划叙述。"
+                "以双方明确记载的做法和研究意义构成评价，不以缺项清单或对整个领域的排他性断言构成评价。"
+                "只写请求的维度，引用id只放evidence_ids；保持材料方法与文献方法的归属。")
+        draft = drafts.get(cid, {})
+        if draft.get("input_key") == fingerprint and draft.get("missing") == missing:
+            candidates, bases = draft["candidates"], draft["bases"]
+            feedback = draft.get("feedback", [])
         else:
-            evaluations.pop(cid, None)
-        dims = completed_dimensions(rows)
-        previous_feedback = completion.get(cid, {}).get("feedback", [])
-        completion[cid] = {"status": "pending", "completed_dimensions": sorted(dims),
-                           "missing_dimensions": [dim for dim in DIMENSIONS if dim not in dims]}
-        fingerprints[cid] = fingerprint
-        if not packet["literature"]:
-            from .source_recovery import source_limited
-            if source_limited(state, claim):
-                completion[cid].update(status="limited", reason="no_comparable_source",
-                    message="补充检索后仍未取得直接可比文献，该要点保留材料说明并明确判断范围。")
-            continue
-        feedback = previous_feedback
-        # Initial generation plus at most one targeted repair in this attempt.
-        for attempt in range(2):
-            missing = [dim for dim in DIMENSIONS if dim not in completed_dimensions(rows)]
-            if not missing:
-                break
-            graph._model_unavailable = False
-            prompt = INSTRUCTION + "\n只返回以下尚未通过的维度，不改写已有评价：" + json.dumps(missing, ensure_ascii=False)
-            if attempt:
-                prompt += ("\n这是本次唯一的定向补写。请按validation_feedback中的具体校核原因修改，补齐完整、有具体材料与文献联系的自然段。"
-                    "逐句修正失败表述，保留能够成立的分析。可以按‘材料计划采用的具体做法；所引文献明确使用的具体做法；"
-                    "本材料这一设计适合检验什么问题’组织。不要评价文献或材料没有做什么，"
-                    "不声称现有文献尚未系统整合，不用无法评估、缺少数据的长段落替代方法或验证设计的评价。")
-            # Do not feed rejected paragraphs back as writing examples. They
-            # anchor repairs to the same unsupported survey/absence assertions.
-            # Keep their full text in the audit, but send the actual source
-            # packet and dimension-specific correction reasons to the writer.
-            repair_feedback = [{key: item[key] for key in ("dimension", "reason") if key in item}
-                               for item in feedback]
-            if attempt or repair_feedback:
-                prompt = ("返回 {evaluations:[{dimension,text,evidence_ids,kind}]}，kind为analysis。\n"
-                    "只返回以下尚未通过的维度，不改写已有评价：" + json.dumps(missing, ensure_ascii=False) +
-                    "\n这是定向修复，请根据原始材料和所引文献重新组织完整自然段。"
-                    "通常每项约二百字，按事实量调整，不凑字数。三个维度分别从问题设置、方法演进、验证设计或应用对象等不同事实切入，避免重复相同开头、结构和结尾。"
-                    "优先从具体科学问题或方法起笔，不要每项都以‘本材料’‘本项目’开头；再结合来源实际记载的方法，解释设计适合研究什么问题。"
-                    "innovation评价具体问题设置或方法组织的贡献；frontier评价与相关研究问题、应用需求的联系；"
-                    "advancedness评价技术机制及验证设计的特点。计划始终作为计划叙述。"
-                    "以双方明确记载的做法和研究意义构成评价，不以缺项清单或对整个领域的排他性断言构成评价。"
-                    "只写请求的维度，引用id只放evidence_ids；保持材料方法与文献方法的归属。")
             payload = await graph._request_model_json(state, stage="assessment", system_prompt=EVALUATION_WRITING_RULES,
                 user_prompt=prompt + "\n" + SOURCE_BASIS_RULES + "\n" + json.dumps({**packet, "validation_feedback": repair_feedback}, ensure_ascii=False), max_tokens=4500)
+            if payload is None:
+                if graph._model_unavailable:
+                    completion[cid].update(reason="generation_unavailable")
+                await graph._emit_stage_update(state)
+                return
             feedback = []
             raw, bases = checked_source_basis(payload.get("evaluations") if isinstance(payload, dict) else [], packet, feedback, strict=False)
             candidates = [row for row in validated_paragraphs(raw, packet, feedback, review_draft=True)
                           if row.get("dimension") in missing]
             if candidates:
-                graph._model_unavailable = False
-                review_packet = {**packet, "source_basis": bases}
-                reviewed = await review_source_assertions(graph, state, review_packet, {"evaluations": candidates},
-                    stage="assessment", audit_key="reader_evaluation_reviews", review_instruction=REVIEW_INSTRUCTION +
-                    "\n核对source_basis与正文的一致性及来源用途：直接研究、方法借鉴、背景。逐字摘录不代表可跨对象推断性能。"
-                    "保留成立的材料设计与方法联系，仅修正具体错误断言，不能将整段改为摘要缺项。"
-                    "不同体系的文献只能说明方法联系；不能凭题名补出扣式电池、软包或双人标注等操作。")
-                state.output_json.setdefault("reader_evaluation_basis", {}).setdefault(cid, {}).update({
-                    row["dimension"]: bases[row["dimension"]] for row in reviewed["evaluations"] if row["dimension"] in bases})
-                feedback.extend(state.output_json.get("reader_evaluation_reviews", {}).get(cid, {}).get("feedback", []))
-                for row in reviewed["evaluations"]:
-                    if not substantive_rows([row]):
-                        feedback.append({"dimension": row.get("dimension"), "text": row.get("text"),
-                            "reason": "段落不完整、缺少有效引用或只有套话，请写针对材料与来源的完整研究评价"})
-                candidates = [row for row in substantive_rows(deduplicate_analysis(reviewed)["evaluations"])
-                              if row["dimension"] in missing]
-                rows = substantive_rows([*rows, *candidates])
-            dims = completed_dimensions(rows)
-            if rows:
-                evaluations[cid] = rows
-            completion[cid] = {"status": "completed" if dims == set(DIMENSIONS) else ("partial" if rows else "pending"),
-                               "completed_dimensions": sorted(dims),
-                               "missing_dimensions": [dim for dim in DIMENSIONS if dim not in dims],
-                               "feedback": feedback or ([] if dims == set(DIMENSIONS) else [{"reason": "尚未返回全部必要评价维度的有效段落"}]),
-                               "repair_attempted": bool(attempt)}
+                # Keep an unreviewed draft only in the audit. If a deadline
+                # interrupts the reviewer, continuation reviews this exact
+                # draft rather than paying for a new generation.
+                drafts[cid] = {"input_key": fingerprint, "missing": missing, "candidates": candidates,
+                               "bases": bases, "feedback": feedback}
+        review_interrupted = False
+        if candidates:
+            graph._model_unavailable = False
+            review_packet = {**packet, "source_basis": bases}
+            reviewed = await review_source_assertions(graph, state, review_packet, {"evaluations": candidates},
+                stage="assessment", audit_key="reader_evaluation_reviews", review_instruction=REVIEW_INSTRUCTION +
+                "\n核对source_basis与正文的一致性及来源用途：直接研究、方法借鉴、背景。逐字摘录不代表可跨对象推断性能。"
+                "保留成立的材料设计与方法联系，仅修正具体错误断言，不能将整段改为摘要缺项。"
+                "不同体系的文献只能说明方法联系；不能凭题名补出扣式电池、软包或双人标注等操作。")
+            review_interrupted = state.output_json.get("reader_evaluation_reviews", {}).get(cid, {}).get("failure_kind") == "review_protocol"
+            if not review_interrupted:
+                drafts.pop(cid, None)
+            state.output_json.setdefault("reader_evaluation_basis", {}).setdefault(cid, {}).update({
+                row["dimension"]: bases[row["dimension"]] for row in reviewed["evaluations"] if row["dimension"] in bases})
+            feedback.extend(state.output_json.get("reader_evaluation_reviews", {}).get(cid, {}).get("feedback", []))
+            for row in reviewed["evaluations"]:
+                if not substantive_rows([row]):
+                    feedback.append({"dimension": row.get("dimension"), "text": row.get("text"),
+                        "reason": "段落不完整、缺少有效引用或只有套话，请写针对材料与来源的完整研究评价"})
+            candidates = [row for row in substantive_rows(deduplicate_analysis(reviewed)["evaluations"])
+                          if row["dimension"] in missing]
+            rows = substantive_rows([*rows, *candidates])
+        dims = completed_dimensions(rows)
+        if rows:
+            evaluations[cid] = rows
+        completion[cid] = {"status": "completed" if dims == set(DIMENSIONS) else ("partial" if rows else "pending"),
+                           "completed_dimensions": sorted(dims),
+                           "missing_dimensions": [dim for dim in DIMENSIONS if dim not in dims],
+                           "feedback": feedback or ([] if dims == set(DIMENSIONS) else [{"reason": "尚未返回全部必要评价维度的有效段落"}]),
+                           "repair_attempted": bool(attempt)}
+        if review_interrupted:
+            completion[cid]["reason"] = "review_protocol"
             graph._refresh_stage_progress(state, "assessment", completed=False)
             await graph._emit_stage_update(state)
+            return
+        graph._refresh_stage_progress(state, "assessment", completed=False)
+        await graph._emit_stage_update(state)

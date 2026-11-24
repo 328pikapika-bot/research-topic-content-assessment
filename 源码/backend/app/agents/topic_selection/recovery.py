@@ -34,6 +34,8 @@ def implementation_signature():
              root / 'topic_selection' / 'agent.py', root / 'topic_selection' / 'scholarly_report.py',
              root / 'topic_selection' / 'discovery.py', root.parent / 'services' / 'deepseek_client.py',
              root / 'topic_selection' / 'presentation.py',
+             root / 'topic_selection' / 'candidate_presentation.py',
+             root / 'topic_selection' / 'literature_review.py',
              root.parent / 'core' / 'topic_task_manager.py']
     return [(str(p.name), hashlib.sha256(p.read_bytes()).hexdigest()) for p in files if p.exists()]
 

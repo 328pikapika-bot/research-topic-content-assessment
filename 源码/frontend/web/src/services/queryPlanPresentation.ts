@@ -22,9 +22,10 @@ export function queryPlanPresentation(query: Record<string, any>, claims: Array<
   const sources = (query.source_scope || []).filter(Boolean)
   const scope = String(query.reader_scope || [
     languages.length ? `语种：${[...new Set(languages)].join('、')}` : '',
-    years.length >= 2 ? `年份：${years[0]}—${years[1]}` : '年份：未限定',
+    years.length >= 2 ? `年份：${years[0]}—${years[1]}` : '文献年份：不限年份',
     sources.length ? `来源：${sources.join('、')}` : '',
   ].filter(Boolean).join('；'))
+  const readableScope = scope.replace(/(?:文献)?年份[：:]\s*未限定/g, '文献年份：不限年份')
   const result = String(query.reader_result || (query.selected_count > 0 ? `本组筛选出 ${query.selected_count} 篇文献进入后续分析` : '本组未记录筛选数量'))
-  return { topic, summary: String(query.reader_summary || `围绕“${topic}”，查找${focus}相关研究。`), focus, scope, result }
+  return { topic, summary: String(query.reader_summary || `围绕“${topic}”，查找${focus}相关研究。`), focus, scope: readableScope, result }
 }

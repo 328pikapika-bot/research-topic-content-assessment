@@ -103,17 +103,15 @@ def test_case_cannot_be_read_before_the_global_publication_gate(tmp_path, monkey
 
 
 def test_all_published_v3_case_snapshots_are_complete_and_evidence_consistent():
-    from scripts.curate_public_case_snapshots import TARGET_DIR, validate_snapshot
+    from scripts.curate_public_case_snapshots import TARGET_DIR, TARGET_VERSION, validate_snapshot
 
-    manifest = json.loads((public_cases.CASE_ROOT / "manifest.json").read_text(encoding="utf-8"))
-    assert public_cases.CASE_SNAPSHOT_VERSION == "v3"
-    assert manifest["published"] is True
-    assert manifest["case_ids"] == list(public_cases.CASE_IDS)
+    assert TARGET_VERSION == "v3"
 
     for case_id in public_cases.CASE_IDS:
         path = TARGET_DIR / f"{case_id}.json.gz"
         with gzip.open(path, "rt", encoding="utf-8") as stream:
             payload = json.load(stream)
+        assert payload["version"] == TARGET_VERSION
         validate_snapshot(case_id, payload)
         detail = payload["detail"]
         assert public_cases._complete_case(case_id, detail)
@@ -134,6 +132,28 @@ def test_all_published_v3_case_snapshots_are_complete_and_evidence_consistent():
             assert plans
             assert plans == detail["state"]["report_snapshot"]["audit_data"]["query_plans"]
             assert all(all(plan.get(key) for key in ("reader_topic", "reader_summary", "reader_focus", "reader_scope", "reader_result")) for plan in plans)
+
+
+def test_current_public_case_version_contains_all_nine_real_workflow_snapshots():
+    manifest = json.loads((public_cases.CASE_ROOT / "manifest.json").read_text(encoding="utf-8"))
+    assert public_cases.CASE_SNAPSHOT_VERSION == "v5"
+    assert manifest["published"] is True
+    assert manifest["version"] == public_cases.CASE_SNAPSHOT_VERSION
+    assert manifest["case_ids"] == list(public_cases.CASE_IDS)
+    assert public_cases.case_catalog()["ready"] is True
+
+    for case_id in public_cases.CASE_IDS:
+        path = public_cases.CASE_ROOT / "snapshots" / "v5" / f"{case_id}.json.gz"
+        with gzip.open(path, "rt", encoding="utf-8") as stream:
+            payload = json.load(stream)
+        assert payload["version"] == "v5"
+        detail = payload["detail"]
+        assert public_cases._complete_case(case_id, detail)
+        if case_id.startswith("topic-"):
+            state = detail["state"]
+            assert len(state["candidates"]) == 5
+            assert all(candidate.get("reader_content", {}).get("reason", {}).get("text")
+                       for candidate in state["candidates"])
 
 
 def test_battery_case_third_reference_links_to_its_verified_doi_title():

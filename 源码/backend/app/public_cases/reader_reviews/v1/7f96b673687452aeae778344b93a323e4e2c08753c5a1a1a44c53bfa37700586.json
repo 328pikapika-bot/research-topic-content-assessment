@@ -1,0 +1,33 @@
+{
+  "case_id": "topic-urban-heat-v2",
+  "candidate_id": "C2",
+  "source_review_passed": true,
+  "statements": [
+    {
+      "text": "已有研究比较了不同土地覆盖条件下地表温度与归一化植被指数的关系，发现二者的关联受季节和地表类型影响。本题可据此设置土地覆盖分层和植被背景变量，但植被指数不能直接替代树冠结构或人体热暴露指标。",
+      "evidence_ids": [
+        "E-f0d416aa1189"
+      ]
+    },
+    {
+      "text": "昆明主城区的遥感研究记录了地表温度与植被、水体及不透水面指数的相关性，可为本题选择遥感环境变量和控制地表类型差异提供参考；绿地连通性与昼夜热暴露的阈值仍须结合本题的实测方案独立检验。",
+      "evidence_ids": [
+        "E-9e1b8cd99907"
+      ]
+    }
+  ],
+  "source_quotes": [
+    [
+      {
+        "evidence_id": "E-f0d416aa1189",
+        "quote": "It depicts a negative correlation between LST and NDVI over all LCTs"
+      }
+    ],
+    [
+      {
+        "evidence_id": "E-9e1b8cd99907",
+        "quote": "LST与地表参数的相关性在2月和5月表现出相同的趋势与ISA具有显著的正相关关系与NDVI和MNDWI具有显著的负相关关系"
+      }
+    ]
+  ]
+}

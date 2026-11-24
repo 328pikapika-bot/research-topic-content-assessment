@@ -1,0 +1,33 @@
+{
+  "case_id": "topic-urban-heat-v2",
+  "candidate_id": "C1",
+  "source_review_passed": true,
+  "statements": [
+    {
+      "text": "一项基于Landsat 8影像反演地表温度的研究发现，热岛效应等级与土地利用类型关系密切，且LST与不透水面指数(ISA)呈显著正相关，与NDVI和MNDWI呈显著负相关，这为本题在不同下垫面类型上验证卫星地表温度与近地气温关联性提供了地表参数与LST关系的定量参考。",
+      "evidence_ids": [
+        "E-9e1b8cd99907"
+      ]
+    },
+    {
+      "text": "另一项研究利用黑河流域三个气象站的地面测量数据对Landsat 8地表温度产品进行验证，结果显示产品精度较高，R2均优于0.949，该验证方法可为本题在长三角城市选取地面观测站验证卫星LST与气温关系提供数据对比和精度评估的参考。",
+      "evidence_ids": [
+        "E-480ecc39d7ec"
+      ]
+    }
+  ],
+  "source_quotes": [
+    [
+      {
+        "evidence_id": "E-9e1b8cd99907",
+        "quote": "LST与地表参数的相关性在2月和5月表现出相同的趋势与ISA具有显著的正相关关系与NDVI和MNDWI具有显著的负相关关系"
+      }
+    ],
+    [
+      {
+        "evidence_id": "E-480ecc39d7ec",
+        "quote": "利用研究区内湿地站(SD)、戈壁站(GB)和大满超级站(CJZ)三个气象站的地面测量数据对2013-2016年清晰无云的31景Landsat 8地表温度产品进行了验证与分析"
+      }
+    ]
+  ]
+}

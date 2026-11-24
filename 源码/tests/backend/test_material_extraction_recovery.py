@@ -70,6 +70,39 @@ def test_smaller_chunks_and_recursive_splits_preserve_every_original_character()
         assert int(right[2].split(": ")[1]) == int(left[2].split(": ")[1]) + len(left[3])
 
 
+def test_seven_files_are_all_extracted_before_the_global_thirty_point_selection():
+    state = material(1)
+    state.uploaded_file_context.files = [UploadedFileDigest(file_id=f"file{doc}", name=f"研究材料{doc}.txt",
+        content="\n".join(f"通过第{i}项方法验证车辆保险续保服务中第{i}组客户反馈与渠道响应。"
+                          for i in range(doc * 8 + 1, min(51, (doc + 1) * 8 + 1))))
+        for doc in range(7)]
+    seen = []
+    class CompleteModel:
+        async def generate_json_with_metrics(self, **kwargs):
+            chunk = kwargs["user_prompt"].split("<assessment_material>\n", 1)[1].rsplit("\n</assessment_material>", 1)[0]
+            header, _, _, text = chunk.split("\n", 3)
+            document = header.removeprefix("文件 ID: ")
+            seen.append(document)
+            if document == "user_confirmed_fields":
+                return DeepSeekJSONResult(payload={"claims": []}, metrics=DeepSeekCallMetrics(
+                    profile="test", model="test", stream=False, timeout_seconds=1, status_code=200, done_ms=1))
+            return DeepSeekJSONResult(payload={"claims": [{"source_document_id": document,
+                "source_quote": quote, "text": quote, "claim_type": "technical"} for quote in text.splitlines()]},
+                metrics=DeepSeekCallMetrics(profile="test", model="test", stream=False,
+                    timeout_seconds=1, status_code=200, done_ms=1))
+    asyncio.run(ContentAssessmentGraph(model_client=CompleteModel())._claim_extraction_stage(state))
+    documents = {f"file{i}" for i in range(7)}
+    assert documents <= set(seen)
+    record = state.output_json["workload_selection"]
+    assert record["candidate_count"] == len(record["candidate_claims"]) == 50
+    assert len(state.claims) == record["selected_count"] == 30
+    assert {claim.source_document_id for claim in state.claims} == documents
+    sources = {file.file_id: file.content for file in state.uploaded_file_context.files}
+    assert all(sources[claim.source_document_id][claim.source_char_start:claim.source_char_end] == claim.source_span
+               for claim in state.claims)
+    assert not state.confirmation.needed
+
+
 @pytest.mark.parametrize("error_type", ["ModelOutputTruncated", "JSONDecodeError"])
 def test_truncated_or_malformed_response_is_recovered_without_skipping_remaining_material(error_type):
     state = material()

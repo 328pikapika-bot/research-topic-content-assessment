@@ -19,6 +19,9 @@ from itertools import combinations
 from typing import Any, Awaitable, Callable
 from uuid import uuid4
 
+from app.agents.topic_selection.candidate_presentation import (
+    assign_direction_types, clean_candidate_title, normalize_candidate_report,
+)
 from app.agents.topic_selection.schemas import (
     CandidateEvidenceLink,
     ConstraintCard,
@@ -329,7 +332,7 @@ class TopicSelectionAgent:
         state.term_map = self._build_term_map(state.raw_user_input)
         await self._emit_progress(
             state, callback, stage_key="input_modeling", step_key="boundary_parsed",
-            kind="metric", title="研究边界与材料解析完成",
+            kind="metric", title="需求解析与研究边界确认完成",
             message="已识别输入边界、材料状态和基础术语。", progress_percent=55,
             metrics={"材料": len(profile.documents), "术语": len(state.term_map), "待确认": len(profile.missing_fields)},
         )
@@ -1063,7 +1066,7 @@ class TopicSelectionAgent:
         from .discovery import discovery_context
         landscape_payload = await self._stage_model_json(
             state, callback,
-            stage_key="landscape_trend", prompt_version="topic-landscape-v4",
+            stage_key="landscape_trend", prompt_version="topic-landscape-v5",
             purpose="研究全景、趋势、方法演化与证据冲突分析",
             payload={
                 "research_question": state.input_profile.research_question,
@@ -1224,8 +1227,8 @@ class TopicSelectionAgent:
                                 "target_theme_id": item.target_theme_id, "title": item.title} for item in state.crosslinks[:8]],
                 "draft_gaps": [{"gap_id": item.gap_id, "label": item.label[:300]} for item in state.gaps[:8]],
                 **compact,
-                "response_limits": "只返回最多3条主要cross_opportunities和3条gaps。每条机会可关联多个有依据的参与学科，核心学科另计，所有机会合计最多6个拓展学科；证据不足时少于2个也如实返回，不能补齐数量，不能把所有主题标签连到每条机会。每条引文60–220字符；source_method使用quote中逐字出现的具体方法词或操作描述，禁止翻译或拼接为原文名称。即使没有结果也必须返回gaps和cross_opportunities两个数组。",
-                "instruction": "主题数量不限制机会生成。只有一个主题时也应从其研究问题、学科及文献中的具体方法分析机会，source_theme_id与target_theme_id可以相同；没有可借鉴方法才返回空数组。不要将未解决问题等同于完全没有先例。从研究问题确定核心学科，从文献发现拓展学科和具体方法。逐条解释借鉴什么、为何适用、形成何种机会及验证条件。方法原文名称和quote必须逐字来自提供的摘要或全文，注明evidence_id及全文chunk_id。不得引用题名或关键词作为方法效果证据；主题共现、检索较少不证明交叉机制或研究空白。学科模型推断需给出reason。",
+                "response_limits": "只返回最多3条主要cross_opportunities和3条gaps。每条机会可关联多个有依据的参与学科，核心学科另计，所有机会合计最多6个拓展学科；证据不足时少于2个也如实返回，不能补齐数量，不能把所有主题标签连到每条机会。每条引文60–220字符；source_method必须逐字摘录quote中的方法词或操作描述并保留原语言，禁止翻译；transferable_method才使用中文。quote需包含实际测量或操作，不得只摘录结果。即使没有结果也必须返回gaps和cross_opportunities两个数组。",
+                "instruction": "主题数量不限制机会生成。只有一个主题时也应从其研究问题、学科及文献中的具体方法分析机会，source_theme_id与target_theme_id可以相同；没有可借鉴方法才返回空数组。不要将未解决问题等同于完全没有先例。从研究问题确定核心学科，从文献发现拓展学科和具体方法。逐条解释借鉴什么、为何适用、形成何种机会及验证条件。source_method须保留摘要或全文中的原文名称/方法词；若原文为英文就用英文，transferable_method用中文说明可迁移的方法。method_evidence.quote必须逐字摘录所提供的摘要或有定位的全文片段，并包含实际实验、测量或分析操作，不能只引用结果句。注明真实evidence_id及全文chunk_id。不得引用题名或关键词作为方法效果证据；主题共现、检索较少不证明交叉机制或研究空白。学科模型推断需给出reason。",
                 "output_schema": {"gaps": [{"gap_id": "G1", "gap_statement": "string", "gap_type": "problem|method|scenario|evidence|coverage", "support_evidence_ids": ["E-..."], "counter_evidence_ids": ["E-..."], "coverage_status": "supported|coverage_limited|contested", "validation_advice": "string", "uncertainty": "string"}], "cross_opportunities": [{"core_discipline": "核心学科", "expansion_discipline": "首个拓展学科；单学科机会留空", "participating_disciplines": [{"discipline": "学科名称", "role": "core|expansion", "reason": "此学科为何参与当前机会", "evidence_ids": ["E-..."]}], "core_discipline_reason": "标签来源或推断原因", "expansion_discipline_reason": "标签来源或推断原因", "transferable_method": "具体方法中文名", "source_method": "文献中的方法原文名称", "method_evidence": [{"evidence_id": "E-...", "chunk_id": "全文片段时填写", "source_method": "方法原文名称", "quote": "逐字原文引文"}], "validation_conditions": "适用性验证条件", "source_theme_id": "当前问题所属主题ID", "target_theme_id": "仅涉及一个主题时与source_theme_id相同", "description": "从研究问题与方法形成机会，再说明各参与学科贡献；可单主题、单学科或多个学科，不强制两两组合", "relation_basis": "为何有关以及文献具体支持哪一判断", "research_opportunity": "研究机会", "evidence_ids": ["E-..."], "counter_evidence_ids": [], "uncertainty": "限制"}]},
             }
         # Provenance remains explicit without repeating descriptions at every
@@ -1454,27 +1457,42 @@ class TopicSelectionAgent:
                 artifact_refs=[f"C{index + 1}", *evidence_ids[:4]],
             )
         state.candidates = candidates
+        candidate_evidence_context, evidence_context, evidence_refs = self._candidate_prompt_evidence_context(state)
         model_payload = await self._stage_model_json(
             state, callback,
-            stage_key="candidate_generation", prompt_version="topic-candidates-v2",
+            stage_key="candidate_generation", prompt_version="topic-candidates-v5-literature-review",
             purpose="候选研究问题、创新点、方法路线与验证路径深化",
             payload={
                 "research_question": state.input_profile.research_question,
                 "constraints": state.input_profile.resource_constraints,
                 "gaps": [item.model_dump() for item in state.gaps[:10]],
-                "draft_candidates": [item.model_dump(exclude={"score_dimension_refs", "evidence_links", "reader_content"}) for item in state.candidates],
-                "evidence": [item.model_dump(exclude={"raw"}) for item in state.evidence_pool[:40]],
-                "fulltext_chunks": [item.model_dump() for item in state.evidence_chunks[:60]],
-                "convergence_policy": "禁止原主题加通用后缀。每题明确研究对象、待检验假设、方法/数据路线、样本或应用边界、量化验证指标；题目之间在对象、机制或场景上有实质区别。证据只能说明实际支持的内容，研究方案是待验证假设。reader_content面向用户自然说明选题为何值得考虑，以及研究对象、核心问题、方法路线和相关文献依据。选题理由通常用2至3句说明已有研究基础、尚待检验的具体问题和本方向的价值（约80至160字）；研究对象与边界通常用1至2句交代对象、样本或场景（约50至120字）；核心问题说清变量/机制关系及待验证判断（约50至120字）；方法路线用2至3句交代关键步骤、比较方式和验证对象（约80至180字）。信息有限时据实简写，禁止堆字或补造研究事实。不同候选按各自证据和设计组织，不复用同一开头、理由或空泛结尾。不要输出内部主题、空白或证据编号作为正文，不写摘要/全文范围诊断、尚未证明等兜底句。文献依据只可引用candidate_evidence中supports或contradicts关系的来源；每个文本项的evidence_ids必须对应实际支撑该项的文献。没有实质相关文献时，文献依据留空。",
-                "candidate_evidence": [{"candidate_id": candidate.candidate_id, "sources": [{"evidence_id": link.evidence_id, "relation": link.relation, "title": next((source.title for source in state.evidence_pool if source.evidence_id == link.evidence_id), ""), "abstract": next((source.abstract for source in state.evidence_pool if source.evidence_id == link.evidence_id), ""), "excerpt": next((source.excerpt for source in state.evidence_pool if source.evidence_id == link.evidence_id), "")} for link in candidate.evidence_links if link.relation in {"supports", "contradicts"}]} for candidate in state.candidates],
+                "draft_candidates": [{
+                    "candidate_id": item.candidate_id,
+                    "title": item.title,
+                    "research_object": item.research_object,
+                    "sample_boundary": item.sample_boundary,
+                    "research_question": item.research_question,
+                    "hypothesis": item.hypothesis,
+                    "method_route": item.method_route,
+                    "validation_path": item.validation_path,
+                    "theme_ids": item.theme_ids,
+                    "gap_ids": item.gap_ids,
+                    "evidence_ids": item.evidence_ids,
+                    "user_material_refs": item.user_material_refs,
+                } for item in state.candidates],
+                "evidence": evidence_context,
+                "title_policy": "题名使用自然通顺的科研立项语言，通常20至45字，明确研究对象及具体问题或变量关系，禁止斜杠拼主题、堆叠名词或采用原主题加可靠性治理、工程转化等通用尾词。推荐/探索是独立类型，不写入题名；不得编造对象、地域、方法或已获验证的结论。",
+                "convergence_policy": "必须逐项返回draft_candidates里的全部候选，candidate_id各出现一次，不得因推荐/探索偏好删减、合并或只返回部分候选。禁止原主题加通用后缀。每题明确研究对象、待检验假设、方法/数据路线、样本或应用边界、量化验证指标；题目之间在对象、机制或场景上有实质区别。证据只能说明实际支持的内容，研究方案是待验证假设。reader_content面向用户自然说明选题为何值得考虑，以及研究对象、核心问题、方法路线和相关文献依据。选题理由通常用2至3句说明已有研究基础、尚待检验的具体问题和本方向的价值（约80至160字）；研究对象与边界通常用1至2句交代对象、样本或场景（约50至120字）；核心问题说清变量/机制关系及待验证判断（约50至120字）；方法路线用2至3句交代关键步骤、比较方式和验证对象（约80至180字）。除非材料或候选证据明确给出具体数值，不得自行设定精确阈值、样本数量或效果指标，可将其表述为待估计参数。信息有限时据实简写，禁止堆字或补造研究事实。不同候选按各自证据和设计组织，不复用同一开头、理由或空泛结尾。不要输出内部主题、空白或证据编号作为正文，不写摘要/全文范围诊断、尚未证明等兜底句。文献依据综述须逐句说明具体文献提供的发现、方法或数据如何支撑当前题目的对象、问题或方法设计；与选题理由分开，不复述选题价值，不写“所列文献提供相关研究背景”等通用句。不同题目按各自来源组织。每条文献陈述用evidence_summary.statements的{text,evidence_ids}记录，引用紧跟对应陈述；仅背景关联的来源明确标为背景，不当作方案已验证。直接支持或反证的依据写入evidence_summary；仅背景关联的依据写入background_summary，按同样的statements格式说明可借鉴的具体发现或方法及边界，不声称候选方案已得到验证。每个文本项的evidence_ids必须对应实际支撑该项陈述的文献。没有相关可读文献时留空。",
+                "candidate_evidence": candidate_evidence_context,
+                "source_selection_policy": "从整个evidence池为各题选择来源，不限于初始evidence_ids。按研究对象、核心问题和具体方法选取；允许跨对象的方法借鉴，但明确原对象，不能转移其结果。不同题目按自己的研究环节组织依据，不机械使用共同的前两篇，不平均分配编号。",
                 "output_preference": state.input_profile.output_preference,
                 "preference_policy": "balanced 形成3个面向当前研究条件的推荐选题及2个拓展性探索方向；recommended 全部聚焦当前条件下可开展的研究设计；exploratory 全部聚焦拓展性假设。每题必须有各自的研究问题、方法、对象与验证设计，不得用重复通用理由区分。推荐用途不表示研究假设已获验证，不改变内部证据等级。",
                 "materials": self._model_materials(state),
-                "output_schema": {"candidates": [{"candidate_id": "C1", "title": "string", "research_object": "string", "sample_boundary": "string", "hypothesis": "string", "research_question": "string", "innovation": "string", "method_route": "string", "validation_path": "string", "data_requirements": ["string"], "evaluation_metrics": ["string"], "risks": ["string"], "risk_mitigation": ["string"], "evidence_ids": ["E-..."], "reader_content": {"reason": {"text": "自然具体、通常80至160字的选题理由", "evidence_ids": ["E-..."]}, "research_content": {"research_object": {"text": "通常50至120字，说明对象与边界", "evidence_ids": ["E-..."]}, "core_question": {"text": "通常50至120字，说明待检验关系", "evidence_ids": ["E-..."]}, "method_route": {"text": "通常80至180字，说明关键步骤与验证", "evidence_ids": ["E-..."]}}, "evidence_summary": {"text": "只综合实质相关文献；无依据时留空", "evidence_ids": ["E-..."]}}, "uncertainties": ["string"]}]},
+                "output_schema": {"candidates": [{"candidate_id": item.candidate_id, "title": "string", "research_question": "string", "reader_content": {"reason": {"text": "自然具体、通常80至160字的选题理由", "evidence_ids": ["E-..."]}, "research_content": {"research_object": {"text": "通常50至120字，说明对象与边界", "evidence_ids": ["E-..."]}, "core_question": {"text": "通常50至120字，说明待检验关系", "evidence_ids": ["E-..."]}, "method_route": {"text": "通常80至180字，说明关键步骤与验证", "evidence_ids": ["E-..."]}}, "evidence_summary": {"text": "针对本题综合具体文献发现、方法和设计支撑；无依据时留空", "evidence_ids": ["E-..."], "statements": [{"text": "具体来源陈述及与本题的联系", "evidence_ids": ["E-..."]}]}, "background_summary": {"text": "仅有背景文献时，说明已有发现或方法可供本题借鉴的环节，不重复选题理由", "evidence_ids": ["E-..."], "statements": [{"text": "文献事实及在当前设计中的参考作用", "evidence_ids": ["E-..."]}]}}} for item in state.candidates]},
             },
             expected_keys={"candidates"},
-            evidence_refs=[item.evidence_id for item in state.evidence_pool[:60]],
-            max_tokens=6500,
+            evidence_refs=evidence_refs,
+            max_tokens=6000,
         )
         if model_payload:
             by_id = {item.candidate_id: item for item in state.candidates}
@@ -1493,32 +1511,70 @@ class TopicSelectionAgent:
                     values = [str(value)[:300] for value in item.get(field_name, []) if str(value).strip()]
                     if values:
                         setattr(candidate, field_name, values[:12])
+                def reader_ids(value):
+                    if isinstance(value, dict):
+                        yield from (str(eid) for eid in value.get("evidence_ids", []) if str(eid) in allowed)
+                        for key, child in value.items():
+                            if key != "evidence_ids":
+                                yield from reader_ids(child)
+                    elif isinstance(value, list):
+                        for child in value:
+                            yield from reader_ids(child)
                 returned_refs = [str(value) for value in item.get("evidence_ids", []) if str(value) in allowed]
+                returned_refs.extend(reader_ids(item.get("reader_content")))
                 if returned_refs:
-                    candidate.evidence_ids = list(dict.fromkeys(returned_refs))[:12]
+                    candidate.evidence_ids = list(dict.fromkeys([*candidate.evidence_ids, *returned_refs]))
                     candidate.representative_evidence_ids = candidate.evidence_ids[:5]
                 candidate.evidence_links = self._candidate_evidence_links(candidate, state)
                 candidate.reader_content = self._normalize_candidate_reader_content(
                     candidate, item.get("reader_content"), state,
                 )
+        await self._refine_candidate_titles(state, callback)
         for candidate in state.candidates:
-            candidate.title = self._candidate_direction_title(
-                candidate.research_object or state.input_profile.title,
-                self._direction_from_candidate(candidate), state,
-            ) if self._is_generic_candidate_title(candidate.title) else candidate.title
             candidate.evidence_links = self._candidate_evidence_links(candidate, state)
             if not candidate.reader_content:
                 candidate.reader_content = self._normalize_candidate_reader_content(candidate, {}, state)
         self._validate_convergence(state)
-        for candidate in state.candidates:
-            if len(candidate.title) <= 48:
-                candidate.display_title = candidate.title
-            elif self._is_generic_candidate_title(candidate.title):
-                labels = [n.display_label or n.label[:18] for n in state.theme_tree.nodes if n.theme_id in candidate.theme_ids]
-                candidate.display_title = f"探索方向：{'／'.join(labels[:2])[:30]}的{self._direction_from_candidate(candidate)}"
-            else:
-                candidate.display_title = re.split(r'[：:；;。]', candidate.title)[0][:48]
         self._assign_direction_types(state)
+        for candidate in state.candidates:
+            candidate.title = clean_candidate_title(candidate.title)
+            candidate.display_title = candidate.title
+        from .literature_review import generate_candidate_literature_reviews
+        await generate_candidate_literature_reviews(self, state, callback)
+
+    async def _refine_candidate_titles(self, state: TopicSelectionState, callback: StageCallback | None = None) -> None:
+        """Repair obvious template titles before recommendations reach the report."""
+        def needs_repair(candidate):
+            title = clean_candidate_title(candidate.title)
+            return (not title or len(title) > 80 or self._is_generic_candidate_title(title)
+                    or bool(re.search(r"[\u4e00-\u9fff]{4,}[／/][\u4e00-\u9fff]{4,}|的的|研究研究|探索方向[:：]|推荐方向[:：]", title)))
+
+        pending = [candidate for candidate in state.candidates if needs_repair(candidate)]
+        if not pending or state.analysis_policy.mode != "deep" or not state.analysis_policy.model_enabled:
+            return
+        result = await self._stage_model_json(
+            state, callback, stage_key="candidate_generation", prompt_version="topic-candidate-titles-v1",
+            purpose="核对选题题名的具体性与中文表达",
+            payload={
+                "research_question": state.input_profile.research_question,
+                "output_preference": state.input_profile.output_preference,
+                "rules": "只修订题名，不改变各候选的研究对象、核心问题、方法和适用边界。用自然通顺、可作为科研立项名称的中文表达，通常20至45字，必要时可更长。题名应明确对象及拟研究的关系、机制或比较问题，不把方案全文堆进标题。不加推荐方向或探索方向前缀，不用斜杠拼接多个主题，不采用原主题加方法改进、可靠性治理、工程转化等通用尾词。不得补造疾病、地域、技术、数值或已证实的结论。五题的实质差别来自既有研究设计。",
+                "candidates": [{"candidate_id": c.candidate_id, "title": c.title,
+                    "research_object": c.research_object, "research_question": c.research_question,
+                    "sample_boundary": c.sample_boundary, "method_route": c.method_route} for c in pending],
+                "output_schema": {"candidates": [{"candidate_id": "C1", "title": "具体、通顺的研究题名"}]},
+            }, expected_keys={"candidates"}, max_tokens=1800,
+        )
+        by_id = {c.candidate_id: c for c in pending}
+        for row in (result or {}).get("candidates", []):
+            if not isinstance(row, dict):
+                continue
+            candidate = by_id.get(row.get("candidate_id"))
+            if candidate is not None and isinstance(row.get("title"), str) and row["title"].strip():
+                candidate.title = clean_candidate_title(row["title"])
+        if any(needs_repair(c) for c in pending):
+            from .recovery import GenerationRecoveryRequired
+            raise GenerationRecoveryRequired("candidate_generation", "candidate_titles", "选题题名尚未完成具体性与表达核对，研究设计已保留。")
 
     @staticmethod
     def _normalize_candidate_reader_content(candidate: TopicCandidate, proposed: Any, state: TopicSelectionState) -> dict[str, Any]:
@@ -1559,18 +1615,9 @@ class TopicSelectionAgent:
         for key, fallback_item in fallback["research_content"].items():
             if not normalized["research_content"][key]["text"]:
                 normalized["research_content"][key] = fallback_item
-        if not normalized["evidence_summary"]["text"]:
-            background_ids = list(dict.fromkeys(
-                link.evidence_id for link in candidate.evidence_links
-                if link.relation == "context" and link.evidence_id in allowed
-                and any(source.evidence_id == link.evidence_id and source.abstract.strip()
-                        for source in state.evidence_pool)
-            ))[:2]
-            if background_ids:
-                normalized["background_summary"] = {
-                    "text": "所列文献提供相关研究背景；本选题的预期结果仍需独立验证。",
-                    "evidence_ids": background_ids,
-                }
+        from .literature_review import literature_review_entries
+        projected = candidate.model_copy(update={"reader_content": normalized})
+        normalized["literature_review"] = literature_review_entries(projected, state)
         return normalized
 
     async def _scoring_ranking(self, state: TopicSelectionState, callback: StageCallback | None = None) -> None:
@@ -1790,22 +1837,7 @@ class TopicSelectionAgent:
 
     @staticmethod
     def _assign_direction_types(state: TopicSelectionState) -> None:
-        """Group research designs by user intent without promoting evidence grades."""
-        preference = state.input_profile.output_preference
-        if preference is None:
-            for candidate in state.candidates:
-                if candidate.direction_type is not None:
-                    continue
-                if candidate.title.startswith("探索方向：") or candidate.display_title.startswith("探索方向："):
-                    candidate.direction_type = "exploratory"
-                elif candidate.convergence_valid or candidate.recommendation_level == "recommended":
-                    candidate.direction_type = "recommended"
-            return
-        quota = {"balanced": min(3, len(state.candidates)), "recommended": len(state.candidates), "exploratory": 0}[preference]
-        scores = {item.candidate_id: item.total for item in state.score_breakdowns}
-        ordered = sorted(state.candidates, key=lambda item: (item.convergence_valid, scores.get(item.candidate_id, -1)), reverse=True)
-        for index, candidate in enumerate(ordered):
-            candidate.direction_type = "recommended" if index < quota else "exploratory"
+        assign_direction_types(state)
 
     @staticmethod
     def _apply_output_preference(state: TopicSelectionState) -> None:
@@ -1833,6 +1865,7 @@ class TopicSelectionAgent:
         if not state.evidence_lock.locked:
             raise RuntimeError("报告发布前必须完成证据锁定")
         self._restore_distinct_candidate_titles(state)
+        self._assign_direction_types(state)
         # A retry fixes publication failures; retain every scientific gate.
         state.quality_gate.blockers = [message for message in state.quality_gate.blockers if message not in ('选题分析尚未完成来源核对，请重试报告生成。', '选题分析尚未完成来源核对')]
         state.quality_gate.passed = not state.quality_gate.blockers
@@ -1860,6 +1893,7 @@ class TopicSelectionAgent:
         publication_status = "blocked" if state.quality_gate.report_eligibility != "formal" else "published"
         scores = {row.candidate_id: row.total for row in state.score_breakdowns}
         state.candidates.sort(key=lambda item: (item.direction_type == "recommended" if item.direction_type else item.recommendation_level == "recommended", scores.get(item.candidate_id, -1)), reverse=True)
+        normalize_candidate_report(state)
         state.input_profile.title = self._normalize_concise_title(state.input_profile.title)
         state.report_plan = TopicReportPlan(
             report_version=report_version,
@@ -2081,11 +2115,11 @@ class TopicSelectionAgent:
             state.analysis_policy.model_endpoint = str(getattr(client, "base_url", ""))
             retry_count = state.analysis_policy.max_retries
             stage_budget = state.analysis_policy.max_stage_timeout_seconds
-            if stage_key == "crosslink_gap" or prompt_version.startswith(("topic-scholarly-", "topic-source-review-")):
+            if stage_key == "crosslink_gap" or prompt_version.startswith(("topic-scholarly-", "topic-source-review-", "candidate-literature-")):
                 # Quotes and method provenance require a longer single answer.
                 # Give the first attempt a useful budget rather than dividing
                 # it into short requests which repeatedly time out.
-                stage_budget = max(stage_budget, 150)
+                stage_budget = max(stage_budget, 300 if prompt_version.startswith("candidate-literature-") else 150)
                 retry_count = 0
             attempt_timeout = max(15, int((stage_budget - (2 * retry_count)) / (retry_count + 1)))
             async def invoke_with_retries() -> Any:
@@ -2435,10 +2469,11 @@ class TopicSelectionAgent:
     @staticmethod
     def _is_generic_candidate_title(title: str) -> bool:
         return bool(re.search(
-            r"^探索方向[：:]|(?:方法改进|数据与验证|数据验证|跨场景应用|可靠性治理|工程转化)(?:与可验证边界)?(?:研究)?$"
+            r"(?:方法改进|数据与验证|数据验证|跨场景应用|可靠性治理|工程转化)(?:与可验证边界)?(?:研究)?$"
+            r"|的待研究问题$"
             r"|(?:方法改进|数据与验证|跨场景应用|可靠性治理|工程转化).*可验证边界"
             r"|的(?:机制解释与对照实验|分层样本与外部验证|跨区域样本与迁移验证|不确定性量化与失败案例审计|资源约束下的原型验证|可复现实验与边界验证)研究$",
-            title or "",
+            clean_candidate_title(title),
         ))
 
     @staticmethod
@@ -2478,6 +2513,55 @@ class TopicSelectionAgent:
                 evidence_scope=scope, locator=(chunks[0].locator if chunks else (evidence.locator if evidence else evidence_id)),
             ))
         return links
+
+    @staticmethod
+    def _candidate_prompt_evidence_context(state: TopicSelectionState) -> tuple[list[dict[str, Any]], list[dict[str, Any]], list[str]]:
+        """Keep candidate drafting grounded without repeating the full retrieval pool."""
+        evidence_by_id = {item.evidence_id: item for item in state.evidence_pool}
+        chunks_by_id = {item.chunk_id: item for item in state.evidence_chunks}
+        candidate_sources: list[dict[str, Any]] = []
+        selected_links: dict[str, CandidateEvidenceLink] = {}
+        selected_ids: list[str] = []
+
+        for candidate in state.candidates:
+            substantive = [link for link in candidate.evidence_links if link.relation in {"supports", "contradicts"}]
+            supporting = [link for link in substantive if link.relation == "supports"][:3]
+            contradicting = [link for link in substantive if link.relation == "contradicts"][:2]
+            context = [link for link in candidate.evidence_links if link.relation == "context"]
+            links = [*supporting, *contradicting, *context]
+            candidate_sources.append({
+                "candidate_id": candidate.candidate_id,
+                "sources": [{"evidence_id": link.evidence_id, "relation": link.relation} for link in links],
+            })
+            for link in links:
+                if link.evidence_id in evidence_by_id:
+                    selected_links.setdefault(link.evidence_id, link)
+                    if link.evidence_id not in selected_ids:
+                        selected_ids.append(link.evidence_id)
+
+        # The initial gap-based links are suggestions, not a closed source set.
+        # Include readable pool entries so English sources and method papers
+        # can be matched to each design instead of being silently omitted.
+        for record in state.evidence_pool:
+            if record.evidence_id not in selected_ids and (record.abstract or record.excerpt):
+                selected_ids.append(record.evidence_id)
+        evidence_context = []
+        for evidence_id in selected_ids:
+            record = evidence_by_id[evidence_id]
+            link = selected_links.get(evidence_id)
+            chunks = [chunks_by_id[chunk_id] for chunk_id in (link.chunk_ids if link else []) if chunk_id in chunks_by_id]
+            excerpt = next((chunk.text.strip() for chunk in chunks if chunk.text.strip()), record.excerpt)
+            locator = next((chunk.locator or chunk.section_path for chunk in chunks if chunk.text.strip()), record.locator)
+            evidence_context.append({
+                "evidence_id": evidence_id,
+                "title": record.title[:240],
+                "year": record.year,
+                "venue": record.venue[:120],
+                "abstract": record.abstract[:700],
+                "excerpt": excerpt[:500],
+                "locator": locator[:160],
+            })
+        return candidate_sources, evidence_context, selected_ids
 
     @staticmethod
     def _concretize_candidate(candidate: TopicCandidate, state: TopicSelectionState, index: int) -> None:
@@ -3035,7 +3119,7 @@ class TopicSelectionAgent:
             row["color"] = ("#5269c7", "#228579", "#b77928", "#9060ac", "#b75465", "#437f9d")[(index - 1) % 6]
         specs = [
             {"key": "discipline_network", "title": "学科与研究方向网络", "chart_type": "discipline", "visual_role": "opportunity_network", "section_key": "cross_discipline",
-             "data": {"root": state.theme_tree.root, "rows": cross_rows, "display_limit": 3, "method_evolution": state.stage_artifacts.get("landscape_trend", {}).get("analysis", {}).get("method_evolution", [])},
+             "data": {"root": state.theme_tree.root, "rows": cross_rows, "method_evolution": state.stage_artifacts.get("landscape_trend", {}).get("analysis", {}).get("method_evolution", [])},
              "source_ids": list(dict.fromkeys(eid for row in cross_rows for eid in row["evidence_ids"])),
              "data_snapshot_version": snapshot, "report_version": report_version,
              "caption": "同色连线关联同一研究方向；参与学科提供相应方法与研究视角。"},

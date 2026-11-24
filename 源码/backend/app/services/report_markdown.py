@@ -2,6 +2,7 @@
 from __future__ import annotations
 
 import base64
+import hashlib
 import io
 import re
 import zipfile
@@ -33,16 +34,31 @@ def package_markdown(markdown: str, title: str) -> tuple[bytes, str]:
     """Bundle a Markdown report and its relative-path chart assets."""
     safe_title = re.sub(r'[\\/:*?"<>|]+', "_", title).strip(" ._") or "报告"
     assets: dict[str, bytes] = {}
+    identities: dict[str, str] = {}
 
     def replace_image(match: re.Match[str]) -> str:
-        asset_path = f"images/figure-{len(assets) + 1:02d}.png"
-        assets[asset_path] = base64.b64decode(match.group(2), validate=True)
+        content = base64.b64decode(re.sub(r"\s+", "", match.group(3)), validate=True)
+        media = match.group(2).lower()
+        from PIL import Image
+        with Image.open(io.BytesIO(content)) as image:
+            image.verify()
+        identity = hashlib.sha256(content).hexdigest()
+        asset_path = identities.get(identity)
+        if not asset_path:
+            extension = {"jpeg": "jpg", "png": "png", "webp": "webp"}[media]
+            asset_path = f"images/figure-{len(assets) + 1:02d}.{extension}"
+            assets[asset_path] = content
+            identities[identity] = asset_path
         return f"![{match.group(1)}]({asset_path})"
 
-    report = re.sub(r"!\[([^\]]*)\]\(data:image/png;base64,([A-Za-z0-9+/=]+)\)", replace_image, markdown)
+    report = re.sub(r"!\[([^\]]*)\]\(data:image/(png|jpeg|webp);base64,([A-Za-z0-9+/=\s]+)\)", replace_image, markdown)
+    for target in re.findall(r"!\[[^\]]*\]\(([^)]+)\)", report):
+        if target not in assets:
+            raise ValueError("Markdown 图片未完整打包，请重新生成报告后下载。")
     output = io.BytesIO()
     with zipfile.ZipFile(output, "w", compression=zipfile.ZIP_DEFLATED) as archive:
         archive.writestr("report.md", report)
+        archive.writestr("阅读说明.txt", "请先完整解压 ZIP，保留 report.md 与 images 文件夹的相对位置，再使用 Markdown 阅读器打开 report.md。\n")
         for path, content in assets.items():
             archive.writestr(path, content)
     return output.getvalue(), f"{safe_title}-Markdown.zip"

@@ -35,6 +35,21 @@ def test_method_name_and_procedure_in_same_abstract_are_both_retained():
     assert description[0]['source_method'] == description[0]['quote']
 
 
+def test_literal_growth_and_virulence_measurement_evidence_accepts_translated_label():
+    state = fixture_state()
+    state.evidence_pool[0].abstract = (
+        'K7RB showed almost unaffected growth rate, slightly decreased virulence, '
+        'and increased resistance to some antibiotics.'
+    )
+    quote = 'K7RB showed almost unaffected growth rate, slightly decreased virulence'
+    records = method_sources(state, '适应性代价评估', [{
+        'evidence_id': 'E1', 'source_method': '生长速率与毒力测定', 'quote': quote,
+    }])
+    assert records and records[0]['verified'] is True
+    assert records[0]['quote'] == quote
+    assert records[0]['source_basis'] == 'quoted_method_description'
+
+
 def test_compact_discovery_context_covers_themes_without_raw_audit_payload():
     from app.agents.topic_selection.discovery import discovery_context
     state = fixture_state()
@@ -185,7 +200,7 @@ def test_explicit_participants_allow_single_or_multiple_disciplines(disciplines)
     assert {p.discipline for p in state.crosslinks[0].participating_disciplines} == set(disciplines)
 
 
-def test_main_opportunities_are_bounded_distinct_and_require_actual_method_sources():
+def test_main_opportunities_keep_all_distinct_results_and_require_actual_method_sources():
     from app.agents.topic_selection.discovery import selected_opportunities
     state = fixture_state()
     prototype = state.crosslinks[0]
@@ -199,8 +214,8 @@ def test_main_opportunities_are_bounded_distinct_and_require_actual_method_sourc
     state.crosslinks.insert(0, prototype)  # no verified method source
     state.crosslinks.insert(2, state.crosslinks[1].model_copy(deep=True))  # duplicate
     chosen = selected_opportunities(state)
-    assert len(chosen) == 3
-    assert len({row.research_opportunity for row in chosen}) == 3
+    assert len(chosen) == 5
+    assert len({row.research_opportunity for row in chosen}) == 5
     assert all(row.method_evidence for row in chosen)
 
 

@@ -58,7 +58,7 @@ def test_fixed_report_headings_and_nstl_links_are_canonical():
     agent = TopicSelectionAgent(retrieval_client=SearchWithFulltext(), fulltext_client=FulltextFixture())
     result = asyncio.run(agent.run(agent.create_initial_state("城市人居环境与居民健康风险关联性研究", analysis_mode="fast")))
     assert [item["title"] for item in result.report_plan.sections] == [
-        "摘要", "一、推荐结论与候选题优先级", "二、研究主题与相关进展", "三、趋势、方法演进与交叉机会", "四、推荐依据和研究建议", "参考文献",
+        "摘要", "一、推荐结论与候选题优先级", "二、研究主题与相关进展", "三、趋势、方法演进与研究方向", "四、推荐依据和研究建议", "参考文献",
     ]
     assert 1 <= len(result.theme_tree.nodes) <= 8
     assert all(node.research_object and node.research_question for node in result.theme_tree.nodes)
@@ -75,7 +75,7 @@ def test_chinese_fallback_terms_keep_semantic_boundaries_and_generic_titles_are_
     assert [item.preferred for item in terms] == ["城市人居环境", "居民健康风险"]
     agent = TopicSelectionAgent(retrieval_client=SearchWithFulltext(), fulltext_client=FulltextFixture())
     result = asyncio.run(agent.run(agent.create_initial_state("蛋白质结构预测与罕见病变异解释研究", analysis_mode="fast")))
-    assert all(item.title.startswith("探索方向：") for item in result.candidates)
+    assert all(not item.title.startswith("探索方向：") and item.direction_type == "exploratory" for item in result.candidates)
     assert all(not item.convergence_valid and item.recommendation_level == "pending_evidence" for item in result.candidates)
     assert TopicSelectionAgent._is_generic_candidate_title("蛋白质结构预测方法改进")
     assert not TopicSelectionAgent._is_generic_candidate_title("学校周边交通污染对儿童呼吸症状的队列分析")
@@ -249,7 +249,7 @@ def test_report_limits_crosslinks_and_candidate_evidence_without_truncating_stag
     candidate_section = next(item for item in sections if item["key"] == "candidate_evaluation")
     candidate_blocks = [item for item in candidate_section["blocks"] if item["kind"] == "candidate_detail"]
     for block in candidate_blocks:
-        evidence_text = next(item["value"] for item in block["fields"] if item["label"] == "证据依据")
+        evidence_text = "\n".join(item["value"] for item in block["fields"] if item["label"] in {"证据依据", "文献依据", "相关文献"})
         assert evidence_text.count("证据范围：") <= 3
         assert evidence_text.count("全文摘录：") <= 3
     assert [len(item.evidence_links) for item in result.candidates] == original_link_counts
@@ -355,6 +355,7 @@ def test_legacy_clipped_exploratory_title_restores_only_preserved_gap_text_in_al
     state.report_plan.table_specs = [{"key": "candidate_priority", "columns": ["候选题"], "rows": [{"候选题": old_title}]}]
     before = state.model_dump_json()
     adapted = _bounded_export_state(state)
+    full_title = full_title.removeprefix("探索方向：")
     assert adapted.candidates[0].title == full_title
     assert adapted.report_plan.chart_specs[0]["data"]["rows"][0]["label"] == full_title
     assert adapted.report_plan.table_specs[0]["rows"][0]["候选题"] == full_title

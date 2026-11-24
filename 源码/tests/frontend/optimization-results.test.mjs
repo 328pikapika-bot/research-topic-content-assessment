@@ -54,7 +54,7 @@ test('user stages aggregate completion, failure, confirmation and missing histor
 
 test('accepted stage titles and grouped degraded progress are stable', () => {
   assert.deepEqual(plain(TOPIC_STEPS).map(s => s.title), ['需求解析', '主题探索', '文献检索', '研究机会分析', '选题推荐', '选题报告'])
-  assert.deepEqual(plain(ASSESSMENT_STEPS).map(s => s.title), ['材料解析', '文献检索', '相关研究分析', '创新性评估', '评估报告'])
+  assert.deepEqual(plain(ASSESSMENT_STEPS).map(s => s.title), ['需求解析', '文献检索', '相关研究分析', '创新性评估', '评估报告'])
   for (const steps of [TOPIC_STEPS, ASSESSMENT_STEPS]) {
     for (const step of steps) {
       assert.ok(step.description && step.artifact && step.completion)

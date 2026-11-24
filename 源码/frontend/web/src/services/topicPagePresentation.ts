@@ -6,10 +6,14 @@ export function topicDisplayTitle(state: Record<string, any>, fallback = ''): st
 }
 export function candidateDirection(candidate: Record<string, any>): 'recommended' | 'exploratory' | 'candidate' {
   if (['recommended', 'exploratory'].includes(candidate.direction_type)) return candidate.direction_type
-  if (/^探索方向[:：]/.test(candidate.title || '') || /^探索方向[:：]/.test(candidate.display_title || '')) return 'exploratory'
   if (candidate.recommendation_level === 'recommended' || candidate.convergence_valid === true) return 'recommended'
+  if (/^探索方向[:：]/.test(candidate.title || '') || /^探索方向[:：]/.test(candidate.display_title || '')) return 'exploratory'
   if (candidate.recommendation_level === 'exploratory') return 'exploratory'
   return 'candidate'
+}
+export function topicCandidateTitle(candidate: Record<string, any>): string {
+  return String(candidate.title || candidate.display_title || '').trim()
+    .replace(/^(?:(?:探索方向|推荐方向|推荐选题)\s*[:：]\s*)+/, '').trim()
 }
 export function orderedTopicCandidates<T extends Record<string, any>>(items: T[]): T[] {
   const rank = { recommended: 0, candidate: 1, exploratory: 2 }
@@ -40,6 +44,10 @@ export function topicCandidateReaderText(value: unknown): string {
     .filter(part => part.trim() && !diagnostics.test(part)).join('')
   return text.replace(/\s+([，。；、])/g, '$1').replace(/[，；、]{2,}/g, '；').trim().replace(/^[，；、]+|[，；、]+$/g, '')
 }
+export function topicReaderParagraphs(value: unknown): string[] {
+  return String(value ?? '').replace(/\r\n?/g, '\n').split(/\n[\t ]*\n+/)
+    .map(paragraph => paragraph.trim()).filter(Boolean)
+}
 export function topicCandidateReading(candidate: Record<string, any>, original: Record<string, any>[], sections: Record<string, any>[], citationMap: Record<string, number>) {
   const cite = (entry: any) => {
     const text = topicCandidateReaderText(entry?.text)
@@ -50,7 +58,7 @@ export function topicCandidateReading(candidate: Record<string, any>, original: 
   const field = (...labels: string[]) => topicCandidateReaderText(fields.find((item: any) => labels.includes(item.label))?.value || '')
   const design = field('研究内容', '研究设计')
   const pick = (label: string) => design.match(new RegExp(`(?:^|\\n|[；;](?=\\s*(?:研究对象|对象|核心问题|问题|方法路线|方法)[:：]))\\s*${label}[:：]([\\s\\S]*?)(?=\\n\\s*(?:研究对象|对象|核心问题|问题|方法路线|方法)[:：]|[；;]\\s*(?:研究对象|对象|核心问题|问题|方法路线|方法)[:：]|$)`))?.[1]?.trim() || ''
-  const legacyEvidence = field('文献依据', '证据依据').replace(/(?:；|、)?\s*证据范围：[^；。]*/g, '').replace(/(?:；|、)?\s*全文摘录：[^。]*/g, '')
+  const legacyEvidence = field('文献依据综述', '文献依据', '证据依据').replace(/(?:；|、)?\s*证据范围：[^；。]*/g, '').replace(/(?:；|、)?\s*全文摘录：[^。]*/g, '')
   const diagnostic = /(?:关联主题\s*[TG]\d+|空白\s*G\d+|尚未证明|尚不证明候选假设|摘要或元数据|仅有摘要)/i
   const safeLegacyEvidence = legacyEvidence
     .split(/(?<=[；;。])|(?=关联主题|空白\s*G\d+|尚未证明|尚不证明候选假设|摘要或元数据|仅有摘要)/)
@@ -65,7 +73,8 @@ export function topicCandidateReading(candidate: Record<string, any>, original: 
   const method = pick('方法') || pick('方法路线') || cite(savedResearch.method_route) || topicCandidateReaderText(candidate.method_route)
   const reason = field('选题理由', '核心理由') || cite(saved.reason) || topicCandidateReaderText(candidate.innovation) || topicCandidateReaderText(candidate.distinctiveness_rationale)
   const backgroundSummary = field('相关文献') || cite(saved.background_summary)
-  const evidenceSummary = fields.length ? safeLegacyEvidence || backgroundSummary : cite(saved.evidence_summary) || backgroundSummary
+  const reviewed = (saved.literature_review || saved.evidence_summary?.statements || []).map(cite).filter(Boolean).join(' ')
+  const evidenceSummary = safeLegacyEvidence || reviewed || cite(saved.evidence_summary) || backgroundSummary
   return {
     reason,
     researchContent: [
@@ -74,7 +83,7 @@ export function topicCandidateReading(candidate: Record<string, any>, original: 
       { label: '方法路线', value: method },
     ].filter(item => item.value),
     evidenceSummary,
-    evidenceLabel: safeLegacyEvidence || cite(saved.evidence_summary) ? '文献依据' : '相关文献',
+    evidenceLabel: '文献依据综述',
   }
 }
 export function topicThemeNodes(tree: Record<string, any>): any[] {

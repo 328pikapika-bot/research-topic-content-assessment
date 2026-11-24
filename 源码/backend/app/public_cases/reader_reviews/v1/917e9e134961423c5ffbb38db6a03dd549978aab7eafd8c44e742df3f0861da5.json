@@ -1,0 +1,25 @@
+{
+  "case_id": "topic-phage-v2",
+  "candidate_id": "C4",
+  "source_review_passed": true,
+  "statements": [
+    {
+      "text": "多西环素与利福平联用研究采用棋盘稀释法、时间杀菌曲线及小鼠肺部感染模型，连接了体外抑菌评价与体内结局观察。本题可拟借鉴这种分层评价思路，同时重新确定噬菌体与抗生素联用的实验条件；原文研究对象是两种抗生素，其协同作用和动物结果不能视为噬菌体联用已经有效或可复现的证据。",
+      "evidence_ids": [
+        "E-a0fe5dc6891b"
+      ]
+    }
+  ],
+  "source_quotes": [
+    [
+      {
+        "evidence_id": "E-a0fe5dc6891b",
+        "quote": "棋盘法显示多西环素联合利福平效果最好"
+      },
+      {
+        "evidence_id": "E-a0fe5dc6891b",
+        "quote": "动物实验表明,联合组小鼠肺部组织细菌数、C-反应蛋白(CRP)、IL-6水平显著降低"
+      }
+    ]
+  ]
+}

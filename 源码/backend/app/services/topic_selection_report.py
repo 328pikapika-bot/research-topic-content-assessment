@@ -4,6 +4,8 @@ from __future__ import annotations
 from app.services.report_typography import (TYPOGRAPHY_VERSION, REPORT_TYPOGRAPHY_CSS, apply_report_typography, report_font_path)
 
 import html
+import hashlib
+import json
 import base64
 import io
 import math
@@ -17,12 +19,13 @@ from typing import Any
 
 from app.agents.topic_selection.schemas import TopicSelectionState, TopicReportPlan
 from app.agents.topic_selection.presentation import reader_report
+from app.agents.topic_selection.candidate_presentation import normalize_candidate_report
 from app.common.retrieval.links import evidence_url, bibliography_text
 
 
-TOPIC_CHART_RENDER_VERSION = "topic-chart-render-v20-readable-markdown-references-" + TYPOGRAPHY_VERSION
+TOPIC_CHART_RENDER_VERSION = "topic-chart-render-v22-literature-readability-" + TYPOGRAPHY_VERSION
 _WRITER_EXPORT_LOCK = threading.RLock()
-_WRITER_EXPORT_CACHE: OrderedDict[tuple[str, str, str, str], tuple[bytes, bytes]] = OrderedDict()
+_WRITER_EXPORT_CACHE: OrderedDict[tuple[str, ...], tuple[bytes, bytes]] = OrderedDict()
 
 
 def _safe_filename(value: str) -> str:
@@ -57,7 +60,12 @@ def _bounded_export_state(state: TopicSelectionState) -> TopicSelectionState:
         frozen.report_plan = TopicReportPlan.model_validate(frozen.report_snapshot.report_plan_snapshot)
         frozen.versions.report_version = frozen.report_plan.report_version
         frozen.versions.template_version = frozen.report_plan.template_version
+        normalize_candidate_report(frozen)
         _resolve_topic_identifiers(frozen)
+        from app.agents.topic_selection.literature_review import apply_candidate_literature_reviews
+        apply_candidate_literature_reviews(frozen)
+        from app.services.report_readability import restore_topic_graph_branches
+        restore_topic_graph_branches(frozen)
         _complete_cited_references(frozen)
         return frozen
     gaps = {item.gap_id: item for item in frozen.gaps}
@@ -97,9 +105,36 @@ def _bounded_export_state(state: TopicSelectionState) -> TopicSelectionState:
     for field in ("sections", "section_specs", "table_specs", "chart_specs", "chart_manifest", "executive_summary", "limitations", "cover_metadata"):
         setattr(frozen.report_plan, field, reader_report(getattr(frozen.report_plan, field)))
     frozen.report_plan.cover_metadata.setdefault("data_source", f"文献 {len(frozen.evidence_pool)} 篇")
+    normalize_candidate_report(frozen)
     _resolve_topic_identifiers(frozen)
+    from app.agents.topic_selection.literature_review import apply_candidate_literature_reviews
+    apply_candidate_literature_reviews(frozen)
+    from app.services.report_readability import restore_topic_graph_branches
+    restore_topic_graph_branches(frozen)
     _complete_cited_references(frozen)
     return frozen
+
+
+def present_topic_detail(detail: dict[str, Any]) -> dict[str, Any]:
+    """Apply the same candidate presentation to history/cases and downloads."""
+    from copy import deepcopy
+    raw = detail.get("state") or {}
+    if not raw.get("candidates"):
+        return detail
+    presented = deepcopy(detail)
+    state = _bounded_export_state(TopicSelectionState.model_validate(raw))
+    if state.report_snapshot.report_plan_snapshot:
+        state.report_snapshot.report_plan_snapshot = state.report_plan.model_dump()
+    if state.report_snapshot.result_data_snapshot:
+        state.report_snapshot.result_data_snapshot["candidates"] = [c.model_dump() for c in state.candidates]
+    presented["state"] = state.model_dump()
+    if state.stage_artifacts.get("candidate_literature_usage"):
+        # The detail response and downloads must expose the same revised body;
+        # a historical output_markdown field otherwise retains the old prose.
+        state.output_markdown = _structured_markdown(state)
+        presented["state"]["output_markdown"] = state.output_markdown
+        presented["output_markdown"] = state.output_markdown
+    return presented
 
 
 def _resolve_topic_identifiers(state: TopicSelectionState) -> None:
@@ -334,6 +369,8 @@ def _structured_markdown(state: TopicSelectionState, *, include_images: bool = F
     if state.report_plan.template_version == "TopicReportV7":
         lines = [f"# {_title(state)}", "", f"数据源：{state.report_plan.cover_metadata.get('data_source', '')}",
                  f"生成日期：{state.report_plan.cover_metadata.get('generated_at', '')}", ""]
+    from app.services.report_readability import literature_count_text
+    lines.insert(2, literature_count_text(state, "topic"))
     charts = {str(item.get("key")): item for item in state.report_plan.chart_specs}
     tables = {str(item.get("key")): item for item in state.report_plan.table_specs}
     for section in state.report_plan.sections:
@@ -739,9 +776,10 @@ def _render_chart_png(spec: dict[str, Any]) -> bytes | None:
             return [text[index:index + limit] for index in range(0, len(text), limit)] or ["子方向"]
         legend_rows = [full_wrap(row.get("label") or "子方向") for row in series]
         legend_height = max(900, 180 + sum(max(1, len(lines)) * 32 + 18 for lines in legend_rows))
-        image = Image.new("RGB", (1900, legend_height), "white")
+        plot_width = max(1050, len(chart_years) * max(68, len(series) * 18))
+        image = Image.new("RGB", (plot_width + 850, legend_height), "white")
         draw = ImageDraw.Draw(image)
-        right = 1190
+        right = left + plot_width
         bottom = min(735, legend_height - 165)
         totals = [sum(_finite(row.get("values", [])[index]) if index < len(row.get("values") or []) else 0 for row in series) for index in range(len(chart_years))]
         maximum = (max((_finite(v) for row in series for v in row.get("values", [])), default=0) if chart_type == "grouped_bar" else max(totals)) or 1
@@ -753,7 +791,7 @@ def _render_chart_png(spec: dict[str, Any]) -> bytes | None:
             draw.text((left - 16, y), f"{value:g}", fill=muted, font=tiny, anchor="rm")
         colors = (blue, teal, orange, purple, "#C0504D", "#7F8C8D", "#5B9BD5", "#70AD47")
         band = (right - left) / max(1, len(chart_years))
-        width = min(86, band * .62) / (len(series) if chart_type == "grouped_bar" else 1)
+        width = band * .72 / len(series) if chart_type == "grouped_bar" else min(86, band * .62)
         for year_index, year in enumerate(chart_years):
             x = left + (year_index + .5) * band
             cursor = bottom
@@ -767,7 +805,7 @@ def _render_chart_png(spec: dict[str, Any]) -> bytes | None:
                     if chart_type != "grouped_bar":
                         cursor -= height
             draw.text((x, bottom + 20), str(year)[-4:], fill=muted, font=tiny, anchor="ma")
-        legend_x, legend_y = 1300, 145
+        legend_x, legend_y = right + 110, 145
         draw.text((legend_x, legend_y - 38), "研究子方向", fill=navy, font=small)
         for series_index, (row, lines) in enumerate(zip(series, legend_rows)):
             draw.rectangle((legend_x, legend_y + 4, legend_x + 24, legend_y + 24), fill=colors[series_index % len(colors)])
@@ -915,7 +953,7 @@ def _render_chart_parts(spec: dict[str, Any]) -> list[bytes]:
     if spec.get("chart_version") in {"chart-v10", "chart-v11"}:
         from app.services.research_graph_rendering import topic_opportunity_parts, topic_tree_parts
         if spec.get("key") == "discipline_network":
-            return topic_opportunity_parts((spec.get("data") or {}).get("rows") or [], concise=spec.get("chart_version") == "chart-v11")
+            return topic_opportunity_parts((spec.get("data") or {}).get("rows") or [])
         if spec.get("key") == "theme_network":
             return topic_tree_parts(spec.get("data") or {})
     content = _render_chart_png(spec)
@@ -1208,7 +1246,7 @@ def _build_topic_docx_source(state: TopicSelectionState) -> tuple[bytes, str]:
                         paragraph = document.add_paragraph()
                         paragraph.paragraph_format.first_line_indent = Inches(0)
                         paragraph.paragraph_format.space_after = Pt(2)
-                        paragraph.paragraph_format.keep_with_next = i < len(lines) - 1
+                        paragraph.paragraph_format.keep_with_next = False
                         add_text(paragraph, line)
                     continue
                 paragraph = document.add_paragraph(); paragraph.paragraph_format.first_line_indent = Inches(0.2); paragraph.paragraph_format.space_after = Pt(3)
@@ -1233,6 +1271,8 @@ def _build_topic_docx_source(state: TopicSelectionState) -> tuple[bytes, str]:
                     size = OxmlElement("w:sz"); size.set(qn("w:val"), "18"); properties.append(size)
 
     metadata = state.report_plan.cover_metadata
+    from app.services.report_readability import literature_count_text
+    metadata = {**metadata, "data_source": literature_count_text(state, "topic")}
     cover = document.add_paragraph(style="Title"); cover.alignment = WD_ALIGN_PARAGRAPH.CENTER
     cover.paragraph_format.space_before = Pt(0); cover.paragraph_format.space_after = Pt(8)
     title_run = cover.add_run(_title(state)); title_run.bold = True; title_run.font.size = Pt(17); _set_brand(title_run)
@@ -1274,6 +1314,7 @@ def _writer_outputs(state: TopicSelectionState) -> tuple[bytes, bytes]:
         render_state.report_plan.template_version or render_state.versions.template_version,
         render_state.report_snapshot.format_hashes.get("content", ""),
         TOPIC_CHART_RENDER_VERSION,
+        hashlib.sha256(json.dumps(render_state.report_plan.model_dump(mode="json"), ensure_ascii=False, sort_keys=True).encode()).hexdigest(),
     )
     with _WRITER_EXPORT_LOCK:
         cached = _WRITER_EXPORT_CACHE.get(key)

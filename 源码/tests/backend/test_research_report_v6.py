@@ -14,7 +14,7 @@ from app.agents.content_assessment.research_outline import (
 )
 from app.agents.content_assessment.report_composition import markdown
 from app.agents.content_assessment.schemas import (
-    ContentAssessmentState, Claim, EvidenceRecord, ClaimEvidenceLink,
+    ContentAssessmentState, Claim, DocumentRecord, EvidenceRecord, ClaimEvidenceLink,
     Indicator, IndicatorValidation, NoveltyDecision, QueryPlan,
 )
 from app.agents.content_assessment.scholarly_report import draft, publication_gaps
@@ -142,6 +142,66 @@ def test_unverified_baseline_never_becomes_literature_result():
     assert "72 小时" in comparison
     assert "材料对照，不能当成文献结果" not in comparison
     assert "indicator_crosswalk" not in {x.section_key for x in report}
+
+
+def test_new_report_omits_version_disclaimer_and_placeholder_fields_without_mutating_audit():
+    from app.agents.content_assessment.scholarly_report import point_packet
+
+    s = research_sample("project")
+    claim = s.claims[0]
+    claim.claim_fields.update({"object": "未明确", "method": "待补充", "baseline": "尚未提供",
+                               "metric": "流量读出", "validation": "待补证"})
+    claim.display_title = "未明确"
+    claim.assertion_type = "unknown"
+    s.nine_fields.research_content = "未明确"
+    s.nine_fields.technical_route = "待补充"
+    s.nine_fields.research_direction = "未明确"
+    s.assessment_profile.assessment_goal = "未明确"
+    s.assessment_profile.scope_boundary = "未明确"
+    s.assessment_profile.document_records = [DocumentRecord(
+        document_id="D1", name="器官芯片研究方案.docx", role="PROJECT", status="parsed")]
+    original_fields = dict(claim.claim_fields)
+    original_nine_fields = s.nine_fields.model_dump()
+
+    packet_text = json.dumps(point_packet(s, claim), ensure_ascii=False)
+    assert "未明确" not in packet_text and "待补充" not in packet_text
+    assert "尚未提供" not in packet_text and "待补证" not in packet_text
+
+    ContentAssessmentGraph()._report(s)
+    sections = s.report_snapshot.sections
+    object_text = "\n".join(section.content for section in sections if section.section_key == "object")
+    scope = next(section for section in sections if section.section_key == "scope")
+    assert "评估对象与材料范围" in scope.content
+    assert "评估材料" in scope.content and "器官芯片研究方案.docx" in scope.content
+    assert "版本或内容依据" not in scope.content
+    assert "材料未标注版本" not in scope.content
+    assert "未明确" not in object_text and "待补充" not in object_text
+    assert "待补证" not in object_text and "尚未提供" not in object_text
+    assert "状态待确认" not in object_text
+    assert "观察指标：流量读出" in object_text
+    exported_text = markdown(s)
+    assert "材料未标注版本" not in exported_text
+    for placeholder in ("未明确", "待补充", "尚未提供", "待补证", "状态待确认"):
+        assert placeholder not in exported_text
+    document, _ = build_content_assessment_docx(s)
+    doc = Document(io.BytesIO(document))
+    docx_text = "\n".join([p.text for p in doc.paragraphs] +
+        [cell.text for table in doc.tables for row in table.rows for cell in row.cells])
+    for placeholder in ("材料未标注版本", "未明确", "待补充", "尚未提供", "待补证", "状态待确认"):
+        assert placeholder not in docx_text
+    assert claim.claim_fields == original_fields
+    assert s.nine_fields.model_dump() == original_nine_fields
+
+
+def test_reader_prose_drops_only_standalone_placeholder_sentences():
+    from app.agents.content_assessment.scholarly_report import reader_prose
+
+    prose = reader_prose(
+        "研究对象：未明确。方法待补证。摘要未说明芯片运行时长，因此不能直接比较稳定性。"
+    )
+    assert "研究对象：未明确" not in prose
+    assert "方法待补证" not in prose
+    assert "摘要未说明芯片运行时长，因此不能直接比较稳定性" in prose
 
 
 def test_work_packages_are_bound_to_material_or_point_refs():

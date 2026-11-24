@@ -90,6 +90,26 @@ def test_synthesis_outage_does_not_claim_success(monkeypatch):
     assert not state.output_json.get('scholarly_conclusion')
 
 
+def test_report_generation_outage_stops_before_remaining_points(monkeypatch):
+    state, chapters = prepared_assessment()
+    state.claims.append(state.claims[0].model_copy(update={'claim_id': 'C2'}, deep=True))
+    state.output_json['scholarly_drafts'] = {'C1': {'progress': deepcopy(chapters['progress'])}}
+    original = deepcopy(state.output_json['scholarly_drafts'])
+    calls = []
+
+    async def request(*args, **kwargs):
+        calls.append(kwargs)
+        return None
+
+    graph = ContentAssessmentGraph()
+    monkeypatch.setattr(graph, '_request_model_json', request)
+    asyncio.run(draft(graph, state))
+    assert len(calls) == 2  # Both already active points may observe the outage.
+    assert all('逐项研究分析' in call['user_prompt'] for call in calls)
+    assert state.output_json['scholarly_drafts'] == original
+    assert not state.report_snapshot
+
+
 @pytest.mark.parametrize('artifact_type', ['paper', 'project', 'guideline'])
 def test_three_material_types_publish_from_accepted_analyses_after_editorial_failure(monkeypatch, artifact_type):
     state, chapters = prepared_assessment()

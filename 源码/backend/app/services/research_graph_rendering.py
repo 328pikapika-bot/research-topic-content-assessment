@@ -78,12 +78,15 @@ def _card_full_title(draw, box, label, subtitle="", color=COLORS[0], *, pale=Fal
     font = _font(22, True)
     lines = _wrapped_lines(draw, label, font, x1 - x0 - 32)
     line_height = 29
-    start_y = y0 + max(8, (y1 - y0 - len(lines) * line_height - (22 if subtitle else 0)) / 2)
+    sub_font = _font(16)
+    sub_lines = _wrapped_lines(draw, subtitle, sub_font, x1 - x0 - 32) if subtitle else []
+    start_y = y0 + max(8, (y1 - y0 - len(lines) * line_height - len(sub_lines) * 22) / 2)
     for line in lines:
         draw.text((x0 + 16, start_y), line, fill=INK, font=font)
         start_y += line_height
-    if subtitle:
-        draw.text((x0 + 16, y1 - 12), subtitle, fill=MUTED, font=_font(16), anchor="ls")
+    for line in sub_lines:
+        draw.text((x0 + 16, start_y), line, fill=MUTED, font=sub_font)
+        start_y += 22
 
 
 def _edge(draw, start, end, color, dashed=False, width=5):
@@ -119,11 +122,10 @@ def _participants(row):
 
 
 def topic_opportunity_parts(rows: list[dict[str, Any]], *, concise: bool = False) -> list[bytes]:
-    """Render up to three grounded opportunities with readable, complete labels."""
+    """Render every grounded opportunity in readable, numbered figure parts."""
     original_rows = rows
     rows = [row for row in rows if str(row.get("opportunity") or "").strip()]
-    if concise:
-        rows = rows[:3]
+    # concise is a legacy API argument; it never limits the result set.
     if not rows and original_rows:
         image = Image.new("RGB", (1900, 500), "white")
         draw = ImageDraw.Draw(image)
@@ -142,20 +144,23 @@ def topic_opportunity_parts(rows: list[dict[str, Any]], *, concise: bool = False
         row_heights = []
         for row in group:
             lines = _wrapped_lines(measure, row.get("opportunity"), title_font, 678)
-            row_heights.append(max(112, 42 + len(lines) * 29))
+            subtitle_lines = _wrapped_lines(measure, row.get("method") or "研究方法", _font(16), 678)
+            row_heights.append(max(112, 42 + len(lines) * 29 + len(subtitle_lines) * 22))
         row_gap = 28
         total_rows = sum(row_heights) + row_gap * (len(group) - 1)
-        height = max(500, 180 + total_rows)
+        discipline_heights = {name: max(86, 48 + len(_wrapped_lines(measure, name, title_font, 378)) * 29) for name in [*core, *expansion]}
+        height = max(500, 180 + total_rows, 180 + sum(discipline_heights[n] + 18 for n in core), 180 + sum(discipline_heights[n] + 18 for n in expansion))
         image = Image.new("RGB", (1900, height), "white"); draw = ImageDraw.Draw(image)
         draw.text((70, 38), "核心学科", fill=INK, font=_font(30, True))
         draw.text((730, 38), "研究机会", fill=INK, font=_font(30, True))
         draw.text((1430, 38), "拓展学科", fill=INK, font=_font(30, True))
         positions = {}
         for names, x, kind, width in ((core, 55, "core", 410), (expansion, 1430, "expansion", 410)):
-            total = len(names) * 94
-            for i, name in enumerate(names):
-                y = 120 + (height - 170 - total) / 2 + i * 94
-                positions[(kind, name)] = (x, y, x + width, y + 76)
+            total = sum(discipline_heights[n] + 18 for n in names)
+            y = 120 + (height - 170 - total) / 2
+            for name in names:
+                positions[(kind, name)] = (x, y, x + width, y + discipline_heights[name])
+                y += discipline_heights[name] + 18
         opportunities = {}
         current_y = 120 + (height - 170 - total_rows) / 2
         for row, row_height in zip(group, row_heights):

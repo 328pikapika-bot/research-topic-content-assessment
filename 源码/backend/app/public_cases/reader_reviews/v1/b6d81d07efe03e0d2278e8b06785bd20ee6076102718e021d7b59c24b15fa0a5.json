@@ -1,0 +1,33 @@
+{
+  "case_id": "topic-perovskite-v2",
+  "candidate_id": "C2",
+  "source_review_passed": true,
+  "statements": [
+    {
+      "text": "NiOx钝化研究发现，结构稳定性改善不必然提高运行稳定性，界面过量离子可能损害性能。这是本题避免把钝化与寿命改善直接等同的反面提醒；NiOx处理与硫酸根处理TiO2并非同一条件，各路径抑制比例应由本题正交实验测定。",
+      "evidence_ids": [
+        "E-4e1d703d9711"
+      ]
+    },
+    {
+      "text": "光伏组件湿度老化研究讨论了水的吸收与传输，并区分合格性试验与长期耐久预测。本题仅拟借鉴湿度载荷和时间转换的分析思路；原文组件与本题钙钛矿体系的材料和降解过程需分别核查，试验条件及模型参数不能直接移用。",
+      "evidence_ids": [
+        "E-0735f4166652"
+      ]
+    }
+  ],
+  "source_quotes": [
+    [
+      {
+        "evidence_id": "E-4e1d703d9711",
+        "quote": "a superior structural stability due to interface passivation must not relate to high operational stability"
+      }
+    ],
+    [
+      {
+        "evidence_id": "E-0735f4166652",
+        "quote": "absorption and mass transport of water into and within the module has to be considered"
+      }
+    ]
+  ]
+}

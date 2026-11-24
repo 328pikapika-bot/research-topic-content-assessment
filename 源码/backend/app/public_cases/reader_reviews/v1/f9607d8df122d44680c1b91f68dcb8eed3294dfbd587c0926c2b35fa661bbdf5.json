@@ -1,0 +1,33 @@
+{
+  "case_id": "topic-urban-heat-v2",
+  "candidate_id": "C3",
+  "source_review_passed": true,
+  "statements": [
+    {
+      "text": "一项研究提出了一种灵活通用的热健康预警阈值确定方法，通过将气象同质区域分组并考虑死亡率趋势，在魁北克省各子区域建立了本地化阈值，该方法为本题评估高温预警模型在长三角城市间迁移时的准确率下降及本地化校准提供了阈值调整和区域分组的框架参考。",
+      "evidence_ids": [
+        "E-068ce12dc1d5"
+      ]
+    },
+    {
+      "text": "另一项研究基于百分位数和月平均超阈值指数构建了可操作的热浪监测与预测框架，该框架中的指数（如超额热指数、热应激指数）可屏蔽局部波动，为本题在长三角城市间迁移模型时提供可比较的指标选择和预测方法参考。",
+      "evidence_ids": [
+        "E-b0ff1a91d613"
+      ]
+    }
+  ],
+  "source_quotes": [
+    [
+      {
+        "evidence_id": "E-068ce12dc1d5",
+        "quote": "The first constraint led to grouping meteorologically homogeneous regions across the province in which the number of deaths is sufficient to carry out the appropriate data analyses. In each region, mortality trends are taken into account."
+      }
+    ],
+    [
+      {
+        "evidence_id": "E-b0ff1a91d613",
+        "quote": "The advantage of these percentile-based and mean monthly exceedance-based indices is that they can be used to identify the heatwave affected blocks/districts/cities masking the local fluctuations."
+      }
+    ]
+  ]
+}

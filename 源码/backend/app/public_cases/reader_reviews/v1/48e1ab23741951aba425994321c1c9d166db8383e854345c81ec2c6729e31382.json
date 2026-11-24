@@ -1,0 +1,33 @@
+{
+  "case_id": "topic-perovskite-v2",
+  "candidate_id": "C3",
+  "source_review_passed": true,
+  "statements": [
+    {
+      "text": "碳基无空穴传输层钙钛矿组件研究发现，高温叠加湿度时衰减较严苛，RPM模型能拟合所测加速数据。这为本题单用Arrhenius模型外推寿命提出了对照和适用性提醒；两种模型不可混同，拟合加速数据也不能证明户外预测成立。",
+      "evidence_ids": [
+        "E-366a54da2fb8"
+      ]
+    },
+    {
+      "text": "III-V多结电池研究采用Arrhenius-Weibull模型拟合加速寿命，并指出结果对标称温度敏感。本题的参考范围仅为温度核查和拟合思路；材料体系和失效机制不同，原文激活能、寿命数值及模型适用性均不能直接迁移至钙钛矿组件。",
+      "evidence_ids": [
+        "E-1fb766dee8e4"
+      ]
+    }
+  ],
+  "source_quotes": [
+    [
+      {
+        "evidence_id": "E-366a54da2fb8",
+        "quote": "humidity combined with high temperature was found to be the most rigorous extrinsic factor"
+      }
+    ],
+    [
+      {
+        "evidence_id": "E-1fb766dee8e4",
+        "quote": "the reliability data are very sensitive to the nominal temperature condition"
+      }
+    ]
+  ]
+}

@@ -3,7 +3,7 @@
     <button
       v-for="format in formats" :key="format.key" type="button"
       :class="['report-download-button', `report-download-button--${format.key}`]"
-      :disabled="disabled || isLoading(format.key)" :aria-busy="isLoading(format.key)"
+      :disabled="disabled || isLoading(format.key)" :aria-busy="isLoading(format.key)" :title="format.key === 'md' ? '含正文与图片，下载 ZIP 后解压阅读 report.md' : undefined"
       @click="$emit('download', format.key)"
     >
       <svg v-if="isLoading(format.key)" class="report-download-spinner" viewBox="0 0 24 24" fill="none" aria-hidden="true">
@@ -15,7 +15,7 @@
         <img v-else-if="format.key === 'pdf'" src="../../assets/design/file-pdf.webp" alt="" />
         <img v-else src="../../assets/design/file-word.webp" alt="" />
       </template>
-      <span>{{ isLoading(format.key) ? `正在生成 ${format.label}…` : `下载 ${format.label} 报告` }}</span>
+      <span>{{ isLoading(format.key) ? `正在生成 ${format.label}…` : format.key === 'md' ? '下载 Markdown 图文报告' : `下载 ${format.label} 报告` }}</span>
     </button>
   </div>
 </template>
@@ -23,7 +23,7 @@
 <script setup lang="ts">
 const props = defineProps<{ disabled?: boolean; docxLoading?: boolean; pdfLoading?: boolean; mdLoading?: boolean }>()
 defineEmits<{ download: [format: 'docx' | 'pdf' | 'md'] }>()
-const formats = [{ key: 'md', label: 'Markdown 图文包' }, { key: 'pdf', label: 'PDF' }, { key: 'docx', label: 'Word' }] as const
+const formats = [{ key: 'md', label: 'Markdown 图文' }, { key: 'pdf', label: 'PDF' }, { key: 'docx', label: 'Word' }] as const
 function isLoading(format: 'docx' | 'pdf' | 'md') { return format === 'docx' ? props.docxLoading : format === 'pdf' ? props.pdfLoading : props.mdLoading }
 </script>
 

@@ -1,0 +1,45 @@
+{
+  "case_id": "topic-perovskite-v2",
+  "candidate_id": "C4",
+  "source_review_passed": true,
+  "statements": [
+    {
+      "text": "硫酸根处理TiO2界面的研究在短时运行测量中记录了较好的效率保持，并讨论界面生成水与热降解的联系，可为本题设置界面处理对照提供依据；该结果不能说明长期户外抑制效果。",
+      "evidence_ids": [
+        "E-34cb4d0828a8"
+      ]
+    },
+    {
+      "text": "PIB边缘密封研究在原文湿热条件下记录了540小时的效率保持，可为本题选择阻湿封装提供参考。但原研究器件结构与本题碳基无空穴传输层组件需分别核对，封装结果不能直接外推至本题结构和户外气候。",
+      "evidence_ids": [
+        "E-8d4e65573b38"
+      ]
+    },
+    {
+      "text": "RPM研究对加速老化数据的拟合只覆盖原试验条件，是本题检验加速与户外是否等效时的适用性提醒。本题拟比较模型预测与户外观测的偏差，不能把拟合成功视为两种条件已经等效的证据。",
+      "evidence_ids": [
+        "E-366a54da2fb8"
+      ]
+    }
+  ],
+  "source_quotes": [
+    [
+      {
+        "evidence_id": "E-34cb4d0828a8",
+        "quote": "the sulfate treated devices retained 95% of their initial efficiency while the pristine devices already lost more than 40% of their initial efficiency"
+      }
+    ],
+    [
+      {
+        "evidence_id": "E-8d4e65573b38",
+        "quote": "maintained the initial efficiency after 540 h"
+      }
+    ],
+    [
+      {
+        "evidence_id": "E-366a54da2fb8",
+        "quote": "RPM accurately predicted the experimental data for all cases of accelerated ageing tests"
+      }
+    ]
+  ]
+}

@@ -1,0 +1,559 @@
+{
+  "version": "candidate-literature-v2",
+  "key": "a1979b0fefb8d193905100e3e9ab1702d449dab6ec6177ef8dc1edb6b88a96b1",
+  "task_or_case": "topic-perovskite-v2",
+  "source_review_passed": true,
+  "review_method": "source_read_editorial_revision",
+  "candidates": [
+    {
+      "candidate_id": "C1",
+      "statements": [
+        {
+          "text": "PC60BM界面钝化研究结合老化与光谱、电学表征，观察到钙钛矿的初始降解从界面开始。氧化物电子传输层研究进一步通过多种表征联系界面优先热分解与氧迁移。本题拟据此设置界面和体相的失效定位对照，分析面积放大后的变化。",
+          "evidence_ids": [
+            "E-7a7e5c053276",
+            "E-1b4cd95ba6cc"
+          ],
+          "basis_quotes": [
+            {
+              "evidence_id": "E-7a7e5c053276",
+              "quote": "Titanium oxide (TiO2) is the most commonly employed electron transport layer (ETL) in planar perovskite solar cells (PSCs) structure (FTO/c-TiO2/CH3NH3PbI3/Spiro-OMeTAD/Ag). However, it suffers from defects such as oxygen vacancies and structural defects due to the formation of Ti3+ ions. While defects in TiO2 could play a role in determining the device performance, perovskite layer in PSCs also exhibits traps at interfaces and grain boundaries causing increased recombination losses lowering the power conversion efficiencies (PCE) of the devices. In this manuscript, we demonstrate the use of a thin interlayer of [6, 6]-phenyl-C60-butyric acid methyl ester (PC60BM) as a passivation layer between TiO2 and perovskite layer in planar PSC structure, as analysed using aging and stability studies. The study reveals that the quality of the interface between the constituent layers improves after introduction of PC60BM as passivation layer thus causing an enhancement in the performance of devices. The performance of the devices showed a peculiar behaviour when measured at different times with similar to 40% enhancement in PCE after 50 h followed by a drop when measured after 150 h. The initial improvement in the device performance was studied using photoluminescence (PL) spectroscopy which showed a blue shift in the emission while impedance spectroscopy measurements showed a significant reduction in charge transfer resistance after 50 h, aided by an improved band alignment as suggested by Kelvin probe force microscopy (KPFM). Further, we show that initiation of degradation in perovskite starts from interface instead of degradation in the bulk of perovskite layer."
+            },
+            {
+              "evidence_id": "E-1b4cd95ba6cc",
+              "quote": "The thermal instability of organic–inorganic halide perovskite solar cells (PSCs) is one of the most important factors restraining their commercialization. It has recently been reported that modifications at the interface between the electron transport layer (ETL) and the perovskite layer could effectively promote the long-term thermal stability of high-efficiency PSCs. However, few studies have disclosed the effect of the microstructure of ETLs, such as SnO_2 or TiO_2, on the thermal degradation pathway of the perovskite layer at nano-, or even atomic-scale, resolution. In this work, a variety of characterization techniques were used to detect the diffusion of the oxygen element from SnO_2/TiO_2 layers into organic–inorganic hybrid perovskite (OIHP) layers, which was accompanied by the thermal decomposition of MAPbI_3 and FA_(0.9)Cs_(0.1)PbI_3 films. Moreover, a preferential thermal decomposition of the perovskite layer at the SnO_2–perovskite interface was confirmed to be an adverse factor inducing the performance degradation of PSCs. Firstprinciples calculations further elucidate that dangling bonds at the SnO_2 or TiO_2 ETL–perovskite interface down-regulate the oxygen vacancy formation energy. Furthermore, a low segregation energy for oxygen diffusion (0.19–0.55 eV and 0.26 eV at SnO_2 and TiO_2–perovskite interfaces, respectively) accelerates the transfer of the oxygen element from SnO_2 or TiO_2 into OIHP layers and promotes the transfer of protons in the perovskite layer. Furthermore, the fabrication of planar OIHP solar cells based on an O_2-plasma treated ETL SnO_2 layer effectively improved their photoelectric performance and thermal stability, further confirming the important role of interfacial oxygen in modulating the stability of PSC devices."
+            }
+          ]
+        },
+        {
+          "text": "PIB封装研究比较边缘密封与覆盖封装，并通过湿热和热循环跟踪效率变化。本题拟参考其封装结构比较与老化记录方式，将封装边界作为失效位置观测的一个维度。",
+          "evidence_ids": [
+            "E-8d4e65573b38"
+          ],
+          "basis_quotes": [
+            {
+              "evidence_id": "E-8d4e65573b38",
+              "quote": "Metal halide perovskite solar cells (PSCs) have undergone rapid progress. However, unstable performance caused by sensitivity to environmental moisture and high temperature is a major impediment to commercialization of PSCs. In the present work, a low temperature, glass-glass encapsulation technique using high performance polyisobutylene (PIB) as the moisture barrier is investigated on planar glass/FTO/TiO2/FAPbI(3)/PTAA/gold perovskite solar cells. PIB was applied as either an edge seal or blanket layer. Electrical connections to the encapsulated PSCs were provided by either the FTO or Au layers. Results of a \"calcium test\" demonstrated that a PIB edge-seal effectively prevents moisture ingress. A shelf life test was performed and the PIB-sealed PSC was stable for at least 200 days. Damp heat and thermal cycling tests, in compliance with IEC61215:2016, were used to evaluate different encapsulation methods. Current-voltage measurements were performed regularly under simulated AM1.5G sunlight to monitor changes in PCE. The best results we have achieved to date maintained the initial efficiency after 540 h of damp heat testing and 200 thermal cycles. To the best of the authors' knowledge, these are among the best damp heat and thermal cycle test results for perovskite solar cells published to date. Given the modest performance of the cells (8% averaged from forward and reverse scans) especially with the more challenging FAPbI(3) perovskite material tested in this work, it is envisaged that better stability results can be further achieved when higher performance perovskite solar cells are encapsulated using the PIB packaging techniques developed in this work. We propose that heat rather than moisture was the main cause of our PSC degradation. Furthermore, we propose that preventing the escape of volatile decomposition products from the perovskite solar cell materials is the key for stability. PIB encapsulation is a very promising packaging solution for perovskite solar cells, given its demonstrated effectiveness, ease of application, low application temperature, and low cost."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "candidate_id": "C2",
+      "statements": [
+        {
+          "text": "NiOx钝化研究联结XPS、XRD和SEM表征与器件运行测试，发现结构稳定性和运行稳定性的变化存在差异。本题拟参考这种结构与性能同步评价方式，在不同应力组合下比较钝化处理的效果。",
+          "evidence_ids": [
+            "E-4e1d703d9711"
+          ],
+          "basis_quotes": [
+            {
+              "evidence_id": "E-4e1d703d9711",
+              "quote": "Nonstoichiometric nickel oxide(NiOx)is one of the very few metal oxides successfully used as hole extraction layer in p-i-n type perovskite solar cells(PSCs).Its favorable optoelectronic properties and facile large-scale preparation methods are potentially relevant for future commercialization of PSCs,though currently low operational stability of PSCs is reported when a NiOx hole extraction layer is used in direct contact with the perovskite absorber.Poorly understood degradation reactions at this interface are seen as cause for the inferior stability,and a variety of interface passivation approaches have been shown to be effective in improving the overall solar cell performance.To gain a better understanding of the processes happening at this interface,we systematically passivated specific defects on NiOx with three different categories of organic/inorganic compounds.The effects on NiOx and the perovskite(MAPbI3)deposited on top were investigated using X-ray photoelectron spectroscopy(XPS),X-ray diffraction(XRD),and scanning electron microscopy(SEM).Here,we find that the perovskite's structural stability and film formation can be significantly affected by the passivation treatment of the NiOx surface.In combination with density functional theory(DFT)calculations,a likely origin of NiOx-perovskite degradation interactions is proposed.The surface passivated NiOx layers were incorporated into MAPbI3-based PSCs,and the influence on device performance and operational stability was investigated by current-voltage(J-V)characterization,impedance spectroscopy(IS),and open circuit voltage decay(OCVD)measurements.Interestingly,we find that a superior structural stability due to interface passivation must not relate to high operational stability.The discrepancy comes from the formation of excess ions at the interface,which negatively impacts all solar cell parameters."
+            }
+          ]
+        },
+        {
+          "text": "硫酸铵处理TiO2的研究记录了最大功率点附近短时运行的效率保持，以及热老化样品中的水合物差异。湿度寿命模型研究则从气候、结构与材料组成分析水分吸收和传输。本题拟分别设置界面处理与湿度载荷的比较环节。",
+          "evidence_ids": [
+            "E-34cb4d0828a8",
+            "E-0735f4166652"
+          ],
+          "basis_quotes": [
+            {
+              "evidence_id": "E-34cb4d0828a8",
+              "quote": "Titanium dioxide (TiO2) electron transport layers (ETLs) are still widely used in perovskite solar cells (PSCs) due to their compatibility with existing printing technologies and favorable energy level alignment for efficient electron extraction. However, TiO2 ETLs suffer from surface defects, e.g. oxygen vacancies, that are detrimental to the perovskite/ETL interface stability, especially under operational conditions. Furthermore, hydroxyl groups present on the TiO2 surface also contribute to deprotonation of acidic organic cations in PSCs. We thus hypothesize that the metal oxide surface turns chemically reactive under 1-sun illumination whereby devices are highly populated with charge carriers and experience elevated temperatures (ca. 60 degrees C). Here, we introduced facile incorporation of sulfate species on the metal oxide surface to minimize chemical degradation at the perovskite/ETL interface. The sulfate treatment was found to minimally influence the perovskite film morphology grown on top of the ETLs, so ruling out morphological effects and allowing us to study the perovskite/ETL interface stability. We found that the sulfate treated devices exhibited enhanced operational stability under the initial maximum power point voltage (V-MPP) over 1800 s of measurement. The sulfate treated devices retained 95% of their initial efficiency while the pristine devices already lost more than 40% of their initial efficiency. We also thermally aged encapsulated perovskite films coated on top of pristine and treated ETLs. We found that the thermally aged perovskite films coated on the pristine ETL contained perovskite hydrate species while the treated samples did not. We thus postulate that the water molecules contributing to hydrate formation were generated solely from the ETL/perovskite interface. Lastly, better energy alignment was also found between the perovskite and sulfate-treated ETL, which also contributes to the improved operational and thermal stability."
+            },
+            {
+              "evidence_id": "E-0735f4166652",
+              "quote": "Water is considered as an important degradation factor for PV-modules by causing hydrolysis of polymeric components, corrosion of glass and of metallic components like grids and interconnectors. The type approval testing of PV-modules according to the IEC standards takes water into account by means of the so called Damp-Heat test and the Frost-Thaw test. The test-conditions were designed long time ago and initially meant to reflect the service life of a module, but the type approval testing is not applicable for prediction of long-term durability behaviour, but a qualification test for the assurance of a minimum quality level. Basically absorption and mass transport of water into and within the module has to be considered. These phenomena depend on the ambient climate of the PV-module in use, the design (back-sheet, glass-glass, all polymer, e.g.), the operation conditions (rack-mounted, on rooftop, building integrated) and the material composition. We try to evaluate test conditions that are primarily based on the stresses occurring during the operation at specific locations by using monitored climatic data and applying phenomenological models for the estimation of the moisture load at the surfaces of PV-modules as function of the module temperature. A simple time transformation function was used for the design of appropriate damp-heat tests as accelerated service life tests. The evaluated testing times differ up to an order of magnitude for different climatic locations, depending on the kinetics of the dominant degradation processes."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "candidate_id": "C3",
+      "statements": [
+        {
+          "text": "碳基无空穴传输层钙钛矿研究同时开展恒温、热冲击、湿热和偏压加速老化，并用RPM拟合性能衰减。本题拟参考其多应力实验与预测值比较方式，建立加速结果与户外观测的对照数据。",
+          "evidence_ids": [
+            "E-366a54da2fb8"
+          ],
+          "basis_quotes": [
+            {
+              "evidence_id": "E-366a54da2fb8",
+              "quote": "Currently, the topic of stability of perovskite solar cells (PSCs) has seized the paramount attention of the scientific community in the direction of achieving technological maturing for real-world applications. The present paper demonstrates a comprehensive investigation of the stability of carbon-based hole-transport-layer-free (C-based HTL-free) PSCs under accelerated ageing, providing also a comparative insight into the dependence of the degradation of the devices performance due to their ageing on the type of the electron-transport-layer (ETL) employed (mesoporous or planar). A complete set of accelerated ageing experiments were considered, including prolonged isothermal ageing at a high or a freezing temperature, thermal shock cycling, damp heat ageing and bias stressing. A semi-analytical model ((residual property model (RPM)) developed previously by one of the authors was also applied to predict the degradation of the performance of the solar cells due to their ageing. The investigation demonstrates that there is no one-size-fits-all answer on which type of ETL results in higher stability in PSCs, with the estimated T70 lifetime of both types of encapsulated devices exceeding 1000 h for most of the ageing experiments. Among the studied environmental ageing conditions, humidity combined with high temperature was found to be the most rigorous extrinsic factor that can lead to the severe degradation of PSCs in the case of a sealant failure. On the other hand, of the internal factors, the abrupt thermal changes lead to the highest deterioration of the performance of these devices. Finally, RPM accurately predicted the experimental data for all cases of accelerated ageing tests, setting it as a powerful and universal tool for routine evaluation of PSCs lifetime and reliability for new and established applications."
+            }
+          ]
+        },
+        {
+          "text": "III-V多结电池研究使用Arrhenius-Weibull模型拟合不同温度下的失效分布，并发现寿命评估对标称温度敏感。光伏湿度模型研究依据实际气候进行时间转换。本题拟参考这些温度核查和应力转换方法，检验钙钛矿寿命映射的误差来源。",
+          "evidence_ids": [
+            "E-1fb766dee8e4",
+            "E-0735f4166652"
+          ],
+          "basis_quotes": [
+            {
+              "evidence_id": "E-1fb766dee8e4",
+              "quote": "A temperature accelerated life test on commercial concentrator lattice-matched GaInP/GaInAs/Ge triple-junction solar cells has been carried out. The acceleration of the aging has been accomplished by subjecting the solar cells at temperatures markedly higher than the nominal working temperature inside a concentrator, and the nominal photo-current condition (820 X) has been emulated by injecting current in darkness. Three tests at different temperatures have been carried out. The failure distributions across the three test temperatures have been fitted to an Arrhenius-Weibull model. An Arrhenius activation energy of 1.59eV was determined from the fit. The reliability functions and parameters of these solar cells at two nominal working conditions (80and100 degrees C) have been obtained. In both cases, the instantaneous failure rate function monotonically increases, that is, the failures are of the wear-out kind. We have also observed that the reliability data are very sensitive to the nominal temperature condition. In fact, at a nominal working condition of 820 X and 80 degrees C, assuming that the concentration module works 5h per day, the warranty time obtained for a failure population of 5% has been 113years. However, for a nominal working condition of 820 X and 100 degrees C, the warranty time obtained for a failure population of 5% has been 7years. Therefore, in order to offer a long-term warranty, the working temperature could be a key factor in the design of the concentration photovoltaic systems. Copyright (c) 2014 John Wiley & Sons, Ltd."
+            },
+            {
+              "evidence_id": "E-0735f4166652",
+              "quote": "Water is considered as an important degradation factor for PV-modules by causing hydrolysis of polymeric components, corrosion of glass and of metallic components like grids and interconnectors. The type approval testing of PV-modules according to the IEC standards takes water into account by means of the so called Damp-Heat test and the Frost-Thaw test. The test-conditions were designed long time ago and initially meant to reflect the service life of a module, but the type approval testing is not applicable for prediction of long-term durability behaviour, but a qualification test for the assurance of a minimum quality level. Basically absorption and mass transport of water into and within the module has to be considered. These phenomena depend on the ambient climate of the PV-module in use, the design (back-sheet, glass-glass, all polymer, e.g.), the operation conditions (rack-mounted, on rooftop, building integrated) and the material composition. We try to evaluate test conditions that are primarily based on the stresses occurring during the operation at specific locations by using monitored climatic data and applying phenomenological models for the estimation of the moisture load at the surfaces of PV-modules as function of the module temperature. A simple time transformation function was used for the design of appropriate damp-heat tests as accelerated service life tests. The evaluated testing times differ up to an order of magnitude for different climatic locations, depending on the kinetics of the dominant degradation processes."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "candidate_id": "C5",
+      "statements": [
+        {
+          "text": "反向偏压研究结合光学、微结构和电学表征，观察到高导电分流优先出现在金属电极覆盖区域，并随偏压和持续时间变化。本题拟借鉴这种多手段定位方式，比较不同面积器件在反向偏压下的失效分布。",
+          "evidence_ids": [
+            "E-173abfb18982"
+          ],
+          "basis_quotes": [
+            {
+              "evidence_id": "E-173abfb18982",
+              "quote": "Partial shading can trigger permanent damage in photovoltaic modules because the illuminated solar cells drive the shaded cells into reverse bias.Under reverse bias conditions,perovskite solar cells have been I shown to degrade quickly due to processes that have so far remained elusive.Here,we combine optical,microstructural,and electrical characterization to address the mechanisms governing perovskite solar cell degradation under reverse bias.Three main processes are shown to occur in cesium/formamidinium lead iodide/bromide cells depending on the reverse voltage applied,the duration of the reverse bias treatment and the cell structure.The first and most severe involves the formation of highly conductive shunts,preferentially in regions covered by the metal electrode(with apparently equal propensity for various metals)and,at higher reverse voltages,within the perovskite active area.Second,we find that iodide is reversibly driven into the organic electron transport layer,causing an S-shape in the current-voltage curve and lowering power conversion efficiency.Finally,under heavy reverse biasing the perovskite absorber is shown to degrade into iodide-and bromide-rich sub-layers,an irreversible process associated with a shift in the effective band gap and changes to the perovskite microstructure.Criteria that must be met to pass partial shading tests defined by the International Electrotechnical Commission are also discussed in relation to these issues,indicating the urgent need for device structures far more robust than those usually reported."
+            }
+          ]
+        },
+        {
+          "text": "银直接接触钙钛矿的模型研究通过XPS等手段跟踪银向AgI、AgBr转变及界面退化，提出气相降解产物参与迁移。本题拟参考其组分和形貌表征，将银电极区域的化学变化与失效位置联结。",
+          "evidence_ids": [
+            "E-3b1e6f63b614"
+          ],
+          "basis_quotes": [
+            {
+              "evidence_id": "E-3b1e6f63b614",
+              "quote": "Lead halide perovskite solar cells have significantly increased in both efficiency and stability over the last decade. An important aspect of their longterm stability is the reaction between the perovskite and other materials in the solar cell. This includes the contact materials and their degradation if they can potentially come into contact through, e.g., pinholes or material diffusion and migration. Here, we explore the interactions of silver contacts with lead halide perovskites of different compositions by using a model system where thermally evaporated silver was deposited directly on the surface of the perovskites. Using X-ray photoelectron spectroscopy with support from scanning electron microscopy, X-ray diffraction, and UV-visible absorption spectroscopy, we studied the film formation and degradation of silver on perovskites with different compositions. The deposited silver does not form a continuous silver film but instead tends to form particles on a bare perovskite surface. These particles are initially metallic in character but degrade into AgI and AgBr over time. The degradation and migration appear unaffected by the replacement of methylammonium with cesium but are significantly slowed down by the complete replacement of iodide with bromide. The direct contact between silver and the perovskite also significantly accelerates the degradation of the perovskite, with a significant loss of organic cations and the possible formation of PbO, and, at the same time, changed the surface morphology of the iodide-rich perovskite interface. Our results further indicate that an important degradation pathway occurred through gas-phase perovskite degradation products. This highlights the importance of control over the interface materials and the use of completely hermetical barrier layers for the long-term stability and therefore the commercial viability of silver electrodes."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "candidate_id": "C4",
+      "statements": [
+        {
+          "text": "硫酸铵处理TiO2研究记录了界面处理后的运行与热稳定性，PIB研究则以封装结构比较、湿热和热循环评价阻湿效果。本题拟分别设置界面处理、封装及组合对照，比较两种措施在不同老化条件中的作用。",
+          "evidence_ids": [
+            "E-34cb4d0828a8",
+            "E-8d4e65573b38"
+          ],
+          "basis_quotes": [
+            {
+              "evidence_id": "E-34cb4d0828a8",
+              "quote": "Titanium dioxide (TiO2) electron transport layers (ETLs) are still widely used in perovskite solar cells (PSCs) due to their compatibility with existing printing technologies and favorable energy level alignment for efficient electron extraction. However, TiO2 ETLs suffer from surface defects, e.g. oxygen vacancies, that are detrimental to the perovskite/ETL interface stability, especially under operational conditions. Furthermore, hydroxyl groups present on the TiO2 surface also contribute to deprotonation of acidic organic cations in PSCs. We thus hypothesize that the metal oxide surface turns chemically reactive under 1-sun illumination whereby devices are highly populated with charge carriers and experience elevated temperatures (ca. 60 degrees C). Here, we introduced facile incorporation of sulfate species on the metal oxide surface to minimize chemical degradation at the perovskite/ETL interface. The sulfate treatment was found to minimally influence the perovskite film morphology grown on top of the ETLs, so ruling out morphological effects and allowing us to study the perovskite/ETL interface stability. We found that the sulfate treated devices exhibited enhanced operational stability under the initial maximum power point voltage (V-MPP) over 1800 s of measurement. The sulfate treated devices retained 95% of their initial efficiency while the pristine devices already lost more than 40% of their initial efficiency. We also thermally aged encapsulated perovskite films coated on top of pristine and treated ETLs. We found that the thermally aged perovskite films coated on the pristine ETL contained perovskite hydrate species while the treated samples did not. We thus postulate that the water molecules contributing to hydrate formation were generated solely from the ETL/perovskite interface. Lastly, better energy alignment was also found between the perovskite and sulfate-treated ETL, which also contributes to the improved operational and thermal stability."
+            },
+            {
+              "evidence_id": "E-8d4e65573b38",
+              "quote": "Metal halide perovskite solar cells (PSCs) have undergone rapid progress. However, unstable performance caused by sensitivity to environmental moisture and high temperature is a major impediment to commercialization of PSCs. In the present work, a low temperature, glass-glass encapsulation technique using high performance polyisobutylene (PIB) as the moisture barrier is investigated on planar glass/FTO/TiO2/FAPbI(3)/PTAA/gold perovskite solar cells. PIB was applied as either an edge seal or blanket layer. Electrical connections to the encapsulated PSCs were provided by either the FTO or Au layers. Results of a \"calcium test\" demonstrated that a PIB edge-seal effectively prevents moisture ingress. A shelf life test was performed and the PIB-sealed PSC was stable for at least 200 days. Damp heat and thermal cycling tests, in compliance with IEC61215:2016, were used to evaluate different encapsulation methods. Current-voltage measurements were performed regularly under simulated AM1.5G sunlight to monitor changes in PCE. The best results we have achieved to date maintained the initial efficiency after 540 h of damp heat testing and 200 thermal cycles. To the best of the authors' knowledge, these are among the best damp heat and thermal cycle test results for perovskite solar cells published to date. Given the modest performance of the cells (8% averaged from forward and reverse scans) especially with the more challenging FAPbI(3) perovskite material tested in this work, it is envisaged that better stability results can be further achieved when higher performance perovskite solar cells are encapsulated using the PIB packaging techniques developed in this work. We propose that heat rather than moisture was the main cause of our PSC degradation. Furthermore, we propose that preventing the escape of volatile decomposition products from the perovskite solar cell materials is the key for stability. PIB encapsulation is a very promising packaging solution for perovskite solar cells, given its demonstrated effectiveness, ease of application, low application temperature, and low cost."
+            }
+          ]
+        },
+        {
+          "text": "碳基钙钛矿加速老化研究将湿度叠加高温、温度突变与偏压等应力分别评价，并用RPM描述衰减。湿度模型研究根据运行地点气候估算水分载荷。本题拟参考其应力拆分和气候载荷分析，比较组合处理在加速与户外条件下的差异。",
+          "evidence_ids": [
+            "E-366a54da2fb8",
+            "E-0735f4166652"
+          ],
+          "basis_quotes": [
+            {
+              "evidence_id": "E-366a54da2fb8",
+              "quote": "Currently, the topic of stability of perovskite solar cells (PSCs) has seized the paramount attention of the scientific community in the direction of achieving technological maturing for real-world applications. The present paper demonstrates a comprehensive investigation of the stability of carbon-based hole-transport-layer-free (C-based HTL-free) PSCs under accelerated ageing, providing also a comparative insight into the dependence of the degradation of the devices performance due to their ageing on the type of the electron-transport-layer (ETL) employed (mesoporous or planar). A complete set of accelerated ageing experiments were considered, including prolonged isothermal ageing at a high or a freezing temperature, thermal shock cycling, damp heat ageing and bias stressing. A semi-analytical model ((residual property model (RPM)) developed previously by one of the authors was also applied to predict the degradation of the performance of the solar cells due to their ageing. The investigation demonstrates that there is no one-size-fits-all answer on which type of ETL results in higher stability in PSCs, with the estimated T70 lifetime of both types of encapsulated devices exceeding 1000 h for most of the ageing experiments. Among the studied environmental ageing conditions, humidity combined with high temperature was found to be the most rigorous extrinsic factor that can lead to the severe degradation of PSCs in the case of a sealant failure. On the other hand, of the internal factors, the abrupt thermal changes lead to the highest deterioration of the performance of these devices. Finally, RPM accurately predicted the experimental data for all cases of accelerated ageing tests, setting it as a powerful and universal tool for routine evaluation of PSCs lifetime and reliability for new and established applications."
+            },
+            {
+              "evidence_id": "E-0735f4166652",
+              "quote": "Water is considered as an important degradation factor for PV-modules by causing hydrolysis of polymeric components, corrosion of glass and of metallic components like grids and interconnectors. The type approval testing of PV-modules according to the IEC standards takes water into account by means of the so called Damp-Heat test and the Frost-Thaw test. The test-conditions were designed long time ago and initially meant to reflect the service life of a module, but the type approval testing is not applicable for prediction of long-term durability behaviour, but a qualification test for the assurance of a minimum quality level. Basically absorption and mass transport of water into and within the module has to be considered. These phenomena depend on the ambient climate of the PV-module in use, the design (back-sheet, glass-glass, all polymer, e.g.), the operation conditions (rack-mounted, on rooftop, building integrated) and the material composition. We try to evaluate test conditions that are primarily based on the stresses occurring during the operation at specific locations by using monitored climatic data and applying phenomenological models for the estimation of the moisture load at the surfaces of PV-modules as function of the module temperature. A simple time transformation function was used for the design of appropriate damp-heat tests as accelerated service life tests. The evaluated testing times differ up to an order of magnitude for different climatic locations, depending on the kinetics of the dominant degradation processes."
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "gaps": [],
+  "report_revisions": [
+    {
+      "path": [
+        "sections",
+        0,
+        "blocks",
+        0,
+        "text"
+      ],
+      "text": "PC60BM界面钝化研究结合老化与光谱、电学表征，观察到钙钛矿的初始降解从界面开始。氧化物电子传输层研究进一步通过多种表征联系界面优先热分解与氧迁移。本题拟据此设置界面和体相的失效定位对照，分析面积放大后的变化。 PIB封装研究比较边缘密封与覆盖封装，并通过湿热和热循环跟踪效率变化。本题拟参考其封装结构比较与老化记录方式，将封装边界作为失效位置观测的一个维度。",
+      "evidence_ids": [
+        "E-7a7e5c053276",
+        "E-1b4cd95ba6cc",
+        "E-8d4e65573b38"
+      ],
+      "basis_quotes": [
+        {
+          "evidence_id": "E-7a7e5c053276",
+          "quote": "Titanium oxide (TiO2) is the most commonly employed electron transport layer (ETL) in planar perovskite solar cells (PSCs) structure (FTO/c-TiO2/CH3NH3PbI3/Spiro-OMeTAD/Ag). However, it suffers from defects such as oxygen vacancies and structural defects due to the formation of Ti3+ ions. While defects in TiO2 could play a role in determining the device performance, perovskite layer in PSCs also exhibits traps at interfaces and grain boundaries causing increased recombination losses lowering the power conversion efficiencies (PCE) of the devices. In this manuscript, we demonstrate the use of a thin interlayer of [6, 6]-phenyl-C60-butyric acid methyl ester (PC60BM) as a passivation layer between TiO2 and perovskite layer in planar PSC structure, as analysed using aging and stability studies. The study reveals that the quality of the interface between the constituent layers improves after introduction of PC60BM as passivation layer thus causing an enhancement in the performance of devices. The performance of the devices showed a peculiar behaviour when measured at different times with similar to 40% enhancement in PCE after 50 h followed by a drop when measured after 150 h. The initial improvement in the device performance was studied using photoluminescence (PL) spectroscopy which showed a blue shift in the emission while impedance spectroscopy measurements showed a significant reduction in charge transfer resistance after 50 h, aided by an improved band alignment as suggested by Kelvin probe force microscopy (KPFM). Further, we show that initiation of degradation in perovskite starts from interface instead of degradation in the bulk of perovskite layer."
+        },
+        {
+          "evidence_id": "E-1b4cd95ba6cc",
+          "quote": "The thermal instability of organic–inorganic halide perovskite solar cells (PSCs) is one of the most important factors restraining their commercialization. It has recently been reported that modifications at the interface between the electron transport layer (ETL) and the perovskite layer could effectively promote the long-term thermal stability of high-efficiency PSCs. However, few studies have disclosed the effect of the microstructure of ETLs, such as SnO_2 or TiO_2, on the thermal degradation pathway of the perovskite layer at nano-, or even atomic-scale, resolution. In this work, a variety of characterization techniques were used to detect the diffusion of the oxygen element from SnO_2/TiO_2 layers into organic–inorganic hybrid perovskite (OIHP) layers, which was accompanied by the thermal decomposition of MAPbI_3 and FA_(0.9)Cs_(0.1)PbI_3 films. Moreover, a preferential thermal decomposition of the perovskite layer at the SnO_2–perovskite interface was confirmed to be an adverse factor inducing the performance degradation of PSCs. Firstprinciples calculations further elucidate that dangling bonds at the SnO_2 or TiO_2 ETL–perovskite interface down-regulate the oxygen vacancy formation energy. Furthermore, a low segregation energy for oxygen diffusion (0.19–0.55 eV and 0.26 eV at SnO_2 and TiO_2–perovskite interfaces, respectively) accelerates the transfer of the oxygen element from SnO_2 or TiO_2 into OIHP layers and promotes the transfer of protons in the perovskite layer. Furthermore, the fabrication of planar OIHP solar cells based on an O_2-plasma treated ETL SnO_2 layer effectively improved their photoelectric performance and thermal stability, further confirming the important role of interfacial oxygen in modulating the stability of PSC devices."
+        },
+        {
+          "evidence_id": "E-8d4e65573b38",
+          "quote": "Metal halide perovskite solar cells (PSCs) have undergone rapid progress. However, unstable performance caused by sensitivity to environmental moisture and high temperature is a major impediment to commercialization of PSCs. In the present work, a low temperature, glass-glass encapsulation technique using high performance polyisobutylene (PIB) as the moisture barrier is investigated on planar glass/FTO/TiO2/FAPbI(3)/PTAA/gold perovskite solar cells. PIB was applied as either an edge seal or blanket layer. Electrical connections to the encapsulated PSCs were provided by either the FTO or Au layers. Results of a \"calcium test\" demonstrated that a PIB edge-seal effectively prevents moisture ingress. A shelf life test was performed and the PIB-sealed PSC was stable for at least 200 days. Damp heat and thermal cycling tests, in compliance with IEC61215:2016, were used to evaluate different encapsulation methods. Current-voltage measurements were performed regularly under simulated AM1.5G sunlight to monitor changes in PCE. The best results we have achieved to date maintained the initial efficiency after 540 h of damp heat testing and 200 thermal cycles. To the best of the authors' knowledge, these are among the best damp heat and thermal cycle test results for perovskite solar cells published to date. Given the modest performance of the cells (8% averaged from forward and reverse scans) especially with the more challenging FAPbI(3) perovskite material tested in this work, it is envisaged that better stability results can be further achieved when higher performance perovskite solar cells are encapsulated using the PIB packaging techniques developed in this work. We propose that heat rather than moisture was the main cause of our PSC degradation. Furthermore, we propose that preventing the escape of volatile decomposition products from the perovskite solar cell materials is the key for stability. PIB encapsulation is a very promising packaging solution for perovskite solar cells, given its demonstrated effectiveness, ease of application, low application temperature, and low cost."
+        }
+      ]
+    },
+    {
+      "path": [
+        "sections",
+        2,
+        "blocks",
+        0,
+        "text"
+      ],
+      "text": "PC60BM界面钝化研究结合老化与光谱、电学表征，观察到钙钛矿的初始降解从界面开始。氧化物电子传输层研究进一步通过多种表征联系界面优先热分解与氧迁移。本题拟据此设置界面和体相的失效定位对照，分析面积放大后的变化。 PIB封装研究比较边缘密封与覆盖封装，并通过湿热和热循环跟踪效率变化。本题拟参考其封装结构比较与老化记录方式，将封装边界作为失效位置观测的一个维度。",
+      "evidence_ids": [
+        "E-7a7e5c053276",
+        "E-1b4cd95ba6cc",
+        "E-8d4e65573b38"
+      ],
+      "basis_quotes": [
+        {
+          "evidence_id": "E-7a7e5c053276",
+          "quote": "Titanium oxide (TiO2) is the most commonly employed electron transport layer (ETL) in planar perovskite solar cells (PSCs) structure (FTO/c-TiO2/CH3NH3PbI3/Spiro-OMeTAD/Ag). However, it suffers from defects such as oxygen vacancies and structural defects due to the formation of Ti3+ ions. While defects in TiO2 could play a role in determining the device performance, perovskite layer in PSCs also exhibits traps at interfaces and grain boundaries causing increased recombination losses lowering the power conversion efficiencies (PCE) of the devices. In this manuscript, we demonstrate the use of a thin interlayer of [6, 6]-phenyl-C60-butyric acid methyl ester (PC60BM) as a passivation layer between TiO2 and perovskite layer in planar PSC structure, as analysed using aging and stability studies. The study reveals that the quality of the interface between the constituent layers improves after introduction of PC60BM as passivation layer thus causing an enhancement in the performance of devices. The performance of the devices showed a peculiar behaviour when measured at different times with similar to 40% enhancement in PCE after 50 h followed by a drop when measured after 150 h. The initial improvement in the device performance was studied using photoluminescence (PL) spectroscopy which showed a blue shift in the emission while impedance spectroscopy measurements showed a significant reduction in charge transfer resistance after 50 h, aided by an improved band alignment as suggested by Kelvin probe force microscopy (KPFM). Further, we show that initiation of degradation in perovskite starts from interface instead of degradation in the bulk of perovskite layer."
+        },
+        {
+          "evidence_id": "E-1b4cd95ba6cc",
+          "quote": "The thermal instability of organic–inorganic halide perovskite solar cells (PSCs) is one of the most important factors restraining their commercialization. It has recently been reported that modifications at the interface between the electron transport layer (ETL) and the perovskite layer could effectively promote the long-term thermal stability of high-efficiency PSCs. However, few studies have disclosed the effect of the microstructure of ETLs, such as SnO_2 or TiO_2, on the thermal degradation pathway of the perovskite layer at nano-, or even atomic-scale, resolution. In this work, a variety of characterization techniques were used to detect the diffusion of the oxygen element from SnO_2/TiO_2 layers into organic–inorganic hybrid perovskite (OIHP) layers, which was accompanied by the thermal decomposition of MAPbI_3 and FA_(0.9)Cs_(0.1)PbI_3 films. Moreover, a preferential thermal decomposition of the perovskite layer at the SnO_2–perovskite interface was confirmed to be an adverse factor inducing the performance degradation of PSCs. Firstprinciples calculations further elucidate that dangling bonds at the SnO_2 or TiO_2 ETL–perovskite interface down-regulate the oxygen vacancy formation energy. Furthermore, a low segregation energy for oxygen diffusion (0.19–0.55 eV and 0.26 eV at SnO_2 and TiO_2–perovskite interfaces, respectively) accelerates the transfer of the oxygen element from SnO_2 or TiO_2 into OIHP layers and promotes the transfer of protons in the perovskite layer. Furthermore, the fabrication of planar OIHP solar cells based on an O_2-plasma treated ETL SnO_2 layer effectively improved their photoelectric performance and thermal stability, further confirming the important role of interfacial oxygen in modulating the stability of PSC devices."
+        },
+        {
+          "evidence_id": "E-8d4e65573b38",
+          "quote": "Metal halide perovskite solar cells (PSCs) have undergone rapid progress. However, unstable performance caused by sensitivity to environmental moisture and high temperature is a major impediment to commercialization of PSCs. In the present work, a low temperature, glass-glass encapsulation technique using high performance polyisobutylene (PIB) as the moisture barrier is investigated on planar glass/FTO/TiO2/FAPbI(3)/PTAA/gold perovskite solar cells. PIB was applied as either an edge seal or blanket layer. Electrical connections to the encapsulated PSCs were provided by either the FTO or Au layers. Results of a \"calcium test\" demonstrated that a PIB edge-seal effectively prevents moisture ingress. A shelf life test was performed and the PIB-sealed PSC was stable for at least 200 days. Damp heat and thermal cycling tests, in compliance with IEC61215:2016, were used to evaluate different encapsulation methods. Current-voltage measurements were performed regularly under simulated AM1.5G sunlight to monitor changes in PCE. The best results we have achieved to date maintained the initial efficiency after 540 h of damp heat testing and 200 thermal cycles. To the best of the authors' knowledge, these are among the best damp heat and thermal cycle test results for perovskite solar cells published to date. Given the modest performance of the cells (8% averaged from forward and reverse scans) especially with the more challenging FAPbI(3) perovskite material tested in this work, it is envisaged that better stability results can be further achieved when higher performance perovskite solar cells are encapsulated using the PIB packaging techniques developed in this work. We propose that heat rather than moisture was the main cause of our PSC degradation. Furthermore, we propose that preventing the escape of volatile decomposition products from the perovskite solar cell materials is the key for stability. PIB encapsulation is a very promising packaging solution for perovskite solar cells, given its demonstrated effectiveness, ease of application, low application temperature, and low cost."
+        }
+      ]
+    },
+    {
+      "path": [
+        "sections",
+        2,
+        "blocks",
+        2,
+        "text"
+      ],
+      "text": "PC60BM界面钝化研究结合老化与光谱、电学表征，观察到钙钛矿的初始降解从界面开始。氧化物电子传输层研究进一步通过多种表征联系界面优先热分解与氧迁移。本题拟据此设置界面和体相的失效定位对照，分析面积放大后的变化。 PIB封装研究比较边缘密封与覆盖封装，并通过湿热和热循环跟踪效率变化。本题拟参考其封装结构比较与老化记录方式，将封装边界作为失效位置观测的一个维度。",
+      "evidence_ids": [
+        "E-7a7e5c053276",
+        "E-1b4cd95ba6cc",
+        "E-8d4e65573b38"
+      ],
+      "basis_quotes": [
+        {
+          "evidence_id": "E-7a7e5c053276",
+          "quote": "Titanium oxide (TiO2) is the most commonly employed electron transport layer (ETL) in planar perovskite solar cells (PSCs) structure (FTO/c-TiO2/CH3NH3PbI3/Spiro-OMeTAD/Ag). However, it suffers from defects such as oxygen vacancies and structural defects due to the formation of Ti3+ ions. While defects in TiO2 could play a role in determining the device performance, perovskite layer in PSCs also exhibits traps at interfaces and grain boundaries causing increased recombination losses lowering the power conversion efficiencies (PCE) of the devices. In this manuscript, we demonstrate the use of a thin interlayer of [6, 6]-phenyl-C60-butyric acid methyl ester (PC60BM) as a passivation layer between TiO2 and perovskite layer in planar PSC structure, as analysed using aging and stability studies. The study reveals that the quality of the interface between the constituent layers improves after introduction of PC60BM as passivation layer thus causing an enhancement in the performance of devices. The performance of the devices showed a peculiar behaviour when measured at different times with similar to 40% enhancement in PCE after 50 h followed by a drop when measured after 150 h. The initial improvement in the device performance was studied using photoluminescence (PL) spectroscopy which showed a blue shift in the emission while impedance spectroscopy measurements showed a significant reduction in charge transfer resistance after 50 h, aided by an improved band alignment as suggested by Kelvin probe force microscopy (KPFM). Further, we show that initiation of degradation in perovskite starts from interface instead of degradation in the bulk of perovskite layer."
+        },
+        {
+          "evidence_id": "E-1b4cd95ba6cc",
+          "quote": "The thermal instability of organic–inorganic halide perovskite solar cells (PSCs) is one of the most important factors restraining their commercialization. It has recently been reported that modifications at the interface between the electron transport layer (ETL) and the perovskite layer could effectively promote the long-term thermal stability of high-efficiency PSCs. However, few studies have disclosed the effect of the microstructure of ETLs, such as SnO_2 or TiO_2, on the thermal degradation pathway of the perovskite layer at nano-, or even atomic-scale, resolution. In this work, a variety of characterization techniques were used to detect the diffusion of the oxygen element from SnO_2/TiO_2 layers into organic–inorganic hybrid perovskite (OIHP) layers, which was accompanied by the thermal decomposition of MAPbI_3 and FA_(0.9)Cs_(0.1)PbI_3 films. Moreover, a preferential thermal decomposition of the perovskite layer at the SnO_2–perovskite interface was confirmed to be an adverse factor inducing the performance degradation of PSCs. Firstprinciples calculations further elucidate that dangling bonds at the SnO_2 or TiO_2 ETL–perovskite interface down-regulate the oxygen vacancy formation energy. Furthermore, a low segregation energy for oxygen diffusion (0.19–0.55 eV and 0.26 eV at SnO_2 and TiO_2–perovskite interfaces, respectively) accelerates the transfer of the oxygen element from SnO_2 or TiO_2 into OIHP layers and promotes the transfer of protons in the perovskite layer. Furthermore, the fabrication of planar OIHP solar cells based on an O_2-plasma treated ETL SnO_2 layer effectively improved their photoelectric performance and thermal stability, further confirming the important role of interfacial oxygen in modulating the stability of PSC devices."
+        },
+        {
+          "evidence_id": "E-8d4e65573b38",
+          "quote": "Metal halide perovskite solar cells (PSCs) have undergone rapid progress. However, unstable performance caused by sensitivity to environmental moisture and high temperature is a major impediment to commercialization of PSCs. In the present work, a low temperature, glass-glass encapsulation technique using high performance polyisobutylene (PIB) as the moisture barrier is investigated on planar glass/FTO/TiO2/FAPbI(3)/PTAA/gold perovskite solar cells. PIB was applied as either an edge seal or blanket layer. Electrical connections to the encapsulated PSCs were provided by either the FTO or Au layers. Results of a \"calcium test\" demonstrated that a PIB edge-seal effectively prevents moisture ingress. A shelf life test was performed and the PIB-sealed PSC was stable for at least 200 days. Damp heat and thermal cycling tests, in compliance with IEC61215:2016, were used to evaluate different encapsulation methods. Current-voltage measurements were performed regularly under simulated AM1.5G sunlight to monitor changes in PCE. The best results we have achieved to date maintained the initial efficiency after 540 h of damp heat testing and 200 thermal cycles. To the best of the authors' knowledge, these are among the best damp heat and thermal cycle test results for perovskite solar cells published to date. Given the modest performance of the cells (8% averaged from forward and reverse scans) especially with the more challenging FAPbI(3) perovskite material tested in this work, it is envisaged that better stability results can be further achieved when higher performance perovskite solar cells are encapsulated using the PIB packaging techniques developed in this work. We propose that heat rather than moisture was the main cause of our PSC degradation. Furthermore, we propose that preventing the escape of volatile decomposition products from the perovskite solar cell materials is the key for stability. PIB encapsulation is a very promising packaging solution for perovskite solar cells, given its demonstrated effectiveness, ease of application, low application temperature, and low cost."
+        }
+      ]
+    },
+    {
+      "path": [
+        "sections",
+        4,
+        "blocks",
+        0,
+        "text"
+      ],
+      "text": "PC60BM界面钝化研究结合老化与光谱、电学表征，观察到钙钛矿的初始降解从界面开始。氧化物电子传输层研究进一步通过多种表征联系界面优先热分解与氧迁移。本题拟据此设置界面和体相的失效定位对照，分析面积放大后的变化。 PIB封装研究比较边缘密封与覆盖封装，并通过湿热和热循环跟踪效率变化。本题拟参考其封装结构比较与老化记录方式，将封装边界作为失效位置观测的一个维度。",
+      "evidence_ids": [
+        "E-7a7e5c053276",
+        "E-1b4cd95ba6cc",
+        "E-8d4e65573b38"
+      ],
+      "basis_quotes": [
+        {
+          "evidence_id": "E-7a7e5c053276",
+          "quote": "Titanium oxide (TiO2) is the most commonly employed electron transport layer (ETL) in planar perovskite solar cells (PSCs) structure (FTO/c-TiO2/CH3NH3PbI3/Spiro-OMeTAD/Ag). However, it suffers from defects such as oxygen vacancies and structural defects due to the formation of Ti3+ ions. While defects in TiO2 could play a role in determining the device performance, perovskite layer in PSCs also exhibits traps at interfaces and grain boundaries causing increased recombination losses lowering the power conversion efficiencies (PCE) of the devices. In this manuscript, we demonstrate the use of a thin interlayer of [6, 6]-phenyl-C60-butyric acid methyl ester (PC60BM) as a passivation layer between TiO2 and perovskite layer in planar PSC structure, as analysed using aging and stability studies. The study reveals that the quality of the interface between the constituent layers improves after introduction of PC60BM as passivation layer thus causing an enhancement in the performance of devices. The performance of the devices showed a peculiar behaviour when measured at different times with similar to 40% enhancement in PCE after 50 h followed by a drop when measured after 150 h. The initial improvement in the device performance was studied using photoluminescence (PL) spectroscopy which showed a blue shift in the emission while impedance spectroscopy measurements showed a significant reduction in charge transfer resistance after 50 h, aided by an improved band alignment as suggested by Kelvin probe force microscopy (KPFM). Further, we show that initiation of degradation in perovskite starts from interface instead of degradation in the bulk of perovskite layer."
+        },
+        {
+          "evidence_id": "E-1b4cd95ba6cc",
+          "quote": "The thermal instability of organic–inorganic halide perovskite solar cells (PSCs) is one of the most important factors restraining their commercialization. It has recently been reported that modifications at the interface between the electron transport layer (ETL) and the perovskite layer could effectively promote the long-term thermal stability of high-efficiency PSCs. However, few studies have disclosed the effect of the microstructure of ETLs, such as SnO_2 or TiO_2, on the thermal degradation pathway of the perovskite layer at nano-, or even atomic-scale, resolution. In this work, a variety of characterization techniques were used to detect the diffusion of the oxygen element from SnO_2/TiO_2 layers into organic–inorganic hybrid perovskite (OIHP) layers, which was accompanied by the thermal decomposition of MAPbI_3 and FA_(0.9)Cs_(0.1)PbI_3 films. Moreover, a preferential thermal decomposition of the perovskite layer at the SnO_2–perovskite interface was confirmed to be an adverse factor inducing the performance degradation of PSCs. Firstprinciples calculations further elucidate that dangling bonds at the SnO_2 or TiO_2 ETL–perovskite interface down-regulate the oxygen vacancy formation energy. Furthermore, a low segregation energy for oxygen diffusion (0.19–0.55 eV and 0.26 eV at SnO_2 and TiO_2–perovskite interfaces, respectively) accelerates the transfer of the oxygen element from SnO_2 or TiO_2 into OIHP layers and promotes the transfer of protons in the perovskite layer. Furthermore, the fabrication of planar OIHP solar cells based on an O_2-plasma treated ETL SnO_2 layer effectively improved their photoelectric performance and thermal stability, further confirming the important role of interfacial oxygen in modulating the stability of PSC devices."
+        },
+        {
+          "evidence_id": "E-8d4e65573b38",
+          "quote": "Metal halide perovskite solar cells (PSCs) have undergone rapid progress. However, unstable performance caused by sensitivity to environmental moisture and high temperature is a major impediment to commercialization of PSCs. In the present work, a low temperature, glass-glass encapsulation technique using high performance polyisobutylene (PIB) as the moisture barrier is investigated on planar glass/FTO/TiO2/FAPbI(3)/PTAA/gold perovskite solar cells. PIB was applied as either an edge seal or blanket layer. Electrical connections to the encapsulated PSCs were provided by either the FTO or Au layers. Results of a \"calcium test\" demonstrated that a PIB edge-seal effectively prevents moisture ingress. A shelf life test was performed and the PIB-sealed PSC was stable for at least 200 days. Damp heat and thermal cycling tests, in compliance with IEC61215:2016, were used to evaluate different encapsulation methods. Current-voltage measurements were performed regularly under simulated AM1.5G sunlight to monitor changes in PCE. The best results we have achieved to date maintained the initial efficiency after 540 h of damp heat testing and 200 thermal cycles. To the best of the authors' knowledge, these are among the best damp heat and thermal cycle test results for perovskite solar cells published to date. Given the modest performance of the cells (8% averaged from forward and reverse scans) especially with the more challenging FAPbI(3) perovskite material tested in this work, it is envisaged that better stability results can be further achieved when higher performance perovskite solar cells are encapsulated using the PIB packaging techniques developed in this work. We propose that heat rather than moisture was the main cause of our PSC degradation. Furthermore, we propose that preventing the escape of volatile decomposition products from the perovskite solar cell materials is the key for stability. PIB encapsulation is a very promising packaging solution for perovskite solar cells, given its demonstrated effectiveness, ease of application, low application temperature, and low cost."
+        }
+      ]
+    },
+    {
+      "path": [
+        "sections",
+        4,
+        "blocks",
+        1,
+        "text"
+      ],
+      "text": "PC60BM界面钝化研究结合老化与光谱、电学表征，观察到钙钛矿的初始降解从界面开始。氧化物电子传输层研究进一步通过多种表征联系界面优先热分解与氧迁移。本题拟据此设置界面和体相的失效定位对照，分析面积放大后的变化。 PIB封装研究比较边缘密封与覆盖封装，并通过湿热和热循环跟踪效率变化。本题拟参考其封装结构比较与老化记录方式，将封装边界作为失效位置观测的一个维度。",
+      "evidence_ids": [
+        "E-7a7e5c053276",
+        "E-1b4cd95ba6cc",
+        "E-8d4e65573b38"
+      ],
+      "basis_quotes": [
+        {
+          "evidence_id": "E-7a7e5c053276",
+          "quote": "Titanium oxide (TiO2) is the most commonly employed electron transport layer (ETL) in planar perovskite solar cells (PSCs) structure (FTO/c-TiO2/CH3NH3PbI3/Spiro-OMeTAD/Ag). However, it suffers from defects such as oxygen vacancies and structural defects due to the formation of Ti3+ ions. While defects in TiO2 could play a role in determining the device performance, perovskite layer in PSCs also exhibits traps at interfaces and grain boundaries causing increased recombination losses lowering the power conversion efficiencies (PCE) of the devices. In this manuscript, we demonstrate the use of a thin interlayer of [6, 6]-phenyl-C60-butyric acid methyl ester (PC60BM) as a passivation layer between TiO2 and perovskite layer in planar PSC structure, as analysed using aging and stability studies. The study reveals that the quality of the interface between the constituent layers improves after introduction of PC60BM as passivation layer thus causing an enhancement in the performance of devices. The performance of the devices showed a peculiar behaviour when measured at different times with similar to 40% enhancement in PCE after 50 h followed by a drop when measured after 150 h. The initial improvement in the device performance was studied using photoluminescence (PL) spectroscopy which showed a blue shift in the emission while impedance spectroscopy measurements showed a significant reduction in charge transfer resistance after 50 h, aided by an improved band alignment as suggested by Kelvin probe force microscopy (KPFM). Further, we show that initiation of degradation in perovskite starts from interface instead of degradation in the bulk of perovskite layer."
+        },
+        {
+          "evidence_id": "E-1b4cd95ba6cc",
+          "quote": "The thermal instability of organic–inorganic halide perovskite solar cells (PSCs) is one of the most important factors restraining their commercialization. It has recently been reported that modifications at the interface between the electron transport layer (ETL) and the perovskite layer could effectively promote the long-term thermal stability of high-efficiency PSCs. However, few studies have disclosed the effect of the microstructure of ETLs, such as SnO_2 or TiO_2, on the thermal degradation pathway of the perovskite layer at nano-, or even atomic-scale, resolution. In this work, a variety of characterization techniques were used to detect the diffusion of the oxygen element from SnO_2/TiO_2 layers into organic–inorganic hybrid perovskite (OIHP) layers, which was accompanied by the thermal decomposition of MAPbI_3 and FA_(0.9)Cs_(0.1)PbI_3 films. Moreover, a preferential thermal decomposition of the perovskite layer at the SnO_2–perovskite interface was confirmed to be an adverse factor inducing the performance degradation of PSCs. Firstprinciples calculations further elucidate that dangling bonds at the SnO_2 or TiO_2 ETL–perovskite interface down-regulate the oxygen vacancy formation energy. Furthermore, a low segregation energy for oxygen diffusion (0.19–0.55 eV and 0.26 eV at SnO_2 and TiO_2–perovskite interfaces, respectively) accelerates the transfer of the oxygen element from SnO_2 or TiO_2 into OIHP layers and promotes the transfer of protons in the perovskite layer. Furthermore, the fabrication of planar OIHP solar cells based on an O_2-plasma treated ETL SnO_2 layer effectively improved their photoelectric performance and thermal stability, further confirming the important role of interfacial oxygen in modulating the stability of PSC devices."
+        },
+        {
+          "evidence_id": "E-8d4e65573b38",
+          "quote": "Metal halide perovskite solar cells (PSCs) have undergone rapid progress. However, unstable performance caused by sensitivity to environmental moisture and high temperature is a major impediment to commercialization of PSCs. In the present work, a low temperature, glass-glass encapsulation technique using high performance polyisobutylene (PIB) as the moisture barrier is investigated on planar glass/FTO/TiO2/FAPbI(3)/PTAA/gold perovskite solar cells. PIB was applied as either an edge seal or blanket layer. Electrical connections to the encapsulated PSCs were provided by either the FTO or Au layers. Results of a \"calcium test\" demonstrated that a PIB edge-seal effectively prevents moisture ingress. A shelf life test was performed and the PIB-sealed PSC was stable for at least 200 days. Damp heat and thermal cycling tests, in compliance with IEC61215:2016, were used to evaluate different encapsulation methods. Current-voltage measurements were performed regularly under simulated AM1.5G sunlight to monitor changes in PCE. The best results we have achieved to date maintained the initial efficiency after 540 h of damp heat testing and 200 thermal cycles. To the best of the authors' knowledge, these are among the best damp heat and thermal cycle test results for perovskite solar cells published to date. Given the modest performance of the cells (8% averaged from forward and reverse scans) especially with the more challenging FAPbI(3) perovskite material tested in this work, it is envisaged that better stability results can be further achieved when higher performance perovskite solar cells are encapsulated using the PIB packaging techniques developed in this work. We propose that heat rather than moisture was the main cause of our PSC degradation. Furthermore, we propose that preventing the escape of volatile decomposition products from the perovskite solar cell materials is the key for stability. PIB encapsulation is a very promising packaging solution for perovskite solar cells, given its demonstrated effectiveness, ease of application, low application temperature, and low cost."
+        }
+      ]
+    },
+    {
+      "path": [
+        "sections",
+        4,
+        "blocks",
+        2,
+        "text"
+      ],
+      "text": "PC60BM界面钝化研究结合老化与光谱、电学表征，观察到钙钛矿的初始降解从界面开始。氧化物电子传输层研究进一步通过多种表征联系界面优先热分解与氧迁移。本题拟据此设置界面和体相的失效定位对照，分析面积放大后的变化。 PIB封装研究比较边缘密封与覆盖封装，并通过湿热和热循环跟踪效率变化。本题拟参考其封装结构比较与老化记录方式，将封装边界作为失效位置观测的一个维度。",
+      "evidence_ids": [
+        "E-7a7e5c053276",
+        "E-1b4cd95ba6cc",
+        "E-8d4e65573b38"
+      ],
+      "basis_quotes": [
+        {
+          "evidence_id": "E-7a7e5c053276",
+          "quote": "Titanium oxide (TiO2) is the most commonly employed electron transport layer (ETL) in planar perovskite solar cells (PSCs) structure (FTO/c-TiO2/CH3NH3PbI3/Spiro-OMeTAD/Ag). However, it suffers from defects such as oxygen vacancies and structural defects due to the formation of Ti3+ ions. While defects in TiO2 could play a role in determining the device performance, perovskite layer in PSCs also exhibits traps at interfaces and grain boundaries causing increased recombination losses lowering the power conversion efficiencies (PCE) of the devices. In this manuscript, we demonstrate the use of a thin interlayer of [6, 6]-phenyl-C60-butyric acid methyl ester (PC60BM) as a passivation layer between TiO2 and perovskite layer in planar PSC structure, as analysed using aging and stability studies. The study reveals that the quality of the interface between the constituent layers improves after introduction of PC60BM as passivation layer thus causing an enhancement in the performance of devices. The performance of the devices showed a peculiar behaviour when measured at different times with similar to 40% enhancement in PCE after 50 h followed by a drop when measured after 150 h. The initial improvement in the device performance was studied using photoluminescence (PL) spectroscopy which showed a blue shift in the emission while impedance spectroscopy measurements showed a significant reduction in charge transfer resistance after 50 h, aided by an improved band alignment as suggested by Kelvin probe force microscopy (KPFM). Further, we show that initiation of degradation in perovskite starts from interface instead of degradation in the bulk of perovskite layer."
+        },
+        {
+          "evidence_id": "E-1b4cd95ba6cc",
+          "quote": "The thermal instability of organic–inorganic halide perovskite solar cells (PSCs) is one of the most important factors restraining their commercialization. It has recently been reported that modifications at the interface between the electron transport layer (ETL) and the perovskite layer could effectively promote the long-term thermal stability of high-efficiency PSCs. However, few studies have disclosed the effect of the microstructure of ETLs, such as SnO_2 or TiO_2, on the thermal degradation pathway of the perovskite layer at nano-, or even atomic-scale, resolution. In this work, a variety of characterization techniques were used to detect the diffusion of the oxygen element from SnO_2/TiO_2 layers into organic–inorganic hybrid perovskite (OIHP) layers, which was accompanied by the thermal decomposition of MAPbI_3 and FA_(0.9)Cs_(0.1)PbI_3 films. Moreover, a preferential thermal decomposition of the perovskite layer at the SnO_2–perovskite interface was confirmed to be an adverse factor inducing the performance degradation of PSCs. Firstprinciples calculations further elucidate that dangling bonds at the SnO_2 or TiO_2 ETL–perovskite interface down-regulate the oxygen vacancy formation energy. Furthermore, a low segregation energy for oxygen diffusion (0.19–0.55 eV and 0.26 eV at SnO_2 and TiO_2–perovskite interfaces, respectively) accelerates the transfer of the oxygen element from SnO_2 or TiO_2 into OIHP layers and promotes the transfer of protons in the perovskite layer. Furthermore, the fabrication of planar OIHP solar cells based on an O_2-plasma treated ETL SnO_2 layer effectively improved their photoelectric performance and thermal stability, further confirming the important role of interfacial oxygen in modulating the stability of PSC devices."
+        },
+        {
+          "evidence_id": "E-8d4e65573b38",
+          "quote": "Metal halide perovskite solar cells (PSCs) have undergone rapid progress. However, unstable performance caused by sensitivity to environmental moisture and high temperature is a major impediment to commercialization of PSCs. In the present work, a low temperature, glass-glass encapsulation technique using high performance polyisobutylene (PIB) as the moisture barrier is investigated on planar glass/FTO/TiO2/FAPbI(3)/PTAA/gold perovskite solar cells. PIB was applied as either an edge seal or blanket layer. Electrical connections to the encapsulated PSCs were provided by either the FTO or Au layers. Results of a \"calcium test\" demonstrated that a PIB edge-seal effectively prevents moisture ingress. A shelf life test was performed and the PIB-sealed PSC was stable for at least 200 days. Damp heat and thermal cycling tests, in compliance with IEC61215:2016, were used to evaluate different encapsulation methods. Current-voltage measurements were performed regularly under simulated AM1.5G sunlight to monitor changes in PCE. The best results we have achieved to date maintained the initial efficiency after 540 h of damp heat testing and 200 thermal cycles. To the best of the authors' knowledge, these are among the best damp heat and thermal cycle test results for perovskite solar cells published to date. Given the modest performance of the cells (8% averaged from forward and reverse scans) especially with the more challenging FAPbI(3) perovskite material tested in this work, it is envisaged that better stability results can be further achieved when higher performance perovskite solar cells are encapsulated using the PIB packaging techniques developed in this work. We propose that heat rather than moisture was the main cause of our PSC degradation. Furthermore, we propose that preventing the escape of volatile decomposition products from the perovskite solar cell materials is the key for stability. PIB encapsulation is a very promising packaging solution for perovskite solar cells, given its demonstrated effectiveness, ease of application, low application temperature, and low cost."
+        }
+      ]
+    },
+    {
+      "path": [
+        "table_specs",
+        0,
+        "rows",
+        2,
+        "参考文献"
+      ],
+      "text": "PC60BM界面钝化研究结合老化与光谱、电学表征，观察到钙钛矿的初始降解从界面开始。氧化物电子传输层研究进一步通过多种表征联系界面优先热分解与氧迁移。本题拟据此设置界面和体相的失效定位对照，分析面积放大后的变化。 PIB封装研究比较边缘密封与覆盖封装，并通过湿热和热循环跟踪效率变化。本题拟参考其封装结构比较与老化记录方式，将封装边界作为失效位置观测的一个维度。",
+      "evidence_ids": [
+        "E-7a7e5c053276",
+        "E-1b4cd95ba6cc",
+        "E-8d4e65573b38"
+      ],
+      "basis_quotes": [
+        {
+          "evidence_id": "E-7a7e5c053276",
+          "quote": "Titanium oxide (TiO2) is the most commonly employed electron transport layer (ETL) in planar perovskite solar cells (PSCs) structure (FTO/c-TiO2/CH3NH3PbI3/Spiro-OMeTAD/Ag). However, it suffers from defects such as oxygen vacancies and structural defects due to the formation of Ti3+ ions. While defects in TiO2 could play a role in determining the device performance, perovskite layer in PSCs also exhibits traps at interfaces and grain boundaries causing increased recombination losses lowering the power conversion efficiencies (PCE) of the devices. In this manuscript, we demonstrate the use of a thin interlayer of [6, 6]-phenyl-C60-butyric acid methyl ester (PC60BM) as a passivation layer between TiO2 and perovskite layer in planar PSC structure, as analysed using aging and stability studies. The study reveals that the quality of the interface between the constituent layers improves after introduction of PC60BM as passivation layer thus causing an enhancement in the performance of devices. The performance of the devices showed a peculiar behaviour when measured at different times with similar to 40% enhancement in PCE after 50 h followed by a drop when measured after 150 h. The initial improvement in the device performance was studied using photoluminescence (PL) spectroscopy which showed a blue shift in the emission while impedance spectroscopy measurements showed a significant reduction in charge transfer resistance after 50 h, aided by an improved band alignment as suggested by Kelvin probe force microscopy (KPFM). Further, we show that initiation of degradation in perovskite starts from interface instead of degradation in the bulk of perovskite layer."
+        },
+        {
+          "evidence_id": "E-1b4cd95ba6cc",
+          "quote": "The thermal instability of organic–inorganic halide perovskite solar cells (PSCs) is one of the most important factors restraining their commercialization. It has recently been reported that modifications at the interface between the electron transport layer (ETL) and the perovskite layer could effectively promote the long-term thermal stability of high-efficiency PSCs. However, few studies have disclosed the effect of the microstructure of ETLs, such as SnO_2 or TiO_2, on the thermal degradation pathway of the perovskite layer at nano-, or even atomic-scale, resolution. In this work, a variety of characterization techniques were used to detect the diffusion of the oxygen element from SnO_2/TiO_2 layers into organic–inorganic hybrid perovskite (OIHP) layers, which was accompanied by the thermal decomposition of MAPbI_3 and FA_(0.9)Cs_(0.1)PbI_3 films. Moreover, a preferential thermal decomposition of the perovskite layer at the SnO_2–perovskite interface was confirmed to be an adverse factor inducing the performance degradation of PSCs. Firstprinciples calculations further elucidate that dangling bonds at the SnO_2 or TiO_2 ETL–perovskite interface down-regulate the oxygen vacancy formation energy. Furthermore, a low segregation energy for oxygen diffusion (0.19–0.55 eV and 0.26 eV at SnO_2 and TiO_2–perovskite interfaces, respectively) accelerates the transfer of the oxygen element from SnO_2 or TiO_2 into OIHP layers and promotes the transfer of protons in the perovskite layer. Furthermore, the fabrication of planar OIHP solar cells based on an O_2-plasma treated ETL SnO_2 layer effectively improved their photoelectric performance and thermal stability, further confirming the important role of interfacial oxygen in modulating the stability of PSC devices."
+        },
+        {
+          "evidence_id": "E-8d4e65573b38",
+          "quote": "Metal halide perovskite solar cells (PSCs) have undergone rapid progress. However, unstable performance caused by sensitivity to environmental moisture and high temperature is a major impediment to commercialization of PSCs. In the present work, a low temperature, glass-glass encapsulation technique using high performance polyisobutylene (PIB) as the moisture barrier is investigated on planar glass/FTO/TiO2/FAPbI(3)/PTAA/gold perovskite solar cells. PIB was applied as either an edge seal or blanket layer. Electrical connections to the encapsulated PSCs were provided by either the FTO or Au layers. Results of a \"calcium test\" demonstrated that a PIB edge-seal effectively prevents moisture ingress. A shelf life test was performed and the PIB-sealed PSC was stable for at least 200 days. Damp heat and thermal cycling tests, in compliance with IEC61215:2016, were used to evaluate different encapsulation methods. Current-voltage measurements were performed regularly under simulated AM1.5G sunlight to monitor changes in PCE. The best results we have achieved to date maintained the initial efficiency after 540 h of damp heat testing and 200 thermal cycles. To the best of the authors' knowledge, these are among the best damp heat and thermal cycle test results for perovskite solar cells published to date. Given the modest performance of the cells (8% averaged from forward and reverse scans) especially with the more challenging FAPbI(3) perovskite material tested in this work, it is envisaged that better stability results can be further achieved when higher performance perovskite solar cells are encapsulated using the PIB packaging techniques developed in this work. We propose that heat rather than moisture was the main cause of our PSC degradation. Furthermore, we propose that preventing the escape of volatile decomposition products from the perovskite solar cell materials is the key for stability. PIB encapsulation is a very promising packaging solution for perovskite solar cells, given its demonstrated effectiveness, ease of application, low application temperature, and low cost."
+        }
+      ]
+    }
+  ],
+  "excluded_sources": [
+    {
+      "evidence_id": "E-689b5ce7a1bd",
+      "reason": "当前五题采用了更直接的对象、方法或数据来源，该条未纳入正式候选题依据。"
+    },
+    {
+      "evidence_id": "E-1d4d6fc15a5d",
+      "reason": "当前五题采用了更直接的对象、方法或数据来源，该条未纳入正式候选题依据。"
+    },
+    {
+      "evidence_id": "E-fbdab8b3eac8",
+      "reason": "当前五题采用了更直接的对象、方法或数据来源，该条未纳入正式候选题依据。"
+    },
+    {
+      "evidence_id": "E-15d158a2e036",
+      "reason": "当前五题采用了更直接的对象、方法或数据来源，该条未纳入正式候选题依据。"
+    },
+    {
+      "evidence_id": "E-e5389532b92e",
+      "reason": "当前五题采用了更直接的对象、方法或数据来源，该条未纳入正式候选题依据。"
+    },
+    {
+      "evidence_id": "E-1de469812f32",
+      "reason": "当前五题采用了更直接的对象、方法或数据来源，该条未纳入正式候选题依据。"
+    },
+    {
+      "evidence_id": "E-93fd56bbd742",
+      "reason": "当前五题采用了更直接的对象、方法或数据来源，该条未纳入正式候选题依据。"
+    },
+    {
+      "evidence_id": "E-fb949d59675d",
+      "reason": "当前五题采用了更直接的对象、方法或数据来源，该条未纳入正式候选题依据。"
+    },
+    {
+      "evidence_id": "E-1c56cb778315",
+      "reason": "当前五题采用了更直接的对象、方法或数据来源，该条未纳入正式候选题依据。"
+    },
+    {
+      "evidence_id": "E-2cea3adb4d8b",
+      "reason": "当前五题采用了更直接的对象、方法或数据来源，该条未纳入正式候选题依据。"
+    },
+    {
+      "evidence_id": "E-74d1521e47ca",
+      "reason": "当前五题采用了更直接的对象、方法或数据来源，该条未纳入正式候选题依据。"
+    },
+    {
+      "evidence_id": "E-d1781bfc44bd",
+      "reason": "当前五题采用了更直接的对象、方法或数据来源，该条未纳入正式候选题依据。"
+    },
+    {
+      "evidence_id": "E-80d3c3bcf81d",
+      "reason": "当前五题采用了更直接的对象、方法或数据来源，该条未纳入正式候选题依据。"
+    },
+    {
+      "evidence_id": "E-a24d2cb61f22",
+      "reason": "当前五题采用了更直接的对象、方法或数据来源，该条未纳入正式候选题依据。"
+    },
+    {
+      "evidence_id": "E-8d0c4889d9e7",
+      "reason": "当前五题采用了更直接的对象、方法或数据来源，该条未纳入正式候选题依据。"
+    },
+    {
+      "evidence_id": "E-6855b741086e",
+      "reason": "当前五题采用了更直接的对象、方法或数据来源，该条未纳入正式候选题依据。"
+    },
+    {
+      "evidence_id": "E-cd7d6b0d9513",
+      "reason": "当前五题采用了更直接的对象、方法或数据来源，该条未纳入正式候选题依据。"
+    },
+    {
+      "evidence_id": "E-09b47b140d38",
+      "reason": "当前五题采用了更直接的对象、方法或数据来源，该条未纳入正式候选题依据。"
+    },
+    {
+      "evidence_id": "E-01eae1c16059",
+      "reason": "当前五题采用了更直接的对象、方法或数据来源，该条未纳入正式候选题依据。"
+    },
+    {
+      "evidence_id": "E-f2d33d16189e",
+      "reason": "当前五题采用了更直接的对象、方法或数据来源，该条未纳入正式候选题依据。"
+    },
+    {
+      "evidence_id": "E-62f8d8c5d632",
+      "reason": "当前五题采用了更直接的对象、方法或数据来源，该条未纳入正式候选题依据。"
+    },
+    {
+      "evidence_id": "E-973b3993fd9f",
+      "reason": "当前五题采用了更直接的对象、方法或数据来源，该条未纳入正式候选题依据。"
+    },
+    {
+      "evidence_id": "E-bfaabaa99a85",
+      "reason": "当前五题采用了更直接的对象、方法或数据来源，该条未纳入正式候选题依据。"
+    },
+    {
+      "evidence_id": "E-75f130e04315",
+      "reason": "当前五题采用了更直接的对象、方法或数据来源，该条未纳入正式候选题依据。"
+    },
+    {
+      "evidence_id": "E-2729c6024015",
+      "reason": "当前五题采用了更直接的对象、方法或数据来源，该条未纳入正式候选题依据。"
+    },
+    {
+      "evidence_id": "E-7e734642bcb1",
+      "reason": "当前五题采用了更直接的对象、方法或数据来源，该条未纳入正式候选题依据。"
+    },
+    {
+      "evidence_id": "E-205c4a9927f7",
+      "reason": "当前五题采用了更直接的对象、方法或数据来源，该条未纳入正式候选题依据。"
+    },
+    {
+      "evidence_id": "E-7b65051c24b4",
+      "reason": "当前五题采用了更直接的对象、方法或数据来源，该条未纳入正式候选题依据。"
+    },
+    {
+      "evidence_id": "E-6c089823f5a3",
+      "reason": "当前五题采用了更直接的对象、方法或数据来源，该条未纳入正式候选题依据。"
+    },
+    {
+      "evidence_id": "E-e8d0c59bd0d8",
+      "reason": "当前五题采用了更直接的对象、方法或数据来源，该条未纳入正式候选题依据。"
+    },
+    {
+      "evidence_id": "E-32332ef852f8",
+      "reason": "当前五题采用了更直接的对象、方法或数据来源，该条未纳入正式候选题依据。"
+    },
+    {
+      "evidence_id": "E-676427a6dd7c",
+      "reason": "当前五题采用了更直接的对象、方法或数据来源，该条未纳入正式候选题依据。"
+    },
+    {
+      "evidence_id": "E-ad64718e1a72",
+      "reason": "当前五题采用了更直接的对象、方法或数据来源，该条未纳入正式候选题依据。"
+    },
+    {
+      "evidence_id": "E-60abdd1e6918",
+      "reason": "当前五题采用了更直接的对象、方法或数据来源，该条未纳入正式候选题依据。"
+    },
+    {
+      "evidence_id": "E-b9ad8e0fe91f",
+      "reason": "当前五题采用了更直接的对象、方法或数据来源，该条未纳入正式候选题依据。"
+    },
+    {
+      "evidence_id": "E-84fe939e0dea",
+      "reason": "当前五题采用了更直接的对象、方法或数据来源，该条未纳入正式候选题依据。"
+    },
+    {
+      "evidence_id": "E-00ff8b676f22",
+      "reason": "当前五题采用了更直接的对象、方法或数据来源，该条未纳入正式候选题依据。"
+    },
+    {
+      "evidence_id": "E-0e8d0866a181",
+      "reason": "当前五题采用了更直接的对象、方法或数据来源，该条未纳入正式候选题依据。"
+    },
+    {
+      "evidence_id": "E-29083d16a12b",
+      "reason": "当前五题采用了更直接的对象、方法或数据来源，该条未纳入正式候选题依据。"
+    },
+    {
+      "evidence_id": "E-5328b5b75e83",
+      "reason": "当前五题采用了更直接的对象、方法或数据来源，该条未纳入正式候选题依据。"
+    },
+    {
+      "evidence_id": "E-e0b716c5ea21",
+      "reason": "当前五题采用了更直接的对象、方法或数据来源，该条未纳入正式候选题依据。"
+    },
+    {
+      "evidence_id": "E-ddcc417975e5",
+      "reason": "当前五题采用了更直接的对象、方法或数据来源，该条未纳入正式候选题依据。"
+    },
+    {
+      "evidence_id": "E-46493dcbb21c",
+      "reason": "当前五题采用了更直接的对象、方法或数据来源，该条未纳入正式候选题依据。"
+    }
+  ]
+}

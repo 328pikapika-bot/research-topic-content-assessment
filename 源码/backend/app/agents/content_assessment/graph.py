@@ -25,6 +25,8 @@ from app.common.retrieval.fusion import selected_chunks, match_source, chunk_loc
 from app.common.retrieval.execution import retrieval_io
 from .naming import research_name, state_research_name, report_title
 from .recovery import interrupt_generation
+from .analysis_execution import AnalysisBudgetExceeded, analysis_budget, pause_analysis, run_point_jobs
+from .workload_selection import limit_assessment_claims
 from app.agents.report_validation import response_diagnostic
 
 from app.agents.content_assessment.schemas import (
@@ -113,7 +115,7 @@ _CONTENT_ASSESSMENT_CHECKPOINTER = InMemorySaver()
 
 
 STAGES: list[tuple[str, str]] = [
-    ("document_intake", "材料解析与评估边界确认"),
+    ("document_intake", "需求解析与评估边界确认"),
     ("claim_extraction", "九字段、主张与指标提取"),
     ("retrieval", "检索规划与证据池构建"),
     ("comparison", "相关研究分析"),
@@ -131,7 +133,7 @@ STANDARD_QUERY_GROUPS: tuple[tuple[str, str, str], ...] = (
     ("industry_market_competitive", "industry_market_competitive", "市场、产业与竞争路线"),
     ("industry_standard_regulatory", "industry_standard_regulatory", "产业、标准和监管资料"),
 )
-MAX_CLAIMS = 20
+MAX_CLAIMS = 30
 MAX_EVIDENCE = 120
 COMPARISON_FIELDS: tuple[tuple[str, str], ...] = (
     ("object", "对象"),
@@ -255,6 +257,8 @@ class ContentAssessmentGraph:
                         if await asyncio.to_thread(prepare_exports, state) is None:
                             raise RuntimeError("报告导出准备未完成")
                     state.output_json["report_publication"] = {"status": "published"}
+            except AnalysisBudgetExceeded:
+                pause_analysis(self, state, key)
             except Exception as exc:
                 logging.getLogger(__name__).exception("Assessment stage interrupted: %s", key)
                 interrupt_generation(state, key, "stage_error", "本阶段生成中断，已有结果已保存，请重试。")
@@ -304,9 +308,12 @@ class ContentAssessmentGraph:
             bool([item for item in value if str(item).strip()]) if isinstance(value, list) else bool(str(value).strip())
             for value in fields.values()
         )
-        comparison_count = len({item.claim_id for item in state.claim_assessments})
-        if not comparison_count:
-            comparison_count = len({item.claim_id for item in state.claim_evidence_links})
+        claim_ids = {claim.claim_id for claim in state.claims}
+        comparison_count = sum(row.get("status") in {"completed", "limited", "partial"}
+            for cid, row in state.output_json.get("comparison_completion", {}).items() if cid in claim_ids)
+        report_points = state.output_json.get("scholarly_unit_completion", {})
+        writing_points = stage_key == "report" and not state.report_plan.section_specs
+        previous = state.stage_progress.get(stage_key)
         totals = {
             "document_intake": max(1, len(state.assessment_profile.document_records)),
             "claim_extraction": 9,
@@ -315,19 +322,21 @@ class ContentAssessmentGraph:
             "assessment": len(state.claims),
             "landscape": max(1, len(state.trend_analysis.get("themes", []))),
             "quality_gate": 4,
-            "report": len(state.report_plan.section_specs),
+            "report": len(state.claims) if writing_points else len(state.report_plan.section_specs),
         }
         current = {
             "document_intake": sum(item.status in {"parsed", "ready", "completed"} for item in state.assessment_profile.document_records),
             "claim_extraction": field_count,
             "retrieval": sum(item.source_status in {"completed", "unavailable"} for item in state.query_plans),
             "comparison": comparison_count,
-            "assessment": sum(item.get("status") in {"completed", "partial"} for cid, item in
+            "assessment": sum(item.get("status") in {"completed", "partial", "limited"} for cid, item in
                 state.output_json.get("reader_evaluation_completion", {}).items()
                 if cid in {claim.claim_id for claim in state.claims}),
             "landscape": len(state.trend_analysis.get("themes", [])),
             "quality_gate": len(state.quality_gate.checks),
-            "report": sum(item.status == "generated" for item in state.report_plan.section_specs),
+            "report": sum(all(report_points.get(cid, {}).get(key, {}).get("status") in {"completed", "limited"}
+                for key in ("progress", "comparison", "judgement", "evaluation")) for cid in claim_ids)
+                if writing_points else sum(item.status == "generated" for item in state.report_plan.section_specs),
         }
         total = max(0, totals.get(stage_key, 0))
         done = total if completed and total and stage_key != "assessment" else min(total, max(0, current.get(stage_key, 0)))
@@ -335,14 +344,29 @@ class ContentAssessmentGraph:
             stage_key=stage_key,
             completed=done,
             total=total,
-            display_name=cls._progress_label(stage_key),
+            display_name="报告研究要点" if writing_points else cls._progress_label(stage_key),
             updated_at=datetime.now().astimezone().isoformat(),
+            active_claim_ids=[] if completed else (previous.active_claim_ids if previous else []),
         )
 
     async def _emit_stage_update(self, state: ContentAssessmentState) -> None:
         callback = getattr(self, "_on_stage_update", None)
         if callback:
-            await callback(state)
+            # A database write dispatched to a thread cannot be cancelled.
+            # Join it before saving a newer paused/final checkpoint, otherwise
+            # its late completion could overwrite that checkpoint as running.
+            update = asyncio.ensure_future(callback(state))
+            cancelled = None
+            while True:
+                try:
+                    await asyncio.shield(update)
+                    break
+                except asyncio.CancelledError as exc:
+                    if update.cancelled():
+                        raise
+                    cancelled = exc
+            if cancelled:
+                raise cancelled
 
     def create_initial_state(
         self,
@@ -818,6 +842,7 @@ class ContentAssessmentGraph:
     async def _claim_extraction_stage(self, state: ContentAssessmentState) -> None:
         if (state.output_json.pop("claims_manually_confirmed", False) or state.output_json.pop("input_fields_supplemented", False)) and state.claims:
             state.indicators = enrich_indicators(state)
+            limit_assessment_claims(state)
             return
         state.claims = []
         state.indicators = []
@@ -837,7 +862,7 @@ class ContentAssessmentGraph:
                         for indicator in state.indicators:
                             own_claim = next((c for c in state.claims if c.claim_id == indicator.source_claim_id), None)
                             if own_claim:
-                                indicator.source_claim_id = own_claim.source_span
+                                indicator.source_claim_id = json.dumps([own_claim.source_document_id, own_claim.source_span], ensure_ascii=False)
                         extracted.extend(state.claims)
                         extracted_indicators.extend(state.indicators)
                         checkpoint[chunk_key] = {"status": "completed", "payload": payload}
@@ -854,33 +879,42 @@ class ContentAssessmentGraph:
             if self._model_unavailable:
                 break
         if not structured and extracted:
-            unique = {claim.source_span: claim for claim in extracted}
+            unique = {(claim.source_document_id, claim.source_span): claim for claim in extracted}
             state.claims = [claim.model_copy(update={"claim_id": f"C-{i:03d}"})
                             for i, claim in enumerate(unique.values(), 1)]
-            by_span = {c.source_span: c.claim_id for c in state.claims}
+            by_span = {json.dumps([c.source_document_id, c.source_span], ensure_ascii=False): c.claim_id for c in state.claims}
             for indicator in extracted_indicators:
                 indicator.source_claim_id = by_span.get(indicator.source_claim_id, "")
+                indicator.source_claim_ids = [indicator.source_claim_id] if indicator.source_claim_id else []
         elif structured:
-            existing = {re.sub(r"\s+", "", claim.source_span): claim for claim in state.claims}
+            existing = {(claim.source_document_id, re.sub(r"\s+", "", claim.source_span)): claim for claim in state.claims}
             for claim in extracted:
-                key = re.sub(r"\s+", "", claim.source_span)
+                key = (claim.source_document_id, re.sub(r"\s+", "", claim.source_span))
                 match = existing.get(key)
                 if match:
                     match.searchable_terms = list(dict.fromkeys(match.searchable_terms + claim.searchable_terms))
                     match.claim_fields = {**claim.claim_fields, **match.claim_fields}
                     continue
-                if any(key in prior or prior in key for prior in existing if key and prior):
+                if any(key[0] == prior[0] and (key[1] in prior[1] or prior[1] in key[1])
+                       for prior in existing if key[1] and prior[1]):
                     continue
                 claim.claim_id = f"C-{len(state.claims) + 1:03d}"
                 state.claims.append(claim)
                 existing[key] = claim
-            by_span = {re.sub(r"\s+", "", claim.source_span): claim.claim_id for claim in state.claims}
+            by_span = {re.sub(r"\s+", "", json.dumps([claim.source_document_id, claim.source_span], ensure_ascii=False)): claim.claim_id for claim in state.claims}
             for indicator in extracted_indicators:
                 indicator.source_claim_id = by_span.get(re.sub(r"\s+", "", indicator.source_claim_id), "")
+                indicator.source_claim_ids = [indicator.source_claim_id] if indicator.source_claim_id else []
             if not extracted:
                 incomplete = True
         state.indicators.extend(extracted_indicators)
         state.indicators = enrich_indicators(state)
+        from .material_extraction import material_context
+        # Shared material facts are part of selection input. Fill them before
+        # the audit fingerprint so a later stage cannot replace the full
+        # candidate archive with its already selected subset.
+        material_context(state)
+        limit_assessment_claims(state)
         state.indicator_validations = [IndicatorValidation(indicator_id=i.indicator_id,
             definition=i.definition or i.name, unit=i.unit, target=i.acceptance_condition or i.value,
             baseline=i.baseline, test_method=i.test_method, status="partial", gaps=["需核对样本设计、原始记录和验收条件"])
@@ -891,8 +925,6 @@ class ContentAssessmentGraph:
         # the primary material instead of treating the type prompt as a name.
         name = state_research_name(state)
         state.assessment_profile.title = state.assessment_profile.assessment_object = name
-        from .material_extraction import material_context
-        material_context(state)
         material_chars = sum(len(source.content.strip()) for source in material_sources(state))
         if material_chars < 600 and len(state.claims) <= 1:
             state.output_json["input_depth_notice"] = "当前材料适合形成简要评议。如需完整评估，请补充研究方法、对照设计、指标定义与验证记录；报告将按现有内容自然展开。"
@@ -943,6 +975,8 @@ class ContentAssessmentGraph:
             interrupt_generation(state, "claim_extraction", "claim_extraction", "研究要点提取中断，原材料已保留，请重试。")
 
     async def _retrieval(self, state: ContentAssessmentState) -> None:
+        if not state.report_snapshot:
+            limit_assessment_claims(state)
         year_range = state.output_json.get("year_range") or []
         # Retrieval is a replaceable downstream stage. Remove its previous
         # literature output before rebuilding it so a retry is idempotent.
@@ -957,10 +991,11 @@ class ContentAssessmentGraph:
         ]
         for key in ("search_trace", "retrieval_stats", "query_groups", "retrieval_errors", "fulltext_limitations", "fulltext_search_trace",
                     "reader_point_evaluations", "reader_evaluation_inputs", "reader_evaluation_reviews",
-                    "reader_evaluation_completion", "reader_comparisons", "reader_research_analyses", "reader_analysis_checks", "retrieval_source_order"):
+                    "reader_evaluation_completion", "reader_comparisons", "reader_research_analyses", "reader_analysis_checks", "retrieval_source_order",
+                    "comparison_completion", "_model_comparison", "comparison_gaps", "reader_evaluation_drafts"):
             state.output_json.pop(key, None)
         claims = state.claims
-        indicators = state.indicators
+        indicators = [item for item in state.indicators if item.source_claim_id or item.source_claim_ids]
         keywords = list(dict.fromkeys(
             self._keywords(state.assessment_profile.title)
             + [term for claim in claims for term in claim.searchable_terms]
@@ -1586,56 +1621,71 @@ class ContentAssessmentGraph:
         ), reverse=True)[:5]
 
     async def _comparison_stage(self, state: ContentAssessmentState) -> None:
+        if state.report_snapshot:
+            return
+        limit_assessment_claims(state)
+        async with analysis_budget(state, "comparison"):
+            self._comparison(state)
+            await run_point_jobs(self, state, stage="comparison", claims=state.claims,
+                                 handler=ContentAssessmentGraph._compare_point)
+        self._model_unavailable = False
+        self._evaluate_indicators(state)
+
+    async def _compare_point(self, state: ContentAssessmentState, claim: Claim) -> None:
         from .comparison_context import material_context, evidence_context
         from .reader_comparison import save_reader_comparison, save_reader_analysis
-        self._comparison(state)
-        combined = {"links": [], "decisions": []}
-        for claim in state.claims:
-            # A timeout for one claim must not suppress the remaining claims
-            # or the independent landscape stage.
-            self._model_unavailable = False
-            state.output_json.setdefault("reader_comparisons", {}).pop(claim.claim_id, None)
-            state.output_json.setdefault("reader_research_analyses", {}).pop(claim.claim_id, None)
-            state.output_json.setdefault("reader_analysis_checks", {}).pop(claim.claim_id, None)
+        cid = claim.claim_id
+        external = self._comparison_evidence_for_claim(state, claim)
+        point_context = {**claim.model_dump(), "assessment_context": material_context(state, claim)}
+        source_context = [evidence_context(state, claim, evidence) for evidence in external]
+        fingerprint = hashlib.sha256(json.dumps({"point": point_context, "sources": source_context,
+            "version": PROMPT_VERSION}, ensure_ascii=False, sort_keys=True).encode()).hexdigest()
+        completion = state.output_json.setdefault("comparison_completion", {})
+        previous = completion.get(cid, {})
+        if previous.get("input_key") == fingerprint and previous.get("status") in {"completed", "partial", "limited"}:
+            return
+        if previous.get("input_key") != fingerprint:
+            for key in ("reader_comparisons", "reader_research_analyses", "reader_analysis_checks"):
+                state.output_json.setdefault(key, {}).pop(cid, None)
             state.output_json["comparison_gaps"] = [
                 gap for gap in state.output_json.get("comparison_gaps", [])
-                if gap.get("claim_id") != claim.claim_id
+                if gap.get("claim_id") != cid
             ]
-            external = self._comparison_evidence_for_claim(state, claim)
-            if not external:
-                continue
-            point_context = {**claim.model_dump(), "assessment_context": material_context(state, claim)}
-            source_context = [evidence_context(state, claim, e) for e in external]
-            # Three reading layers plus verbatim anchors must fit alongside the
-            # audit record. Bound the budget by the existing five-source limit.
+        completion[cid] = {**(previous if previous.get("input_key") == fingerprint else {}),
+                           "input_key": fingerprint, "status": "pending"}
+        combined = state.output_json.setdefault("_model_comparison", {"links": [], "decisions": []})
+        if previous.get("input_key") != fingerprint:
+            for key in combined:
+                combined[key] = [row for row in combined[key] if row.get("claim_id") != cid]
+        if not external:
+            completion[cid].update(status="limited", reason="no_comparable_source")
+            return
+        accepted = {key: [row for row in combined.get(key, []) if row.get("claim_id") == cid]
+                    for key in ("links", "decisions")}
+        # Persist the first accepted response before optional repairs. A time
+        # budget pause resumes at the repair rather than rewriting that point.
+        if not completion[cid].get("initial_received"):
             payload = await self._request_model_json(state, stage="comparison", system_prompt=COMPARISON_SYSTEM_PROMPT,
                 user_prompt=comparison_prompt(claims=[point_context], evidence=source_context),
                 max_tokens=min(12000, 5000 + 1400 * len(external)))
-            accepted = {key: [] for key in combined}
             if isinstance(payload, dict):
-                for key in combined:
+                for key in ("links", "decisions"):
                     items = payload.get(key, [])
                     if isinstance(items, list):
-                        accepted[key] = [item for item in items if isinstance(item, dict) and item.get("claim_id") == claim.claim_id]
+                        accepted[key] = [item for item in items if isinstance(item, dict) and item.get("claim_id") == cid]
                         combined[key].extend(accepted[key])
                 for raw in accepted["links"]:
                     source = next((e for e in external if e.evidence_id == raw.get("evidence_id")), None)
                     if source is not None:
                         save_reader_comparison(state, claim, source, raw)
                 save_reader_analysis(state, claim, external, payload)
-                # Make each completed point readable while the next is running.
+                completion[cid]["initial_received"] = True
                 await self._emit_stage_update(state)
-            # Enrichment is independent of audit decisions and cannot restart
-            # the workflow or replace content which already passed validation.
-            await self._repair_reader_analysis(state, claim, external, point_context, source_context)
-            if not accepted["decisions"]:
-                state.output_json.setdefault("comparison_gaps", []).append({"claim_id": claim.claim_id, "reason": "模型比较未返回有效结果，保留规则比较与补证任务"})
-        self._model_unavailable = False
-        if any(combined.values()):
-            state.output_json["_model_comparison"] = combined
-        # Publish the rule-based indicator assessment with the comparison stage.
-        # The assessment stage may refine links with model output and recomputes it.
-        self._evaluate_indicators(state)
+        await self._repair_reader_analysis(state, claim, external, point_context, source_context)
+        if not accepted["decisions"]:
+            state.output_json.setdefault("comparison_gaps", []).append({"claim_id": cid,
+                "reason": "模型比较未返回有效结果，保留规则比较与补证任务"})
+        completion[cid]["status"] = "completed" if accepted["decisions"] else "partial"
 
     async def _repair_reader_analysis(self, state, claim, external, point_context, source_context) -> None:
         from .prompts import reader_analysis_repair_prompt
@@ -1646,7 +1696,7 @@ class ContentAssessmentGraph:
         check = state.output_json.setdefault("reader_analysis_checks", {}).setdefault(claim.claim_id, {"issues": []})
         if check.get("repair_attempted"):
             return
-        check.update(repair_attempted=True, repair_targets=targets)
+        check.update(repair_in_progress=True, repair_targets=targets)
         accepted = {
             "reader_analysis": state.output_json.get("reader_research_analyses", {}).get(claim.claim_id, {}),
             "reader_comparisons": state.output_json.get("reader_comparisons", {}).get(claim.claim_id, {}),
@@ -1672,7 +1722,8 @@ class ContentAssessmentGraph:
                 if source is not None and isinstance(reader, dict) and f"similarity:{source.evidence_id}" in allowed:
                     save_reader_comparison(state, claim, source,
                         {"reader_comparison": {"similarity": reader.get("similarity", [])}}, merge=True)
-        check["repair_status"] = "received" if isinstance(payload, dict) else "unavailable"
+        check.update(repair_attempted=True, repair_in_progress=False,
+                     repair_status="received" if isinstance(payload, dict) else "unavailable")
         check["remaining_targets"] = reader_repair_targets(state, claim, external)
         await self._emit_stage_update(state)
 
@@ -1743,7 +1794,7 @@ class ContentAssessmentGraph:
 
     def _assessment_stage(self, state: ContentAssessmentState) -> None:
         self._assessment(state)
-        payload = state.output_json.pop("_model_comparison", None)
+        payload = state.output_json.get("_model_comparison")
         if isinstance(payload, dict):
             self._apply_model_comparison(state, payload)
         self._sanitize_claim_outputs(state)
@@ -1752,12 +1803,25 @@ class ContentAssessmentGraph:
         self._evaluate_indicators(state)
 
     async def _assessment_stage_with_analysis(self, state: ContentAssessmentState) -> None:
+        if not state.report_snapshot:
+            limit_assessment_claims(state)
+        async with analysis_budget(state, "assessment"):
+            await self._assessment_analysis(state)
+
+    async def _assessment_analysis(self, state: ContentAssessmentState) -> None:
         self._assessment_stage(state)
         from .source_recovery import recover_point_sources, source_limited
         if not state.report_snapshot:
             await recover_point_sources(self, state)
         from .point_evaluation import evaluate_points, reviewed_evaluations, saved_evaluations
         await evaluate_points(self, state)
+        interrupted = [claim.claim_id for claim in state.claims
+            if state.output_json.get("reader_evaluation_completion", {}).get(claim.claim_id, {}).get("reason")
+                in {"generation_unavailable", "review_protocol"}]
+        if interrupted:
+            interrupt_generation(state, "assessment", "assessment_analysis",
+                "模型服务连接或校核响应中断，已有评价与草稿已保存，可重试继续分析。")
+            return
         pending = [claim for claim in state.claims if not reviewed_evaluations(state, claim)]
         if pending and not state.report_snapshot:
             from .scholarly_report import selected_sources, point_title
@@ -3746,6 +3810,9 @@ class ContentAssessmentGraph:
             interrupt_generation(state, "retrieval", "report_sources", "相关文献检索未完成，已有结果已保存，请重试检索。")
             return
         await draft(self, state)
+        if state.output_json.get("report_point_interruptions"):
+            interrupt_generation(state, "report", "report_drafting", "报告写作连接中断，已完成内容已保存，请重试。")
+            return
         gaps = publication_gaps(state)
         # Retrying a whole task for one rejected/empty chapter discards the
         # useful distinction between a local writing defect and a service
@@ -3762,6 +3829,8 @@ class ContentAssessmentGraph:
             })
             await self._emit_stage_update(state)
             await draft(self, state)
+            if state.output_json.get("report_point_interruptions"):
+                break
             gaps = publication_gaps(state)
         if not state.output_json.get("scholarly_summary"):
             gaps = [*gaps, "总体研究结论"]
@@ -3872,8 +3941,8 @@ class ContentAssessmentGraph:
             recommended_mode=state.report_preferences.recommended_mode,
             artifact_type=state.report_preferences.resolved_artifact_type,
             scope_summary=state.assessment_profile.scope_summary,
-            target_page_min=20 if len(state.claims) >= 6 else 0,
-            target_page_max=30 if len(state.claims) >= 6 else 0,
+            target_page_min=15,
+            target_page_max=20,
             quality_status="pending",
             content_unit_counts={
                 "documents": len(state.assessment_profile.document_records),
@@ -4838,7 +4907,7 @@ class ContentAssessmentGraph:
     @staticmethod
     def _split_claims(text: str) -> list[str]:
         candidates = [item.strip(" -；。") for item in re.split(r"[。；;\n]+", text) if item.strip(" -；。")]
-        return candidates[:MAX_CLAIMS]
+        return candidates
 
     @staticmethod
     def _keywords(text: str) -> list[str]:

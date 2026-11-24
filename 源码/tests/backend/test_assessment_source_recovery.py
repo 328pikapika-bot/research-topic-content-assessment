@@ -78,6 +78,50 @@ def test_empty_results_are_an_explicit_local_limitation_and_are_reused(monkeypat
     assert publication_gaps(state)
 
 
+def test_budget_resume_reuses_finished_query_instead_of_restarting_early_points(monkeypatch):
+    state, graph = state_with_gap(), ContentAssessmentGraph()
+    calls = fake_search(monkeypatch, SearchResponse(success=True, papers=[]))
+    class Paused(Exception):
+        pass
+    async def pause_after_saved_query(current):
+        raise Paused()
+    graph._on_stage_update = pause_after_saved_query
+    with pytest.raises(Paused):
+        asyncio.run(recovery.recover_point_sources(graph, state))
+    assert len(calls) == 1
+    assert state.output_json["point_source_recovery"]["C2"]["status"] == "searching"
+    graph._on_stage_update = None
+    asyncio.run(recovery.recover_point_sources(graph, state))
+    assert len(calls) == 2
+    assert len({call.query for call in calls}) == 2
+    assert recovery.source_limited(state, state.claims[1])
+
+
+def test_supplementary_search_has_transport_and_wall_time_limits(monkeypatch):
+    state, graph = state_with_gap(), ContentAssessmentGraph()
+    clients, deadlines = [], []
+    class Client:
+        timeout = 600
+        def __init__(self):
+            clients.append(self)
+        def search(self, request):
+            raise AssertionError("No network in this test")
+    async def unavailable(function, request):
+        await asyncio.sleep(0)
+        raise TimeoutError()
+    original_wait = asyncio.wait_for
+    async def wait(awaitable, timeout):
+        deadlines.append(timeout)
+        return await original_wait(awaitable, timeout)
+    monkeypatch.setattr(recovery, "LiteratureSearchClient", Client)
+    monkeypatch.setattr(recovery, "LITERATURE_SEARCH_API_URL", "controlled")
+    monkeypatch.setattr(recovery, "retrieval_io", unavailable)
+    monkeypatch.setattr(recovery.asyncio, "wait_for", wait)
+    assert asyncio.run(recovery.recover_point_sources(graph, state))
+    assert clients[0].timeout == 30 and deadlines == [35, 35]
+    assert not recovery.source_limited(state, state.claims[1])
+
+
 def test_service_failure_or_globally_missing_evidence_is_not_marked_as_local_limitation(monkeypatch):
     state = state_with_gap()
     calls = fake_search(monkeypatch, SearchResponse(success=False, error="network timeout"))

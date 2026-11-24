@@ -66,6 +66,7 @@ artifacts/
 docker/remote-build-backup-*/
 .codex-work/
 .codex-logs/
+.playwright-cli/
 .claude/
 .tmp_context_payload*
 

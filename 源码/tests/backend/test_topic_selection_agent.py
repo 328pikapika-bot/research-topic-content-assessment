@@ -8,6 +8,7 @@ from pathlib import Path
 import pytest
 
 from app.agents.topic_selection.agent import TopicSelectionAgent
+from app.agents.topic_selection.schemas import CandidateEvidenceLink, EvidenceRecord, TopicCandidate
 from app.common.retrieval.schemas import SearchResponse, StandardPaper
 from app.services.deepseek_client import DeepSeekCallMetrics, DeepSeekClientError, DeepSeekJSONResult
 from app.services.topic_selection_report import (
@@ -55,6 +56,45 @@ def assert_published_citations_are_used(result):
     priority = next(table['rows'] for table in result.report_plan.table_specs if table['key'] == 'candidate_priority')
     assert [row['候选题'] for row in priority] == [block['title'] for block in details]
     assert [row['方向类型'] for row in priority] == ['推荐方向' if candidate.direction_type == 'recommended' else '探索方向' for candidate in result.candidates[:5]]
+
+
+def test_candidate_model_context_is_limited_to_linked_and_bounded_evidence():
+    agent = TopicSelectionAgent(retrieval_client=FakeTopicSearch())
+    state = agent.create_initial_state("评估材料与选题依据", analysis_mode="deep")
+    state.evidence_pool = [
+        EvidenceRecord(
+            evidence_id=f"E-{index}", title=f"文献标题 {index}", year=2020 + index % 5,
+            abstract="摘要内容。" * 1200, excerpt="原文片段。" * 1200,
+        )
+        for index in range(30)
+    ]
+    state.candidates = []
+    for candidate_index in range(5):
+        candidate = TopicCandidate(
+            candidate_id=f"C{candidate_index + 1}", title=f"候选题 {candidate_index + 1}",
+            research_question="待验证问题",
+        )
+        candidate.evidence_links = [
+            CandidateEvidenceLink(
+                link_id=f"{candidate.candidate_id}:E-{source_index}",
+                candidate_id=candidate.candidate_id,
+                evidence_id=f"E-{source_index}",
+                relation="contradicts" if source_index == candidate_index * 5 + 3 else "supports",
+            )
+            for source_index in range(candidate_index * 5, candidate_index * 5 + 5)
+        ]
+        state.candidates.append(candidate)
+
+    links, evidence, refs = agent._candidate_prompt_evidence_context(state)
+    evidence_by_id = {item["evidence_id"]: item for item in evidence}
+
+    assert len(evidence) == len(refs) == 30
+    assert set(evidence_by_id) == set(refs)
+    assert all(len(item["abstract"]) <= 700 and len(item["excerpt"]) <= 500 for item in evidence)
+    assert all(len(sources["sources"]) == 4 for sources in links)
+    assert all(any(source["relation"] == "contradicts" for source in sources["sources"]) for sources in links)
+    assert 'E-29' in refs  # Unlinked readable sources remain available for matching.
+    assert sum(len(item["abstract"]) + len(item["excerpt"]) for item in evidence) <= 36_000
 
 
 def test_current_homepage_topic_cases_run_full_flow() -> None:
@@ -194,6 +234,23 @@ class FakeStageModel:
 
     async def generate_json_with_metrics(self, **kwargs) -> DeepSeekJSONResult:
         payload = json.loads(str(kwargs["user_prompt"]))
+        if ('source_matching' in payload or 'fact_statements' in payload or 'report_sources' in payload
+                or payload.get('rules', '').startswith(('逐篇阅读sources', '核对draft每句'))):
+            metrics = DeepSeekCallMetrics(profile='server_v4_flash', model='deepseek-v4-flash', stream=False,
+                timeout_seconds=float(kwargs['timeout_seconds']), done_ms=20)
+            if '逐篇阅读sources' in payload.get('rules', ''):
+                result = {'source_matches': [{'evidence_id': e['evidence_id'], 'uses': [
+                    {'candidate_id': c['candidate_id'], 'candidate_use': '研究方法对照'} for c in payload['candidates']]}
+                    for e in payload['sources']]}
+            elif 'current_candidate' in payload:
+                c = payload['current_candidate']; source = payload['sources'][0]
+                result = {'candidate_id': c['candidate_id'], 'statements': [{'text':
+                    f"已有文献讨论了相关方法和数据，本题拟围绕{c['title']}设置对照，比较不同条件的观测结果。",
+                    'evidence_ids': [source['evidence_id']], 'basis_quotes': [{'evidence_id': source['evidence_id'], 'quote': source['content']}]}]}
+            else:
+                result = {'accepted': True, 'issues': []}
+            self.calls.append({'stage': 'candidate_generation', **kwargs})
+            return DeepSeekJSONResult(payload=result, metrics=metrics)
         schema = payload.get("output_schema", {})
         keys = set(schema)
         if 'summary' in keys or 'checked' in keys:
@@ -255,7 +312,12 @@ class FakeStageModel:
         elif stage == "crosslink_gap":
             result = {"gaps": [], "cross_opportunities": []}
         elif stage == "candidate_generation":
-            result = {"candidates": []}
+            titles = ["蛋白质结构预测中不同模型的误差比较", "独立样本规模对蛋白质结构预测稳定性的影响",
+                      "蛋白质结构预测在不同蛋白家族间的泛化能力", "蛋白质结构预测误差与实验测量偏差的关系",
+                      "有限算力条件下蛋白质结构预测方案的比较"]
+            rows = payload.get("draft_candidates", payload.get("candidates", []))
+            result = {"candidates": [{"candidate_id": row["candidate_id"], "title": titles[i]}
+                                      for i, row in enumerate(rows)]}
         elif stage == "scoring_ranking":
             result = {"deliberations": [], "portfolio_advice": "并行验证关键假设。"}
         elif stage == "quality_gate":

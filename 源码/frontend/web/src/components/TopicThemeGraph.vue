@@ -21,7 +21,7 @@ const hierarchy = computed(() => safeThemeHierarchy(props.tree))
 const selected = ref(''), expanded = ref(new Set<string>())
 watch(() => hierarchy.value.map(n => `${n.theme_id}:${n.parent}`).join('|'), () => {
   if (!hierarchy.value.some(n => n.theme_id === selected.value)) selected.value = hierarchy.value.find(n => n.depth === 1)?.theme_id || ''
-  hierarchy.value.filter(n => n.depth === 1).forEach(n => expanded.value.add(n.theme_id))
+  hierarchy.value.forEach(n => expanded.value.add(n.theme_id))
 }, { immediate: true })
 const current = computed(() => hierarchy.value.find(n => n.theme_id === selected.value))
 function hasChildren(id: string) { return hierarchy.value.some(n => n.parent === id) }

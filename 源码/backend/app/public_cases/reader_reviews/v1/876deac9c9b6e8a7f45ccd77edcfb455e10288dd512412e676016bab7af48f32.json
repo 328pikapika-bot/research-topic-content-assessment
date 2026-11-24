@@ -1,0 +1,33 @@
+{
+  "case_id": "topic-urban-heat-v2",
+  "candidate_id": "C5",
+  "source_review_passed": true,
+  "statements": [
+    {
+      "text": "一项研究提出了一种适用于数据有限、人口密度低区域的灵活热健康预警阈值方法，通过气象同质区域分组和考虑死亡率趋势，在魁北克省实现了本地化校准，该方法为本题在有限资源条件下实现长三角城市间模型迁移和本地化校准提供了低数据依赖性的方法论参考。",
+      "evidence_ids": [
+        "E-068ce12dc1d5"
+      ]
+    },
+    {
+      "text": "另一项研究利用城市内外气象站数据，通过多元回归方法以较低成本评估了城市内部热暴露分布，发现海拔和人口密度是重要解释变量，该方法为本题在有限数据与计算资源下评估模型迁移性和进行本地化校准提供了低成本的工程化方法参考。",
+      "evidence_ids": [
+        "E-2d4cf433a7a6"
+      ]
+    }
+  ],
+  "source_quotes": [
+    [
+      {
+        "evidence_id": "E-068ce12dc1d5",
+        "quote": "The aim of the present study was to identify appropriate indicators as well as flexible and general thresholds that can be applied to a variety of regions and conditions."
+      }
+    ],
+    [
+      {
+        "evidence_id": "E-2d4cf433a7a6",
+        "quote": "This method could be used with relatively low financial and material expense to assess heat exposure in different city quarters even if there are insufficient meteorological stations within a city."
+      }
+    ]
+  ]
+}

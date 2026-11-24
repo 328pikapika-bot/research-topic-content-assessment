@@ -1103,7 +1103,7 @@ def _cover(document: Any, data: dict[str, Any]) -> None:
         kind = {"paper": "论文", "project": "项目", "guideline": "指南"}.get(data["plan"].artifact_type, "研究材料")
         _add_table(document, ["项目", "内容"], [
             ["评估对象", data["profile"].assessment_object or data["profile"].title],
-            ["材料类型", kind], ["文献截止日期", data["plan"].evidence_cutoff_date],
+            ["材料类型", kind], ["文献统计", data.get("literature_count_text", "")], ["文献截止日期", data["plan"].evidence_cutoff_date],
             ["生成日期", data["generated_at"]],
         ], [2250, 7110], 10.5)
         document.add_page_break()
@@ -1720,11 +1720,15 @@ def _build_canonical_docx(state: ContentAssessmentState) -> tuple[bytes, str]:
     """Render the frozen eleven-chapter reference report."""
     from docx import Document
     data = _data(state)
+    from app.services.report_readability import literature_count_text
+    data["literature_count_text"] = literature_count_text(state)
     document = Document()
     _configure(document)
     _cover(document, data)
     research = bool(state.report_snapshot and state.report_snapshot.template_version in {"ContentAssessmentResearchReportV6", "ContentAssessmentResearchReportV7"})
-    _add_toc(document, state.report_plan.section_specs, max_level=3 if research else 4)
+    # Point-level headings remain in the body and PDF outline. A two-level
+    # contents page avoids repeating the same long point titles in every chapter.
+    _add_toc(document, state.report_plan.section_specs, max_level=2 if research else 4)
     document.add_page_break()
     plan = data["plan"]
     citations = state.report_snapshot.citation_numbers if state.report_snapshot else _citation_map(data["evidence"])

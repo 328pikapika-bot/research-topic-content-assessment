@@ -52,6 +52,7 @@ class StageProgress(BaseModel):
     total: int = Field(default=0, ge=0)
     display_name: str = "处理项"
     updated_at: str = ""
+    active_claim_ids: list[str] = Field(default_factory=list)
 
 
 class ProcessTraceStep(BaseModel):
@@ -749,8 +750,8 @@ class AssessmentReportPlan(BaseModel):
     recommended_mode: ResolvedReportMode = "standard"
     artifact_type: Literal["paper", "project", "guideline", "technology_result", "mixed", "unknown"] = "unknown"
     scope_summary: str = ""
-    target_page_min: int = 20
-    target_page_max: int = 26
+    target_page_min: int = 15
+    target_page_max: int = 20
     quality_status: Literal["pending", "eligible", "insufficient_evidence", "incomplete", "failed"] = "pending"
     actual_page_count: int | None = None
     content_unit_counts: dict[str, int] = Field(default_factory=dict)

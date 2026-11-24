@@ -86,6 +86,20 @@ def normalize_candidate_reader_content(
         "research_content": research_content,
         "evidence_summary": entry(value.get("evidence_summary"), cited_evidence_ids, require_source=True),
     }
+    raw_summary = value.get("evidence_summary") or {}
+    if isinstance(raw_summary, dict) and isinstance(raw_summary.get("statements"), list):
+        statements = [entry(row, cited_evidence_ids, require_source=True) for row in raw_summary["statements"] if isinstance(row, dict)]
+        statements = [row for row in statements if row["text"]]
+        if statements:
+            normalized["evidence_summary"]["statements"] = statements
+    background = value.get("background_summary")
+    if isinstance(background, dict):
+        normalized["background_summary"] = entry(background, allowed_evidence_ids, require_source=True)
+        statements = [entry(row, allowed_evidence_ids, require_source=True)
+                      for row in background.get("statements", []) if isinstance(row, dict)]
+        statements = [row for row in statements if row["text"]]
+        if statements:
+            normalized["background_summary"]["statements"] = statements
     return normalized
 
 
@@ -143,10 +157,12 @@ def candidate_reader_report_fields(candidate: Any, citation_map: dict[str, int])
         fields.append({"label": "选题理由", "value": reason})
     if research_lines:
         fields.append({"label": "研究内容", "value": "\n".join(research_lines)})
-    if evidence_summary:
-        fields.append({"label": "文献依据", "value": evidence_summary})
+    review = content.get("literature_review") or (content.get("evidence_summary") or {}).get("statements") or []
+    reviewed = " ".join(value for row in review if (value := cited(row)))
+    if reviewed or evidence_summary:
+        fields.append({"label": "文献依据综述", "value": reviewed or evidence_summary})
     elif background := cited(content.get("background_summary")):
-        fields.append({"label": "相关文献", "value": background})
+        fields.append({"label": "文献依据综述", "value": background})
     return fields
 
 

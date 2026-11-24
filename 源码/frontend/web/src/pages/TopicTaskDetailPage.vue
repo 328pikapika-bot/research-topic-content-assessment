@@ -13,8 +13,8 @@
       </header>
 
       <section class="task-context">
-        <details class="original-question"><summary>查看研究边界<img src="../../assets/design/icon-chevron-boundary.webp" alt="" /></summary><p>{{ state?.constraint_card?.boundary_text || detail.raw_user_input }}</p></details>
-        <dl><div><dt>证据范围</dt><dd>{{ timeRange }}</dd></div><div><dt>文献</dt><dd>{{ literatureCount }} 篇</dd></div></dl>
+        <details class="original-question"><summary>查看需求解析与研究范围<img src="../../assets/design/icon-chevron-boundary.webp" alt="" /></summary><p class="topic-prose">{{ state?.constraint_card?.boundary_text || detail.raw_user_input }}</p></details>
+        <dl><div><dt>文献年份</dt><dd>{{ timeRange }}</dd></div><div><dt>检索文献</dt><dd>{{ literatureCount }} 篇</dd></div><div><dt>报告引用</dt><dd>{{ literatureCounts.cited }} 篇</dd></div></dl>
       </section>
 
       <section v-if="state?.parent_task_id || correctionChildId" class="version-links">
@@ -57,11 +57,11 @@
           <div class="confirmation-actions"><button v-for="option in state?.confirmation?.options || []" :key="option.value || option.id" class="primary" :disabled="actionPending" @click="confirmTask(option.value || option.id)">{{ option.label || option.title || option.value }}</button></div>
         </section>
 
-        <section v-if="selectedStep.key === 'intent'" class="panel intent-summary"><p class="intent-question">{{ state?.input_profile?.research_question || detail.raw_user_input }}</p><p><b>研究边界：</b>{{ state?.constraint_card?.boundary_text || '正在识别研究边界' }}</p><p><b>关键词：</b><span class="intent-keywords"><template v-if="state?.term_map?.some((item: any) => item.preferred)"><template v-for="(term, index) in state.term_map.filter((item: any) => item.preferred).slice(0, 8)" :key="index"><span v-if="index" class="intent-keyword-separator" aria-hidden="true"> | </span><span class="intent-keyword">{{ term.preferred }}</span></template></template><span v-else>正在提取</span></span></p></section>
+        <section v-if="selectedStep.key === 'intent'" class="panel intent-summary"><p class="intent-question topic-prose">{{ state?.input_profile?.research_question || detail.raw_user_input }}</p><p class="topic-prose"><b>研究边界：</b>{{ state?.constraint_card?.boundary_text || '正在识别研究边界' }}</p><p><b>关键词：</b><span class="intent-keywords"><template v-if="state?.term_map?.some((item: any) => item.preferred)"><template v-for="(term, index) in state.term_map.filter((item: any) => item.preferred).slice(0, 8)" :key="index"><span v-if="index" class="intent-keyword-separator" aria-hidden="true"> | </span><span class="intent-keyword">{{ term.preferred }}</span></template></template><span v-else>正在提取</span></span></p></section>
         <details v-if="selectedStep.key === 'intent'" class="panel material-results" :open="materialResultsOpen ?? false" @toggle="materialResultsOpen = ($event.target as HTMLDetailsElement).open">
-          <summary>材料解析结果</summary>
+          <summary>文档解析结果</summary>
           <p v-if="!uploadInfo.hasFiles">{{ uploadInfo.message }}</p>
-          <article v-for="doc in uploadInfo.documents" :key="doc.document_id"><h4>{{ doc.name }}</h4><p>解析状态：{{ doc.status || '待处理' }}</p><details v-if="doc.excerpt || doc.summary || state?.input_profile?.material_summary"><summary>查看材料解析摘要</summary><p class="material-analysis-summary">{{ materialSummary(doc, state) }}</p></details><p v-else class="material-analysis-summary">{{ materialSummary(doc, state) }}</p></article>
+          <article v-for="doc in uploadInfo.documents" :key="doc.document_id"><h4>{{ doc.name }}</h4><p>解析状态：{{ doc.status || '待处理' }}</p><details v-if="doc.excerpt || doc.summary || state?.input_profile?.material_summary"><summary>查看文档解析摘要</summary><p v-for="(paragraph, index) in topicReaderParagraphs(materialSummary(doc, state))" :key="`material-summary-${index}`" class="material-analysis-summary topic-prose">{{ paragraph }}</p></details><p v-else v-for="(paragraph, index) in topicReaderParagraphs(materialSummary(doc, state))" :key="`material-summary-${index}`" class="material-analysis-summary topic-prose">{{ paragraph }}</p></article>
           <p v-if="uploadInfo.hasFiles && !uploadInfo.documents.length">已上传文件，解析记录正在整理。</p>
         </details>
 
@@ -69,7 +69,7 @@
         <section v-if="selectedStep.key === 'themes'" class="panel readable-results">
           <header><div><span class="material-icons-outlined">account_tree</span><h3>研究主题与边界</h3></div><small>{{ themeNodes.length }} 个研究主题</small></header>
           <TopicThemeGraph :tree="presentationThemeTree"><template #detail="{ node }">
-            <p><InlineCitations :text="node.boundary" :sources="citationSources" /></p>
+            <p class="topic-prose"><InlineCitations :text="node.boundary" :sources="citationSources" /></p>
             <p v-if="node.discipline_tags?.length"><b>相关学科：</b>{{ node.discipline_tags.join('、') }}</p>
             <p v-if="node.seed_terms?.length"><b>检索关键词：</b>{{ node.seed_terms.join('、') }}</p>
           </template></TopicThemeGraph>
@@ -79,16 +79,16 @@
           <header><div><span class="material-icons-outlined">hub</span><h3>学科与研究方向</h3></div></header>
           <h4>文献年份趋势</h4>
           <LiteratureTrendChart :series="frozenTrendSeries" />
-          <section v-if="landscapeConclusion" class="trend-analysis"><h4>趋势分析</h4><p><InlineCitations :text="landscapeConclusion" :sources="citationSources" /></p></section>
-          <section v-if="methodSummary.text" class="method-evolution"><h4>方法演进</h4><p><InlineCitations :text="summaryWithCitations(methodSummary)" :sources="citationSources" /></p></section>
-          <section v-if="futureSummary.text" class="method-evolution future-summary"><h4>后续研究方向</h4><p><InlineCitations :text="summaryWithCitations(futureSummary)" :sources="citationSources" /></p></section>
+          <section v-if="landscapeConclusions.length" class="trend-analysis"><h4>趋势分析</h4><p v-for="(paragraph, index) in landscapeConclusions" :key="index"><InlineCitations :text="paragraph" :sources="citationSources" /></p></section>
+          <section v-if="methodSummary.text" class="method-evolution"><h4>方法演进</h4><p v-for="(paragraph, index) in topicReaderParagraphs(summaryWithCitations(methodSummary))" :key="index"><InlineCitations :text="paragraph" :sources="citationSources" /></p></section>
+          <section v-if="futureSummary.text" class="method-evolution future-summary"><h4>后续研究方向</h4><p v-for="(paragraph, index) in topicReaderParagraphs(summaryWithCitations(futureSummary))" :key="index"><InlineCitations :text="paragraph" :sources="citationSources" /></p></section>
           <DisciplineRelationGraph v-if="graphRows.length" :root="state?.theme_tree?.display_root || state?.theme_tree?.root || conciseDisplayTitle" :rows="graphRows" :selected="selectedCrosslink" @select="selectedCrosslink = $event" />
           <p v-else-if="state?.stage_artifacts?.crosslink_gap?.generation_status !== 'no_supported_opportunities'" class="graph-recovery-note" role="status">研究方向分析正在整理，已完成的趋势总结和选题方向已保存。</p>
           <article v-for="link in opportunityCards" :key="link.crosslink_id" :class="{ 'selected-opportunity': selectedCrosslink === link.crosslink_id }">
             <h4><small>{{ opportunityReading(link).kind }}</small>{{ opportunityReading(link).title }}</h4>
             <p v-if="opportunityReading(link).themes.length"><b>关联主题：</b>{{ opportunityReading(link).themes.join('、') }}</p>
-            <p v-if="opportunityReading(link).method"><b>可借鉴的方法：</b><InlineCitations :text="opportunityReading(link).method" :sources="citationSources" /></p>
-            <p v-if="opportunityReading(link).clue"><b>关键线索：</b><InlineCitations :text="summaryWithCitations({ text: opportunityReading(link).clue, evidence_ids: opportunityReading(link).evidence_ids })" :sources="citationSources" /></p>
+            <p v-if="opportunityReading(link).method" class="topic-prose"><b>可借鉴的方法：</b><InlineCitations :text="opportunityReading(link).method" :sources="citationSources" /></p>
+            <p v-if="opportunityReading(link).clue" class="topic-prose"><b>关键线索：</b><InlineCitations :text="summaryWithCitations({ text: opportunityReading(link).clue, evidence_ids: opportunityReading(link).evidence_ids })" :sources="citationSources" /></p>
           </article>
         </section>
 
@@ -109,12 +109,12 @@
           <header><div><span class="material-icons-outlined">lightbulb</span><h3>{{ selectedStep.artifact }}</h3></div><small>{{ candidates.length }} 个方向</small></header>
           <div class="candidate-grid">
             <article v-for="(candidate, index) in candidates" :key="candidate.candidate_id" :class="['candidate-card', `direction-${candidateDirection(candidate)}`]">
-              <header><span>{{ String(index + 1).padStart(2, '0') }}</span><div><small>{{ directionLabel(candidate) }}</small><h4>{{ (candidate.display_title || candidate.title).replace(/^探索方向[:：]\s*/, '') }}</h4></div></header>
+              <header><span>{{ String(index + 1).padStart(2, '0') }}</span><div><small>{{ directionLabel(candidate) }}</small><h4>{{ topicCandidateTitle(candidate) }}</h4></div></header>
               <p class="question"><InlineCitations :text="researchText(candidate.research_question)" :sources="citationSources" /></p>
               <details class="candidate-design"><summary>查看研究内容与文献依据</summary>
-              <section v-if="candidateReading(candidate).reason" class="candidate-rationale"><h5>选题理由</h5><p><InlineCitations :text="researchText(candidateReading(candidate).reason)" :sources="citationSources" /></p></section>
-              <section v-if="candidateReading(candidate).researchContent.length" class="candidate-content"><h5>研究内容</h5><dl><div v-for="field in candidateReading(candidate).researchContent" :key="field.label"><dt>{{ field.label }}</dt><dd><InlineCitations :text="researchText(field.value)" :sources="citationSources" /></dd></div></dl></section>
-              <section v-if="candidateReading(candidate).evidenceSummary" class="candidate-evidence"><h5>{{ candidateReading(candidate).evidenceLabel }}</h5><p><InlineCitations :text="researchText(candidateReading(candidate).evidenceSummary)" :sources="citationSources" /></p></section>
+              <section v-if="candidateReading(candidate).reason" class="candidate-rationale"><h5>选题理由</h5><p v-for="(paragraph, index) in topicReaderParagraphs(candidateReading(candidate).reason)" :key="index"><InlineCitations :text="paragraph" :sources="citationSources" /></p></section>
+              <section v-if="candidateReading(candidate).researchContent.length" class="candidate-content"><h5>研究内容</h5><dl><div v-for="field in candidateReading(candidate).researchContent" :key="field.label"><dt>{{ field.label }}</dt><dd><p v-for="(paragraph, index) in topicReaderParagraphs(field.value)" :key="index"><InlineCitations :text="paragraph" :sources="citationSources" /></p></dd></div></dl></section>
+              <section v-if="candidateReading(candidate).evidenceSummary" class="candidate-evidence"><h5>{{ candidateReading(candidate).evidenceLabel }}</h5><p v-for="(paragraph, index) in topicReaderParagraphs(candidateReading(candidate).evidenceSummary)" :key="index"><InlineCitations :text="paragraph" :sources="citationSources" /></p></section>
               <footer v-if="candidate.theme_ids?.length"><span>相关主题：{{ themeLabels(candidate.theme_ids) }}</span></footer></details>
             </article>
           </div>
@@ -143,6 +143,7 @@
 
 <script setup lang="ts">
 import { researchText, pointLiteratureOrder } from '../services/researchPresentation'
+import { literatureYearRange, reportLiteratureCounts } from '../services/reportScopePresentation'
 import { computed, onBeforeUnmount, onMounted, ref, watch } from 'vue'
 import { uploadPresentation, materialSummary } from '../services/uploadPresentation'
 import { downloadTopicReport, fetchTopicReportPdf, getTopicSelectionTask, rerunTopicCorrection, continueTopicRecovery, stopTopicSelectionTask, submitTopicConfirmation, subscribeToTopicTaskStream, type TopicCandidate, type TopicRunResponse, type TopicStageTrace, type TopicTaskDetail } from '../services/topicSelectionApi'
@@ -150,7 +151,7 @@ import ReportPdfPreview from '../components/ReportPdfPreview.vue'
 import ReportDownloadActions from '../components/ReportDownloadActions.vue'
 import LiteratureReferences from '../components/LiteratureReferences.vue'
 import InlineCitations from '../components/InlineCitations.vue'
-import { topicDisplayTitle, candidateDirection, orderedTopicCandidates, topicCandidateReading, topicThemeNodes, topicCitationMap, topicCitationSources, uniqueTopicEvidence } from '../services/topicPagePresentation'
+import { topicDisplayTitle, candidateDirection, topicCandidateTitle, orderedTopicCandidates, topicCandidateReading, topicReaderParagraphs, topicThemeNodes, topicCitationMap, topicCitationSources, uniqueTopicEvidence } from '../services/topicPagePresentation'
 import { topicReaderText } from '../services/topicEvidencePresentation'
 import { aggregateSteps, stepDurationLabel, stepForStage, TOPIC_STEPS, userStepStatusLabel, stageRunPresentation } from '../services/userSteps'
 import StageRunNotice from '../components/StageRunNotice.vue'
@@ -217,10 +218,11 @@ const topicLiteratureGroups = computed(() => {
 })
 const unassignedLiterature = computed(() => uniqueTopicEvidence(state.value?.evidence_pool || []).filter((item: any) => !item.theme_ids?.some((id: string) => themeNodes.value.some(theme => theme.theme_id === id))))
 const frozenTrendSeries = computed(() => topicTrendSeries(state.value || {}))
-const landscapeConclusion = computed(() => {
+const landscapeConclusions = computed(() => {
   const analysis = state.value?.stage_artifacts?.landscape_trend?.analysis || {}
   const findings = (analysis.trend_findings || []).map((item: any) => item.finding).filter(Boolean)
-  return discoveryText(findings.slice(0, 2).join('；') || analysis.overview)
+  const paragraphs = findings.slice(0, 2).flatMap((finding: string) => topicReaderParagraphs(discoveryText(finding)))
+  return paragraphs.length ? paragraphs : topicReaderParagraphs(discoveryText(analysis.overview))
 })
 const methodSummary = computed(() => methodEvolutionSummary(state.value || {}))
 const futureSummary = computed(() => futureResearchSummary(state.value || {}))
@@ -246,15 +248,16 @@ function themeSearchInfo(id: string) {
     return {
       term: source?.sanitized_query || source?.query || branch.query || '',
       sources: [...new Set(sourceNames.filter(Boolean))],
-      timeRange: years.length === 2 ? `${years[0]}–${years[1]}` : '不限',
+      timeRange: years.length === 2 ? `${years[0]}–${years[1]}` : '不限年份',
     }
   }).filter((item: any) => item.term)
 }
 const correctionContext = computed(() => state.value?.correction_context || {})
 const correctionChildId = computed(() => { const id = String(correctionContext.value.correction_task_id || ''); return id === props.taskId ? '' : id })
 const latestCorrectionReason = computed(() => [...(state.value?.resolution_logs || [])].reverse().find(item => item.decision !== 'approve')?.reason || '')
-const timeRange = computed(() => state.value?.input_profile?.time_range?.length === 2 ? state.value.input_profile.time_range.join(' - ') : '不限')
-const literatureCount = computed(() => state.value?.evidence_pool?.length || 0)
+const timeRange = computed(() => literatureYearRange(state.value || {}, detail.value?.raw_user_input || ''))
+const literatureCounts = computed(() => reportLiteratureCounts(state.value || {}, 'topic'))
+const literatureCount = computed(() => literatureCounts.value.retrieved)
 const visibleCrosslinks = computed(() => {
   const seen = new Set<string>()
   return [...(state.value?.crosslinks || [])].filter((link: any) => link.transferable_method && (link.research_opportunity || link.relation_basis) && link.method_evidence?.some((source: any) => source.verified))
@@ -316,8 +319,8 @@ function buildStageOutput(key: string) {
   const s: any = state.value || {}; const rows: Array<{ label: string; title: string; detail?: string }> = []
   if (key === 'input_modeling') {
     const profile = s.input_profile || {}; const card = s.constraint_card || {}
-    rows.push({ label: '研究问题', title: profile.research_question || detail.value?.raw_user_input || '' }, { label: '研究边界', title: card.boundary_text || '待确认', detail: `必须包含：${(card.must_include || []).join('；') || '未限定'}；排除：${(card.must_exclude || []).join('；') || '未限定'}` })
-    rows.push({ label: '对象与场景', title: profile.research_object || '未单独限定', detail: `方法：${profile.method_paradigm || '未限定'}；应用场景：${profile.application_scenario || '未限定'}` }, { label: '数据与资源约束', title: [...(profile.data_constraints || []), ...(profile.resource_constraints || []), ...(card.resource_limits || [])].join('；') || '未限定', detail: `假设：${[...(profile.assumptions || []), ...(card.assumptions || [])].join('；') || '无'}；待明确：${[...(profile.missing_fields || []), ...(card.unresolved || [])].join('；') || '无'}` })
+    rows.push({ label: '研究问题', title: profile.research_question || detail.value?.raw_user_input || '' }, { label: '研究边界', title: card.boundary_text || '待确认', detail: `必须包含：${(card.must_include || []).join('；') || '未指定必含内容'}；排除：${(card.must_exclude || []).join('；') || '未指定排除内容'}` })
+    rows.push({ label: '对象与场景', title: profile.research_object || '未单独指定研究对象', detail: `方法：${profile.method_paradigm || '未指定研究方法'}；应用场景：${profile.application_scenario || '未指定应用场景'}` }, { label: '数据与资源约束', title: [...(profile.data_constraints || []), ...(profile.resource_constraints || []), ...(card.resource_limits || [])].join('；') || '未设置额外约束', detail: `假设：${[...(profile.assumptions || []), ...(card.assumptions || [])].join('；') || '无'}；待明确：${[...(profile.missing_fields || []), ...(card.unresolved || [])].join('；') || '无'}` })
     ;(s.term_map || []).forEach((item: any) => rows.push({ label: item.term_id || '术语', title: item.preferred, detail: [...(item.alternatives || []), ...(item.english_terms || [])].join('、') }))
   }
   if (key === 'theme_decomposition') {
@@ -440,7 +443,7 @@ button:disabled{cursor:default;opacity:.55}.confirmation-panel textarea{display:
 .report-document>section>p{margin:10px 0;font-size:14px;line-height:1.85;text-indent:2em}
 .report-document ul,.report-document ol{font-size:14px;line-height:1.85}
 .report-subheading,.report-table h4,.report-candidate h4{font-size:16px}
-.report-candidate p{font-size:14px;line-height:1.85}
+.report-candidate p{font-size:14px;line-height:1.85;text-indent:2em}
 .report-candidate>small{font-size:12px}
 .report-table table{font-size:12px}
 .report-document figure{box-sizing:border-box;max-width:100%;overflow-x:auto}
@@ -458,6 +461,10 @@ button:disabled{cursor:default;opacity:.55}.confirmation-panel textarea{display:
 .topic-page{min-width:0;overflow-x:clip}.candidate-grid{grid-template-columns:minmax(0,1fr)}
 @media(max-width:720px){.stage-bar{grid-template-columns:repeat(5,minmax(112px,1fr));max-width:100%;overflow-x:auto}}
 .stage-status.is-degraded{color:#147b56;background:#eaf7f1}
+.topic-page .topic-prose{white-space:pre-line;overflow-wrap:anywhere;text-indent:2em}
+.candidate-card .question,.candidate-rationale p,.candidate-card dd p,.candidate-evidence p{text-indent:2em}
+.candidate-rationale p+p,.candidate-card dd p+p,.candidate-evidence p+p{margin-top:10px}
+.candidate-evidence p{margin:0;color:#435971;font-size:15px;line-height:1.85}
 </style>
 
 <style scoped>
@@ -465,8 +472,8 @@ button:disabled{cursor:default;opacity:.55}.confirmation-panel textarea{display:
 .task-head>div:first-child{flex:1}.task-head h1{max-width:none;font-size:26px;line-height:1.5;letter-spacing:.01em}.task-head .eyebrow{font-size:12px;letter-spacing:.08em}.head-actions{flex:none;padding-top:10px}
 .task-head .original-question p{display:block;overflow:visible;max-width:none;-webkit-line-clamp:unset;font-size:14px;margin-top:10px}.original-question summary{font-size:14px;color:#536785;cursor:pointer}.original-question p{font-size:14px;line-height:1.85}
 .stage-bar b{font-size:14px}.stage-bar small{font-size:12px}.stage-head p{font-size:14px}.stage-head>div>span{font-size:12px}.stage-status{font-size:12px}.panel h3{font-size:17px;font-weight:600}.panel>header small{font-size:13px;color:#748297}.readable-results>header small{margin:0}.intent-summary p{font-size:15px;line-height:1.85}.readable-results p{font-size:15px;line-height:1.85}.readable-results h4{font-size:17px}.run-strip p b{font-size:14px}.run-strip p small{font-size:13px}.task-context dt{font-size:12px}.task-context dd{font-size:14px}
-.trend-analysis{margin-top:28px}.discovery-panel .trend-analysis>h4{margin:0 0 10px}.trend-analysis p{margin:0;color:#52657b}
-.method-evolution{margin:32px 0;padding:24px 0;border-top:1px solid #e7ecf2;border-bottom:1px solid #e7ecf2}.discovery-panel .method-evolution>h4{margin:0 0 18px}.method-evolution article{display:grid;grid-template-columns:48px minmax(0,1fr);gap:0 18px;padding:16px 0;border:0;border-bottom:1px solid #edf0f5}.method-evolution article:first-of-type{padding-top:0}.method-evolution article:last-child{padding-bottom:0;border-bottom:0}.method-evolution h5{grid-column:1;margin:0;padding-top:2px;color:#768398;font-size:14px;font-weight:500;line-height:1.85}.method-evolution p{grid-column:2;margin:0;line-height:1.85}.method-evolution .literature-references{grid-column:2}.selected-opportunity{border-left:3px solid #5269c7;padding-left:14px!important}
+.trend-analysis{margin-top:28px}.discovery-panel .trend-analysis>h4{margin:0 0 10px}.trend-analysis p{margin:0;color:#52657b;text-indent:2em}.trend-analysis p+p{margin-top:10px}
+.method-evolution{margin:32px 0;padding:24px 0;border-top:1px solid #e7ecf2;border-bottom:1px solid #e7ecf2}.discovery-panel .method-evolution>h4{margin:0 0 18px}.method-evolution article{display:grid;grid-template-columns:48px minmax(0,1fr);gap:0 18px;padding:16px 0;border:0;border-bottom:1px solid #edf0f5}.method-evolution article:first-of-type{padding-top:0}.method-evolution article:last-child{padding-bottom:0;border-bottom:0}.method-evolution h5{grid-column:1;margin:0;padding-top:2px;color:#768398;font-size:14px;font-weight:500;line-height:1.85}.method-evolution p{grid-column:2;margin:0;line-height:1.85;text-indent:2em}.method-evolution p+p{margin-top:10px}.method-evolution .literature-references{grid-column:2}.selected-opportunity{border-left:3px solid #5269c7;padding-left:14px!important}
 .inline-source-toggle{display:inline-flex;align-items:center;gap:3px;vertical-align:baseline;margin:0 0 0 4px;padding:2px 0;border:0;background:transparent;color:#2465ae;font:inherit;font-size:14px;font-weight:400;line-height:24px;white-space:nowrap;cursor:pointer}.inline-source-toggle:hover{color:#174c87}.source-chevron{font-size:18px;line-height:1;transition:transform .15s}.inline-source-toggle[aria-expanded="true"] .source-chevron{transform:rotate(180deg)}.inline-source-toggle:focus-visible,summary:focus-visible{outline:2px solid #2465ae;outline-offset:3px}.discovery-panel>article>.inline-source-toggle{margin-left:0}.discovery-panel .literature-references{margin:6px 0 0;padding:0}
 .simple-source-disclosure>summary{display:flex;align-items:center;gap:3px;list-style:none;font-weight:400}.simple-source-disclosure>summary::-webkit-details-marker{display:none}.source-collapse-label{display:none}.simple-source-disclosure[open]>summary .source-expand-label{display:none}.simple-source-disclosure[open]>summary .source-collapse-label{display:inline}.simple-source-disclosure[open]>summary .source-chevron{transform:rotate(180deg)}
 .source-disclosure>summary,.more-literature>summary,.theme-query-records>summary{width:fit-content;max-width:100%;font-size:14px;color:#2465ae;cursor:pointer;line-height:1.8;padding:6px 0}.source-disclosure{margin-top:12px}

@@ -186,8 +186,9 @@ def _assessment_reader_task(task: dict[str, Any]) -> dict[str, Any]:
         from app.agents.content_assessment.naming import formalize_report_name
         rendered = ContentAssessmentState.model_validate(state)
         formalize_report_name(rendered)
-        return {**task, "title": _display_task_title(task), "state": rendered.model_dump(),
-                "output_markdown": rendered.output_markdown, "output_json": rendered.output_json}
+        from app.services.report_readability import present_assessment_detail
+        return present_assessment_detail({**task, "title": _display_task_title(task), "state": rendered.model_dump(),
+                "output_markdown": rendered.output_markdown, "output_json": rendered.output_json})
     return task
 
 
@@ -903,6 +904,17 @@ async def submit_content_assessment_confirmation(
         raise HTTPException(status_code=409, detail="任务不在待确认状态")
     if state.confirmation.needed and request_body.selected_option not in allowed:
         raise HTTPException(status_code=422, detail="确认选项无效")
+    if state.confirmation.reason == "analysis_budget":
+        stage = state.output_json.get("analysis_budget", {}).get("stage")
+        if request_body.selected_option != "continue_analysis" or stage not in {"comparison", "assessment"}:
+            raise HTTPException(status_code=422, detail="请选择继续分析剩余要点")
+        state.confirmation.needed = False
+        state.confirmation.selected_option = "continue_analysis"
+        state.resume_from_stage = state.current_stage = stage
+        state.output_json["analysis_budget"]["status"] = "resuming"
+        state.output_json.pop("pause_reason", None)
+        await _resume_task(task_manager, task_id, user_scope, state, "assessment", task)
+        return ContentAssessmentConfirmationResponse(run_id=task_id, status="running", state=state)
     if state.confirmation.reason == "multiple_objects":
         remove_ids = set(request_body.removed_file_ids)
         known_ids = {f.file_id for f in state.uploaded_files}
@@ -1358,6 +1370,8 @@ async def get_topic_selection_task(task_id: str, x_user_scope: str | None = Head
     task = await get_task_history_repo().get(task_id, scope)
     if not task or task.get("task_type") != "智能选题":
         raise HTTPException(status_code=404, detail="选题任务不存在")
+    from app.services.topic_selection_report import present_topic_detail
+    task = present_topic_detail(task)
     completed, total_steps = _progress(task)
     return {"success": True, "data": {
         "id": task.get("task_id", str(task.get("_id", ""))), "task_id": task.get("task_id", ""),

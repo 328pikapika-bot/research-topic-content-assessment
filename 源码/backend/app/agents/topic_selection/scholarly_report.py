@@ -9,6 +9,7 @@ from app.agents.report_validation import numeric_values, scientific_identifiers,
 
 from app.agents.content_assessment.scholarly_report import WRITING_RULES, reader_prose, tokens, readable_research_content, UNSUPPORTED_ABSENCE
 from app.agents.topic_selection.presentation import candidate_reader_report_fields, opportunity_reader_type
+from app.agents.topic_selection.candidate_presentation import candidate_direction, clean_candidate_title, normalize_candidate_report
 
 
 SOURCE_REVIEW_VERSION = 'topic-source-review-v7'
@@ -232,7 +233,11 @@ def text_issues(text, ids, packet, *, proposal=False):
     if not ids and (not proposal or not re.search(r'拟|建议|可通过|可采用|应当|可在|进一步研究|验证设计', text)
                     or numeric_values(text) or re.search(r'已经|结果表明|实验表明|显著提升|显著下降', text)):
         reasons.append('事实需要对应来源；无引用方案须明确为建议且不能含实测结果或数值')
-    if INTERNAL_CODE_RE.search(text):
+    missing_candidate_ids = [re.escape(c['id']) for c in packet.get('candidates', [])
+                             if c.get('id') and not c.get('title')]
+    missing_candidate = missing_candidate_ids and re.search(
+        r'(?<![A-Za-z0-9_-])(?:' + '|'.join(missing_candidate_ids) + r')(?![A-Za-z0-9_/-])', text)
+    if INTERNAL_CODE_RE.search(text) or missing_candidate:
         reasons.append('正文包含内部编号，引用仅放在evidence_ids')
     # Explicit user conditions describe a proposed study, never measured
     # literature results. Semantic review receives that distinction below.
@@ -269,7 +274,12 @@ def text_issues(text, ids, packet, *, proposal=False):
 
 def source_packet(state):
     target = tokens(state.input_profile.research_question)
-    readable = [e for e in state.evidence_pool if readable_research_content(e)]
+    from .literature_review import load_revision
+    revision = load_revision(state)
+    selected = ({eid for row in revision['candidates'] for statement in row['statements'] for eid in statement['evidence_ids']}
+                if revision else None)
+    readable = [e for e in state.evidence_pool if readable_research_content(e)
+                and (selected is None or e.evidence_id in selected)]
     # A lexical top-24 can discard the real method paper a candidate cites.
     # Keep readable citations from candidates and persisted paragraphs first;
     # unknown IDs still cannot enter the packet through the draft.
@@ -687,8 +697,28 @@ def compact_citations(state):
     return set(numbers)
 
 
+def sync_reviewed_candidate_titles(state, draft):
+    """Any source-reviewed title correction also updates the candidate stage."""
+    from .literature_review import load_revision, revision_key
+    literature_revision = load_revision(state)
+    rows = {row.get('id'): row for row in (draft or {}).get('candidates', []) if isinstance(row, dict)}
+    for candidate in state.candidates:
+        title = clean_candidate_title(rows.get(candidate.candidate_id, {}).get('title', ''))
+        if (title and len(title) <= 80 and reader_prose(title) == title
+                and tokens(title) & tokens(candidate.title + candidate.research_question)):
+            # Keep the previous display title until normalization has updated
+            # existing report references to that same candidate.
+            candidate.title = title
+    normalize_candidate_report(state)
+    if literature_revision:
+        # Only the display title changed here; the reviewed objects, methods
+        # and source pool are intact, so retain their checked uses at the new key.
+        state.stage_artifacts['candidate_literature'] = {**literature_revision, 'key': revision_key(state)}
+
+
 async def compose(agent, state, callback):
     """Do not republish historical snapshots. Called only on the new-task path."""
+    normalize_candidate_report(state)
     sources = source_packet(state)
     packet = {"question": state.input_profile.research_question,
               "user_conditions": state.raw_user_input,
@@ -715,7 +745,7 @@ async def compose(agent, state, callback):
                         "不要自行指定样本数、温度、规模、参数值或性能阈值；没有给定数值时用变量名称和对照条件说明设计。"
                         "撰写可直接阅读的科研选题分析，合计2000至3000中文字；每段具体讨论方法、差异或验证设计。"
                         "不要重述后台取证过程，也不要反复强调支持或不支持。数据集和数值未在来源出现时不写成事实；"
-                        "提出新设计时用建议或拟研究表述。候选顺序与输入一致；title给出具体研究对象和方法的简短研究题名，"
+                        "提出新设计时用建议或拟研究表述。候选顺序与输入一致；title原样沿用输入中同一id的题名，不另行改名；"
                         "不用方法改进、可靠性治理、工程转化等泛化尾词，不改变研究方向。"
                         "返回summary/progress/opportunities/recommendations段落数组和candidates数组。"
                         "每段{text,evidence_ids}；每个candidate{id,title,reason,design,conditions,evidence_ids}。"
@@ -814,6 +844,7 @@ async def compose(agent, state, callback):
             ])
         return blocks
 
+    sync_reviewed_candidate_titles(state, draft)
     by_id = {c.get('id'): c for c in (draft.get('candidates', []) if isinstance(draft, dict) else []) if isinstance(c, dict)}
     candidate_blocks = []
     priority_rows = []
@@ -832,11 +863,8 @@ async def compose(agent, state, callback):
             candidate_blocks.append({'kind': 'candidate_detail', 'candidate_id': candidate.candidate_id,
                 'index': index, 'title': candidate.display_title or candidate.title,
                 'show_status': False, 'fields': reader_fields})
-            priority_rows.append({'优先级': index, '候选题': candidate.display_title or candidate.title, '方向类型': '推荐方向' if candidate.direction_type == 'recommended' else '探索方向'})
+            priority_rows.append({'优先级': index, '候选题': candidate.display_title or candidate.title, '方向类型': {'recommended': '推荐方向', 'exploratory': '探索方向', 'candidate': '候选方向'}[candidate_direction(candidate)]})
             continue
-        title = str(row.get('title') or '').strip()
-        if title and len(title) <= 65 and reader_prose(title) == title and tokens(title) & tokens(candidate.title + candidate.research_question):
-            candidate.display_title = title
         reason = prose(row.get('reason'), state) or f'拟研究的问题是：{prose(candidate.research_question, state)}'
         design = prose(row.get('design'), state) or '建议在相同研究对象与数据划分下设置基线和方法对照，分别记录主要指标与困难样本。'
         conditions = prose(row.get('conditions'), state) or '先开展小规模对照研究，再按实际结果确定进一步研究的范围。'
@@ -850,7 +878,7 @@ async def compose(agent, state, callback):
                                            {'label': '适用条件与验证建议', 'value': conditions}]})
         # The overview helps select a topic; its reasoning is presented once
         # in the details immediately below, rather than in oversized cells.
-        priority_rows.append({'优先级': index, '候选题': candidate.display_title or candidate.title, '方向类型': '推荐方向' if candidate.direction_type == 'recommended' else '探索方向'})
+        priority_rows.append({'优先级': index, '候选题': candidate.display_title or candidate.title, '方向类型': {'recommended': '推荐方向', 'exploratory': '探索方向', 'candidate': '候选方向'}[candidate_direction(candidate)]})
     sections = state.report_plan.sections
     for section in sections:
         key = section['key']
@@ -905,6 +933,8 @@ async def compose(agent, state, callback):
              for e in state.evidence_pool if e.evidence_id in used]
     reference_section['blocks'] = [{'kind': 'reference_list', 'items': items}, {'kind': 'table_ref', 'key': 'cross_matrix'}]
     reference_section['content'] = '\n'.join(f"[{r['number']}] {r['title']} ({r['year'] or ''}) {r['url']}" for r in items)
+    from .literature_review import apply_candidate_literature_reviews
+    apply_candidate_literature_reviews(state)
     used = compact_citations(state)
     state.stage_artifacts['report_publish']['reader_source_review'] = {'checked': bool(draft), 'source_ids': sorted(used)}
     state.report_plan.limitations = ['研究建议依据本次检索文献提出，方法迁移效果需在相应研究对象与评价条件下检验。']

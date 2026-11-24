@@ -12,7 +12,7 @@ import { graphColors, participants, type GraphNode, type GraphEdge } from '../se
 import ResearchGraphCanvas from './ResearchGraphCanvas.vue'
 const props = defineProps<{ root: string; rows: DiscoveryRow[]; selected: string }>()
 const emit = defineEmits<{ select: [id: string] }>()
-const visible = computed(() => props.rows.slice(0, 3))
+const visible = computed(() => props.rows)
 function number(row: DiscoveryRow) { return visible.value.indexOf(row) + 1 }
 function color(row: DiscoveryRow) { return row.color || graphColors[(number(row) - 1) % graphColors.length] }
 watch(() => props.rows.map(r => r.crosslink_id).join('|'), () => {
@@ -23,15 +23,23 @@ const layout = computed(() => {
   const expansion = [...new Set(visible.value.flatMap(row => participants(row).filter((p: any) => p.role !== 'core').map((p: any) => p.discipline)))]
   const opportunityHeights = visible.value.map(row => {
     const length = String(row.opportunity || row.method || '研究方向').length
-    return Math.max(104, 52 + Math.max(2, Math.ceil(length / 23)) * 23)
+    return Math.max(104, 40 + Math.max(2, Math.ceil(length / 23)) * 23 + Math.ceil(String(row.method || '').length / 30) * 20)
   })
   const opportunityGap = 24
   const opportunityTotal = opportunityHeights.reduce((total, value) => total + value, 0) + Math.max(0, opportunityHeights.length - 1) * opportunityGap
-  const height = Math.max(390, core.length * 90 + 50, expansion.length * 86 + 50, opportunityTotal + 60)
-  const nodes: GraphNode[] = [
-    ...core.map((name, i) => ({ id: `core:${name}`, label: name, subtitle: '核心学科', kind: 'discipline', x: 20, y: (height - core.length * 90) / 2 + i * 90, width: 190, height: 68 })),
-    ...expansion.map((name, i) => ({ id: `expansion:${name}`, label: name, subtitle: '拓展学科', kind: 'discipline', x: 735, y: (height - expansion.length * 86) / 2 + i * 86, width: 205, height: 68 })),
-  ]
+  const labelHeight = (name: string) => Math.max(76, 44 + Math.ceil(name.length / 11) * 21)
+  const coreTotal = core.reduce((sum, name) => sum + labelHeight(name) + 18, 0)
+  const expansionTotal = expansion.reduce((sum, name) => sum + labelHeight(name) + 18, 0)
+  const height = Math.max(390, coreTotal + 50, expansionTotal + 50, opportunityTotal + 60)
+  const nodes: GraphNode[] = []
+  for (const [names, prefix, x, width, total] of [[core, 'core', 20, 190, coreTotal], [expansion, 'expansion', 735, 205, expansionTotal]] as const) {
+    let y = (height - total) / 2
+    for (const name of names) {
+      const h = labelHeight(name)
+      nodes.push({ id: `${prefix}:${name}`, label: name, subtitle: prefix === 'core' ? '核心学科' : '拓展学科', kind: 'discipline', x, y, width, height: h })
+      y += h + 18
+    }
+  }
   const edges: GraphEdge[] = []
   let opportunityY = (height - opportunityTotal) / 2
   visible.value.forEach((row, i) => {

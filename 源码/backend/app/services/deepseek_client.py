@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 import asyncio
+import ipaddress
 import json
 import logging
 import os
@@ -10,6 +11,7 @@ from datetime import datetime, timezone
 from email.utils import parsedate_to_datetime
 from dataclasses import dataclass
 from typing import Any
+from urllib.parse import urlsplit
 
 import httpx
 
@@ -145,7 +147,17 @@ class DeepSeekClient:
 
     async def _get_client(self) -> httpx.AsyncClient:
         if self._client is None:
-            self._client = httpx.AsyncClient(timeout=httpx.Timeout(self.timeout))
+            # Private model gateways are reached directly. Desktop proxy
+            # settings may point at a short-lived local forwarding process;
+            # caching that proxy can break all later requests in a long run.
+            hostname = urlsplit(self.base_url).hostname or ""
+            try:
+                internal = ipaddress.ip_address(hostname).is_private
+            except ValueError:
+                internal = hostname.lower() == "localhost"
+            self._client = httpx.AsyncClient(
+                timeout=httpx.Timeout(self.timeout), trust_env=not internal,
+            )
         return self._client
 
     async def aclose(self) -> None:

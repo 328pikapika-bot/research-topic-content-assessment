@@ -18,11 +18,15 @@
         <div><h2>生成中断</h2><p>{{ generationRecoveryMessage }}</p><p v-if="retryError" role="alert">{{ retryError }}</p></div>
         <button type="button" class="workspace-action workspace-action--primary" :disabled="retryLoading" @click="handleContinueGenerationAfterQuality">{{ retryLoading ? '正在恢复…' : '重试当前步骤' }}</button>
       </section>
+      <section v-if="isAnalysisBudgetPaused" class="modern-card modern-generation-recovery" role="status">
+        <div><h2>分析已暂停，已有结果已保存</h2><p>{{ analysisBudgetMessage }}</p><p v-if="clarificationError" role="alert">{{ clarificationError }}</p></div>
+        <button type="button" class="workspace-action workspace-action--primary" :disabled="clarificationSubmitting" @click="confirmClarification">{{ clarificationSubmitting ? '正在继续…' : '继续分析' }}</button>
+      </section>
 
       <section class="detail-assessment-context">
-        <dl class="detail-meta"><div><dt>证据范围</dt><dd>{{ taskYearRange }}</dd></div><div><dt>文献</dt><dd>{{ evidenceItems.length }} 篇</dd></div></dl>
+        <dl class="detail-meta"><div><dt>文献年份</dt><dd>{{ taskYearRange }}</dd></div><div><dt>检索文献</dt><dd>{{ literatureCounts.retrieved }} 篇</dd></div><div><dt>报告引用</dt><dd>{{ literatureCounts.cited }} 篇</dd></div></dl>
         <details class="modern-card modern-task-context modern-task-input">
-        <summary>查看完整材料与研究边界<img src="../../assets/design/icon-chevron-boundary.webp" alt="" /></summary>
+        <summary>查看需求解析与研究范围<img src="../../assets/design/icon-chevron-boundary.webp" alt="" /></summary>
         <div class="modern-task-context__query">{{ taskDetail.raw_user_input || taskDetail.title }}</div>
         <p v-if="taskOverview.scopeBoundary">研究边界：{{ taskOverview.scopeBoundary }}</p>
         <div class="modern-meta-list"><span>文献年份：{{ taskYearRange }}</span><span>创建时间：{{ formatDateTime(taskDetail.created_at) }}</span></div>
@@ -33,8 +37,8 @@
           <div><span>关键技术</span><strong>{{ taskOverview.keyTechnologies }}</strong></div>
         </div>
         <section v-if="reportNineFieldEntries.some(([, value]) => value)" class="modern-nine-fields">
-          <h3>材料信息</h3>
-          <div class="modern-nine-fields__grid"><article v-for="([key, value]) in reportNineFieldEntries.filter(([, value]) => value)" :key="key"><span>{{ nineFieldLabel(key) }}</span><p>{{ value }}</p></article></div>
+          <h3>需求解析结果</h3>
+          <div class="modern-nine-fields__grid"><article v-for="([key, value]) in reportNineFieldEntries.filter(([, value]) => value)" :key="key"><span>{{ nineFieldLabel(key) }}</span><p v-for="(paragraph, index) in researchParagraphs(value)" :key="`${key}-${index}`" class="assessment-prose">{{ paragraph }}</p></article></div>
         </section>
         </details>
       </section>
@@ -60,15 +64,17 @@
 
       <section v-if="selectedUserStep.key === 'material'" class="modern-card modern-stage-output">
         <h3>材料概括</h3>
-        <p>{{ materialOverview }}</p>
+        <p class="assessment-prose material-overview">{{ materialOverview }}</p>
         <p v-if="taskState?.output_json?.input_depth_notice" class="modern-material-notice" role="status">{{ taskState.output_json.input_depth_notice }}</p>
         <p>{{ reportDocuments.length ? `已登记 ${reportDocuments.length} 份材料` : '依据提交的文字材料' }}，识别 {{ taskState?.claims?.length || 0 }} 项研究要点。</p>
-        <details v-if="materialObservations.length"><summary>材料中的目标与观测记录</summary><article v-for="(item, index) in materialObservations" :key="index"><p>{{ item.text }}</p><small>{{ item.kind === 'target' ? '计划目标，尚非实测' : item.kind === 'reported' ? '材料报告记录，未独立核验' : '目标与记录分别核验' }} · {{ materialLocationLabel(item.source_locator) }}</small><p>{{ item.comparison_note }}</p></article></details>
-        <details v-if="materialRequirements.length"><summary>项目与配套指南要求</summary><article v-for="item in materialRequirements" :key="item.requirement_id"><p>{{ item.text }}</p><p>项目应答：{{ item.response_excerpt || '尚未找到可定位应答' }}</p><small>{{ item.comparison_note }}</small></article></details>
-        <div class="assessment-point-list"><section v-for="claim in taskState?.claims || []" :key="claim.claim_id" class="assessment-point"><header><h4>{{ researchPointName(claim) }}</h4><span>{{ claimTypeLabel(claim.claim_type) }}</span></header><p><InlineCitations :text="claim.text" :sources="citationSources" /></p><ResultDisclosure v-if="hasUploadedClaimSource(claim, taskState?.uploaded_file_context?.files)" label="查看材料定位" collapse-label="收起材料定位"><p>{{ claimSourceLabel(claim) }}</p></ResultDisclosure></section></div>
+        <p v-if="workloadSelectionNotice" class="modern-material-notice" role="status">{{ workloadSelectionNotice }}</p>
+        <details v-if="materialObservations.length" class="assessment-observations"><summary>材料中的目标与观测记录</summary><article v-for="(item, index) in materialObservations" :key="index"><p v-for="(paragraph, paragraphIndex) in researchParagraphs(item.text)" :key="`observation-${paragraphIndex}`" class="assessment-prose">{{ paragraph }}</p><small>{{ item.kind === 'target' ? '计划目标，尚非实测' : item.kind === 'reported' ? '材料报告记录，未独立核验' : '目标与记录分别核验' }} · {{ materialLocationLabel(item.source_locator) }}</small><p v-for="(paragraph, paragraphIndex) in researchParagraphs(item.comparison_note)" :key="`comparison-${paragraphIndex}`" class="assessment-prose">{{ paragraph }}</p></article></details>
+        <details v-if="materialRequirements.length" class="assessment-requirements"><summary>项目与配套指南要求</summary><article v-for="item in materialRequirements" :key="item.requirement_id"><p v-for="(paragraph, index) in researchParagraphs(item.text)" :key="`requirement-${index}`" class="assessment-prose">{{ paragraph }}</p><p v-for="(paragraph, index) in researchParagraphs(`项目应答：${item.response_excerpt || '尚未找到可定位应答'}`)" :key="`response-${index}`" class="assessment-prose">{{ paragraph }}</p><small>{{ item.comparison_note }}</small></article></details>
+        <div class="assessment-point-list"><section v-for="claim in taskState?.claims || []" :key="claim.claim_id" class="assessment-point"><header><h4>{{ researchPointName(claim) }}</h4><span>{{ claimTypeLabel(claim.claim_type) }}</span></header><p class="assessment-prose"><InlineCitations :text="claim.text" :sources="citationSources" /></p><ResultDisclosure v-if="hasUploadedClaimSource(claim, taskState?.uploaded_file_context?.files)" label="查看材料定位" collapse-label="收起材料定位"><p class="assessment-prose">{{ claimSourceLabel(claim) }}</p></ResultDisclosure></section></div>
       </section>
       <section v-for="activeStage in activeStepStages.filter(stage => stage.stage_key !== 'report' || reportDisplayState !== 'published')" :key="activeStage.stage_key" class="modern-card modern-stage-output">
         <h3 v-if="activeStepStages.length > 1 && activeStage.stage_key !== 'landscape'">{{ stageArtifactTitle(activeStage.stage_key) }}</h3>
+        <p v-if="analysisProgressText(activeStage.stage_key)" class="modern-material-notice" role="status">{{ analysisProgressText(activeStage.stage_key) }}</p>
         <section class="modern-stage-artifacts">
           <div v-if="activeStage.stage_key === 'retrieval'" class="modern-evidence-groups">
             <details v-if="taskState?.query_plans?.length" class="assessment-query-plans"><summary>查看检索主题与检索式</summary><article v-for="(query, index) in taskState.query_plans" :key="index"><h4>{{ queryPlanPresentation(query, taskState?.claims || []).topic }}</h4><p>{{ queryPlanPresentation(query, taskState?.claims || []).summary }}</p><ul><li><b>检索重点：</b>{{ queryPlanPresentation(query, taskState?.claims || []).focus }}</li><li><b>筛选范围：</b>{{ queryPlanPresentation(query, taskState?.claims || []).scope }}</li><li><b>结果：</b>{{ queryPlanPresentation(query, taskState?.claims || []).result }}</li></ul><details v-if="query.query"><summary>查看原始检索式</summary><p class="assessment-query-raw">{{ query.query }}</p></details></article></details>
@@ -78,7 +84,7 @@
           <div v-else-if="activeStage.stage_key === 'comparison'" class="modern-comparison-groups">
             <ClaimEvidenceGraph :state="taskState || {}" :selected="selectedComparisonPoint" @select="selectComparisonPoint" />
             <section v-for="group in comparisonGroups" :id="`comparison-${group.key}`" :key="group.key" class="modern-artifact-section" :class="{ 'selected-comparison-point': group.key === selectedComparisonPoint }">
-              <h4>{{ group.title }}</h4><p v-if="group.conclusion"><InlineCitations :text="analysisParagraphs(group.conclusion).lead" :sources="citationSources" /></p>
+              <h4>{{ group.title }}</h4><p v-if="group.conclusion" class="assessment-prose"><InlineCitations :text="analysisParagraphs(group.conclusion).lead" :sources="citationSources" /></p>
               <ResultDisclosure label="查看详细分析" collapse-label="收起详细分析">
                 <div class="assessment-comparison-detail">
                   <section v-if="group.analysis.material || claimForId(group.key)?.text" class="assessment-comparison-section">
@@ -108,14 +114,14 @@
             <section v-for="group in comparisonGroups" :key="group.key" class="assessment-point">
               <h4>{{ group.title }}</h4>
               <section v-for="item in pointEvaluations(group.key)" :key="item.label" class="assessment-dimension">
-                <h5>{{ item.label }}</h5><p><InlineCitations :text="item.lead" :sources="citationSources" /></p>
-                <ResultDisclosure v-if="item.rest" label="展开详细分析" collapse-label="收起详细分析"><p><InlineCitations :text="item.rest" :sources="citationSources" /></p></ResultDisclosure>
+                <h5>{{ item.label }}</h5><p v-for="(paragraph, index) in researchParagraphs(item.lead)" :key="`lead-${index}`"><InlineCitations :text="paragraph" :sources="citationSources" /></p>
+                <ResultDisclosure v-if="item.rest" label="展开详细分析" collapse-label="收起详细分析"><p v-for="(paragraph, index) in researchParagraphs(item.rest)" :key="`detail-${index}`"><InlineCitations :text="paragraph" :sources="citationSources" /></p></ResultDisclosure>
                 <ResultDisclosure v-if="item.sources.length" label="查看相关文献" collapse-label="收起相关文献"><LiteratureReferences :items="item.sources" /></ResultDisclosure>
               </section>
               <p v-if="!pointEvaluations(group.key).length" class="assessment-evaluation-pending">{{ isTaskInProgress ? '正在结合研究材料与相关文献形成逐项评价，完成后将在此显示。' : '逐项评价尚未形成，已有材料与比对内容已保留，请查看任务状态继续评价。' }}</p>
             </section>
           </div>
-          <div v-else-if="activeStage.stage_key === 'landscape'" class="modern-landscape-output"><h3>研究趋势</h3><div v-if="frozenTrendSeries.length" class="assessment-trend-figure"><LiteratureTrendChart :series="frozenTrendSeries" /><p class="assessment-figure-caption">按报告引用文献统计年份分布，反映本次检索样本。</p></div><div class="assessment-trend-analysis"><p v-for="(paragraph, index) in landscapeParagraphs" :key="index"><InlineCitations :text="paragraph" :sources="citationSources" /></p></div></div>
+          <div v-else-if="activeStage.stage_key === 'landscape'" class="modern-landscape-output"><h3>研究趋势</h3><div v-if="frozenTrendSeries.length" class="assessment-trend-figure"><LiteratureTrendChart :series="frozenTrendSeries" /><p class="assessment-figure-caption">按报告引用文献统计年份分布，反映本次检索样本。</p></div><div class="assessment-trend-analysis"><p v-for="(paragraph, index) in landscapeParagraphs" :key="index" class="assessment-prose"><InlineCitations :text="paragraph" :sources="citationSources" /></p></div></div>
           <template v-else-if="activeStage.stage_key === 'report'">
             <section class="modern-running-card" role="status"><div class="modern-running-card__icon"><span class="material-icons-outlined">autorenew</span></div><div><h3>{{ reportStatusTitle }}</h3><p>{{ reportStatusDescription }}</p></div></section>
 
@@ -129,7 +135,7 @@
       <section v-if="selectedUserStep.key === 'report' && reportDisplayState === 'published'" class="modern-report-reader modern-report-reader--pdf">
         <ReportPdfPreview compact :task-id="taskDetail.task_id" :title="assessmentReport?.title || taskDetailTitle" :version="assessmentReport?.version" :load-pdf="isPublicCase ? fetchContentAssessmentReportPdf : undefined" :downloading="isReportDownloading('pdf')" @download="handleReportDownload('pdf')" @loaded="loadTask({ showLoading: false })" />
       </section>
-      <details v-if="selectedUserStep.key === 'report' && reportDisplayState === 'published'" class="modern-card detail-report-summary"><summary>查看评估结论摘要</summary><p class="modern-summary-card__text">{{ assessmentReport?.executiveSummary || compactReportSummary }}</p><p>{{ assessmentReport?.pageCountVerified ? `报告实际 ${assessmentReport.actualPageCount} 页` : '报告已生成' }} · {{ assessmentReport?.claimCount || 0 }} 项研究要点。</p></details>
+      <details v-if="selectedUserStep.key === 'report' && reportDisplayState === 'published'" class="modern-card detail-report-summary"><summary>查看评估结论摘要</summary><p class="modern-summary-card__text assessment-prose">{{ assessmentReport?.executiveSummary || compactReportSummary }}</p><p>{{ assessmentReport?.pageCountVerified ? `报告实际 ${assessmentReport.actualPageCount} 页` : '报告已生成' }} · {{ assessmentReport?.claimCount || 0 }} 项研究要点。</p></details>
     </section>
     <section v-else class="modern-task-workspace"><div class="modern-card modern-error-state"><span class="material-icons-outlined" aria-hidden="true">folder_off</span><div><h1>任务不存在</h1><p>该任务可能已被删除或当前账号没有访问权限。</p><button type="button" class="workspace-action" @click="goBack">返回上一层</button></div></div></section>
 
@@ -138,7 +144,7 @@
         <div class="gq-clarify-dialog">
           <div class="gq-clarify-dialog__head">
             <span class="ui-icon ui-icon-forum" aria-hidden="true"></span>
-            <h2>{{ isReportRecovery ? '继续研究分析' : isClaimExtractionConfirmation ? '技术要点提取恢复' : '评估边界确认' }}</h2>
+            <h2>{{ isAnalysisBudgetPaused ? '继续剩余分析' : isReportRecovery ? '继续研究分析' : isClaimExtractionConfirmation ? '技术要点提取恢复' : '评估边界确认' }}</h2>
             <button class="gq-clarify-dialog__close" type="button" @click="showClarificationDialog = false" aria-label="关闭">
               <span class="ui-icon ui-icon-close" aria-hidden="true"></span>
             </button>
@@ -151,7 +157,7 @@
           <div v-if="isMissingFields">
             <label>补充评估材料<textarea v-model="supplementalInput" class="gq-clarify-custom-input" rows="5" maxlength="12000" placeholder="在此补充提示中需要的研究信息，原材料会保留，无需重复上传。" :disabled="clarificationSubmitting" /></label>
           </div>
-          <p v-if="!isObjectConflict && !isMissingFields" class="gq-clarify-dialog__hint">{{ isReportRecovery ? '材料和已有分析已保存，重试后从相应步骤继续。' : isClaimExtractionConfirmation ? '原文件已保留。可重试提取，也可逐条填写原文；系统核对文件和定位后继续。' : '系统已按任务描述和材料自动确定评估边界。如无补充说明，可直接继续评估。' }}</p>
+          <p v-if="!isObjectConflict && !isMissingFields" class="gq-clarify-dialog__hint">{{ isAnalysisBudgetPaused ? '材料和已完成要点均已保存，继续后仅处理剩余内容，无需重新上传材料。' : isReportRecovery ? '材料和已有分析已保存，重试后从相应步骤继续。' : isClaimExtractionConfirmation ? '原文件已保留。可重试提取，也可逐条填写原文；系统核对文件和定位后继续。' : '系统已按任务描述和材料自动确定评估边界。如无补充说明，可直接继续评估。' }}</p>
           <div v-if="isClaimExtractionConfirmation" class="gq-choice-grid">
             <button v-for="option in clarificationState.options" :key="option.value" class="gq-choice"
                     :class="{ active: option.value === pendingClarificationOption }" type="button"
@@ -169,7 +175,7 @@
             <button type="button" class="workspace-action gq-claim-row-action" :disabled="clarificationSubmitting" @click="manualClaims.push(emptyManualClaim())"><span class="material-icons-outlined">add</span>添加要点</button>
           </div>
           <p v-if="clarificationError" class="gq-clarify-error" role="alert">{{ clarificationError }}</p>
-          <label v-if="!isClaimExtractionConfirmation && !isObjectConflict && !isMissingFields && !['report_drafting', 'assessment_analysis'].includes(clarificationState?.reason || '')" class="gq-clarify-boundary-note">
+          <label v-if="!isAnalysisBudgetPaused && !isClaimExtractionConfirmation && !isObjectConflict && !isMissingFields && !['report_drafting', 'assessment_analysis'].includes(clarificationState?.reason || '')" class="gq-clarify-boundary-note">
             <span>{{ isReportRecovery ? '研究对象与方法关键词' : '补充边界说明' }} <small>选填</small></span>
             <textarea v-model="customClarificationInput" class="gq-clarify-custom-input" rows="3" maxlength="500"
                       placeholder="如需限定对象、技术、时间或应用场景，可在此补充" :disabled="clarificationSubmitting"
@@ -182,7 +188,7 @@
             <button class="gq-clarify-dialog__confirm" type="button"
                     :disabled="(isClaimExtractionConfirmation && !pendingClarificationOption) || clarificationSubmitting"
                     @click="confirmClarification">
-              {{ clarificationSubmitting ? '提交中...' : isMissingFields ? '补充并继续' : clarificationState?.reason === 'assessment_analysis' ? '继续评价' : isReportRecovery ? (clarificationState?.reason === 'report_sources' ? '重新检索并继续' : '重新生成报告') : '已确认，继续评估' }}
+              {{ clarificationSubmitting ? '提交中...' : isAnalysisBudgetPaused ? '继续分析' : isMissingFields ? '补充并继续' : clarificationState?.reason === 'assessment_analysis' ? '继续评价' : isReportRecovery ? (clarificationState?.reason === 'report_sources' ? '重新检索并继续' : '重新生成报告') : '已确认，继续评估' }}
             </button>
           </div>
         </div>
@@ -194,6 +200,7 @@
 <script setup lang="ts">
 import { researchText, researchPointName, pointLiteratureOrder } from '../services/researchPresentation'
 import { emptyNineDraft, mergeNineDraft, missingNineFields, requiredNineFieldKeys, type SelectedAssessmentType } from '../services/homepageDraft'
+import { literatureYearRange, reportLiteratureCounts } from '../services/reportScopePresentation'
 import { ref, computed, onMounted, onBeforeUnmount, watch, nextTick } from 'vue'
 import { uploadPresentation, associatedLiteratureCount } from '../services/uploadPresentation'
 import {
@@ -230,7 +237,7 @@ import { queryPlanPresentation } from '../services/queryPlanPresentation'
 import LiteratureTrendChart from '../components/LiteratureTrendChart.vue'
 import ClaimEvidenceGraph from '../components/ClaimEvidenceGraph.vue'
 import { assessmentTrendSeries } from '../services/resultSnapshot'
-import { aggregateSteps, stepDurationLabel, ASSESSMENT_STEPS, stepForStage, userStepStatusLabel, stageRunPresentation } from '../services/userSteps'
+import { aggregateSteps, stepDurationLabel, ASSESSMENT_STEPS, stepForStage, userStepStatusLabel, stageRunPresentation, assessmentWorkloadProgress, isAssessmentAnalysisPaused } from '../services/userSteps'
 import StageRunNotice from '../components/StageRunNotice.vue'
 import { followTaskProgress } from '../services/taskProgress'
 import { comparisonResearchAnalysis, readerComparisonFor } from '../services/comparisonEvidencePresentation'
@@ -324,21 +331,22 @@ const taskStatus = computed(() => taskDetail.value?.status || '')
 const taskStatusClass = computed(() => {
   const s = taskStatus.value
   return {
-    'is-running': s === 'running' || s === 'queued' || s === 'awaiting_clarification',
+    'is-running': !isAnalysisBudgetPaused.value && (s === 'running' || s === 'queued' || s === 'awaiting_clarification'),
     'is-failed': s === 'failed' || s === 'time_out',
     completed: s === 'completed',
-    running: s === 'running' || s === 'queued' || s === 'awaiting_clarification',
+    running: !isAnalysisBudgetPaused.value && (s === 'running' || s === 'queued' || s === 'awaiting_clarification'),
     failed: s === 'failed' || s === 'time_out',
     cancelled: s === 'cancelled',
-    waiting: s === 'awaiting_quality_continue',
+    waiting: s === 'awaiting_quality_continue' || isAnalysisBudgetPaused.value,
   }
 })
 const statusLabel = computed(() => {
+  if (isAnalysisBudgetPaused.value) return '待继续分析'
   const m: Record<string, string> = { completed: '已完成', running: '进行中', queued: '等待处理', failed: '失败', time_out: '已超时', cancelled: '已取消', awaiting_clarification: '待澄清', awaiting_quality_continue: '待继续生成' }
   return m[taskStatus.value] || taskStatus.value || '未知'
 })
 
-const isTaskInProgress = computed(() => ['running', 'queued', 'awaiting_clarification'].includes(taskStatus.value))
+const isTaskInProgress = computed(() => !isAnalysisBudgetPaused.value && ['running', 'queued', 'awaiting_clarification'].includes(taskStatus.value))
 // Running and historical detail pages share the same task card so users can
 // always see the identifier, timing and current stage while the stream updates.
 const showTaskMeta = computed(() => Boolean(taskDetail.value))
@@ -361,6 +369,16 @@ function setReportClaimExpanded(id: string, open: boolean) {
   expandedReportClaims.value = updated
 }
 const clarificationState = computed(() => taskState.value?.clarification)
+const isAnalysisBudgetPaused = computed(() => isAssessmentAnalysisPaused(taskStatus.value, clarificationState.value))
+const analysisBudgetMessage = computed(() => String(clarificationState.value?.prompt || '本轮分析已达到处理时限，已完成内容保留。继续后将接着处理剩余要点。'))
+const workloadSelectionNotice = computed(() => {
+  const selection = taskState.value?.output_json?.workload_selection
+  if (!selection || typeof selection !== 'object') return ''
+  const candidates = Number(selection.candidate_count || 0)
+  const selected = Number(selection.selected_count || 0)
+  if (!(candidates > selected && selected > 0)) return ''
+  return `材料中共提取 ${candidates} 项候选要点，归并筛选后，本次评估围绕 ${selected} 项代表性要点展开，兼顾各份材料的核心研究内容。原材料和定位信息已保留。`
+})
 const retryError = ref('')
 const canRetryGeneration = computed(() => taskStatus.value === 'failed' && Boolean(taskState.value?.output_json?.generation_recovery || ['report_sources', 'report_drafting', 'assessment_analysis', 'claim_extraction'].includes(clarificationState.value?.reason || '')))
 const generationRecoveryMessage = computed(() => String(taskState.value?.output_json?.generation_recovery?.message || '已有分析和材料已保存，可从中断步骤重试。'))
@@ -444,7 +462,7 @@ function indicatorConclusionDisplay(validation?: any) {
     : '正在结合检索文献和项目材料形成指标判断。'
 }
 const STAGE_ARTIFACT_TITLES: Record<string, string> = {
-  document_intake: '材料解析结果', claim_extraction: '材料信息提取结果', retrieval: '检索文献',
+  document_intake: '需求解析结果', claim_extraction: '研究要点提取结果', retrieval: '检索文献',
   comparison: '研究要点与相关文献', assessment: '创新性、前沿性与先进性判断', landscape: '研究现状与技术趋势',
   quality_gate: '质量检查结果', report: '报告与交付物',
 }
@@ -597,7 +615,11 @@ const stageTraces = computed<StageTraceItem[]>(() => {
 })
 const userSteps = computed(() => aggregateSteps(ASSESSMENT_STEPS, stageTraces.value, durationTick.value, taskStatus.value === 'running', taskStatus.value))
 const progressSyncing = ref(false)
-const runNotice = computed(() => stageRunPresentation(userSteps.value, stageTraces.value, taskDetail.value?.current_stage || '', taskStatus.value, progressSyncing.value))
+const runNotice = computed(() => stageRunPresentation(userSteps.value, stageTraces.value, taskDetail.value?.current_stage || '', taskStatus.value, progressSyncing.value, {
+  progress: taskState.value?.stage_progress,
+  claimIds: (taskState.value?.claims || []).map((claim: any) => String(claim.claim_id)),
+  concurrency: taskState.value?.output_json?.analysis_budget?.point_concurrency,
+}))
 const selectedUserStep = computed(() => userSteps.value.find(step => step.key === stepForStage(ASSESSMENT_STEPS, selectedStageKey.value || activeStage.value?.stage_key || '').key) || userSteps.value[0])
 const activeStepStages = computed(() => selectedUserStep.value.stages.filter(key => !['quality_gate', 'document_intake', 'claim_extraction'].includes(key)).map(key => stageTraces.value.find(stage => stage.stage_key === key)).filter((stage): stage is StageTraceItem => Boolean(stage)))
 const completedUserStepCount = computed(() => userSteps.value.filter(step => ['completed', 'degraded'].includes(step.status)).length)
@@ -637,11 +659,13 @@ const reportDisplayState = computed<ReportDisplayState>(() => {
 const completedStageCount = computed(() => stageTraces.value.filter((stage) => stage.status === 'completed' || stage.status === 'skipped').length)
 const reportProgressPercentage = computed(() => Math.round(userSteps.value.reduce((sum, step) => sum + step.progress_percent, 0) / userSteps.value.length))
 const reportCurrentStageName = computed(() => {
+  if (isAnalysisBudgetPaused.value) return '等待继续剩余分析'
   if (reportDisplayState.value === 'queued') return '等待任务开始'
   if (reportDisplayState.value === 'awaiting_clarification') return '等待评估边界确认'
   return activeStage.value?.stage_name || '正在准备报告'
 })
 const reportStatusTitle = computed(() => {
+  if (isAnalysisBudgetPaused.value) return '分析已暂停'
   if (canRetryGeneration.value) return '生成中断'
   const labels: Record<ReportDisplayState, string> = {
     published: '报告已生成',
@@ -656,6 +680,7 @@ const reportStatusTitle = computed(() => {
   return labels[reportDisplayState.value]
 })
 const reportStatusDescription = computed(() => {
+  if (isAnalysisBudgetPaused.value) return analysisBudgetMessage.value
   const state = reportDisplayState.value
   if (state === 'running' || state === 'queued') return '系统正在整理材料、证据和评估结论，完成后将在此展示完整报告。'
   if (state === 'awaiting_clarification') return isReportRecovery.value ? clarificationState.value?.prompt || '材料和已有结果已保存，请重试继续分析。' : '请确认研究范围，随后继续检索、比对并生成报告。'
@@ -665,6 +690,7 @@ const reportStatusDescription = computed(() => {
   return '任务已完成，但当前没有可展示的报告版本，请稍后重试或返回历史列表。'
 })
 const reportStatusIcon = computed(() => {
+  if (isAnalysisBudgetPaused.value) return 'pause_circle_outline'
   const icons: Record<ReportDisplayState, string> = {
     published: 'description',
     running: 'autorenew',
@@ -698,11 +724,8 @@ const activeStage = computed(() => (
   ?? stageTraces.value[0]
 ))
 const taskDetailTitle = computed(() => assessmentTaskTitle(taskState.value?.assessment_profile?.title, taskDetail.value?.title, taskDetail.value?.raw_user_input, reportDocuments.value))
-const taskYearRange = computed(() => {
-  const raw = taskDetail.value?.raw_user_input || ''
-  const match = raw.match(/(?:年份范围|文献年份范围)\s*[:：]\s*(\d{4})\s*[-至]\s*(\d{4})/)
-  return match ? `${match[1]}-${match[2]}` : '未限定'
-})
+const taskYearRange = computed(() => literatureYearRange(taskState.value || {}, taskDetail.value?.raw_user_input || ''))
+const literatureCounts = computed(() => reportLiteratureCounts(taskState.value || {}, 'assessment'))
 const taskOverview = computed(() => {
   const state: any = taskState.value || {}
   const profile: any = state.assessment_profile || {}
@@ -1086,6 +1109,7 @@ function thinkingCardClass(stage: StageTraceItem) {
 }
 
 function stageStatusLabel(status: string) {
+  if (status === 'blocked' && isAnalysisBudgetPaused.value) return '待继续'
   return userStepStatusLabel(status)
 }
 
@@ -1125,6 +1149,10 @@ function stageProgressText(stageKey: string): string {
   const progress = taskState.value?.stage_progress?.[stageKey]
   if (!progress || !progress.total) return ''
   return `${progress.display_name} ${progress.completed}/${progress.total}`
+}
+function analysisProgressText(stageKey: string): string {
+  return assessmentWorkloadProgress(stageKey, taskState.value?.stage_progress?.[stageKey],
+    (taskState.value?.claims || []).map((claim: any) => String(claim.claim_id)), taskStatus.value === 'running')
 }
 
 function traceStatusClass(status: string) {
@@ -1303,7 +1331,7 @@ function processMetricsSummary(stageKey: string): string {
   const completed = Number(metrics.completed_count || 0)
   const total = Number(metrics.substep_count || 0)
   const text: Record<string, string> = {
-    document_intake: `已处理 ${input} 份材料，形成 ${output} 项边界与材料信息。`,
+    document_intake: `已处理 ${input} 份材料，形成 ${output} 项需求解析结果。`,
     claim_extraction: `已从 ${input} 份材料提取 ${output} 项要点与指标。`,
     retrieval: `已完成 ${input} 组检索计划，汇集 ${output} 条证据记录。`,
     comparison: `已比对 ${input} 条要点，建立 ${output} 条要点—证据关联。`,
@@ -1808,7 +1836,7 @@ function formatDuration(seconds?: number | null): string {
 
 function openClarificationDialog() {
   showClarificationDialog.value = true
-  pendingClarificationOption.value = isClaimExtractionConfirmation.value ? '' : 'continue_with_assumptions'
+  pendingClarificationOption.value = isClaimExtractionConfirmation.value ? '' : isAnalysisBudgetPaused.value ? clarificationState.value?.options?.[0]?.value || 'continue_analysis' : 'continue_with_assumptions'
   customClarificationInput.value = ''
   trackEvent('content_assessment_detail_clarification_open', '打开澄清弹窗', {
     task_id: props.taskId,
@@ -1922,13 +1950,14 @@ function claimSourceValue(claim: ManualClaim) { const id = claim.source_kind ===
 function updateClaimSource(claim: ManualClaim, value: string) { const split = value.indexOf(':'); const kind = value.slice(0, split); const id = value.slice(split + 1); claim.source_kind = kind === 'evidence' ? 'evidence' : 'material'; claim.source_document_id = kind === 'material' ? id : ''; claim.source_evidence_id = kind === 'evidence' ? id : '' }
 
 async function confirmClarification() {
+  const continuingAnalysis = isAnalysisBudgetPaused.value
   const customInput = customClarificationInput.value.trim()
-  const optionValue = isObjectConflict.value ? 'remove_conflicting_materials' : isMissingFields.value ? 'supplement_fields' : isClaimExtractionConfirmation.value ? pendingClarificationOption.value : 'continue_with_assumptions'
+  const optionValue = continuingAnalysis ? clarificationState.value?.options?.[0]?.value || 'continue_analysis' : isObjectConflict.value ? 'remove_conflicting_materials' : isMissingFields.value ? 'supplement_fields' : isClaimExtractionConfirmation.value ? pendingClarificationOption.value : 'continue_with_assumptions'
   if (!taskDetail.value?.task_id || clarificationSubmitting.value || !optionValue) return
   if (!(await getAuthManager().checkAuth())) {
     pendingAuthenticatedAction = () => { void confirmClarification() }
     getAuthManager().showLoginModal()
-    clarificationError.value = '请先登录平台账号后再提交评估边界'
+    clarificationError.value = continuingAnalysis ? '请先登录平台账号后继续分析' : '请先登录平台账号后再提交评估边界'
     return
   }
   if (isMissingFields.value && !supplementalInput.value.trim()) {
@@ -1964,10 +1993,10 @@ async function confirmClarification() {
       pendingClarificationOption.value = ''
       customClarificationInput.value = ''
       supplementalInput.value = ''
-      showSuccess('已确认，评估任务正在继续')
+      showSuccess(continuingAnalysis ? '已继续分析，将接着处理剩余要点' : '已确认，评估任务正在继续')
       startSSE(taskDetail.value.task_id)
     } else {
-      clarificationError.value = '材料补充要求已保存，请补充材料后再次确认。'
+      clarificationError.value = continuingAnalysis ? '继续请求已提交，任务尚未恢复运行，请稍后刷新状态。' : '材料补充要求已保存，请补充材料后再次确认。'
     }
     trackOutcome('content_assessment_detail_clarification_submit', '提交澄清', 'success', {
       task_id: taskDetail.value.task_id,
@@ -2092,7 +2121,7 @@ function applyTaskDetail(detail: ContentAssessmentTaskDetail) {
   syncActiveStageExpansion(detail.status === 'running')
   emit('workspace-meta', {
     status: detail.status || '',
-    running: ['running', 'queued', 'awaiting_clarification', 'awaiting_quality_continue'].includes(detail.status || ''),
+    running: !isAssessmentAnalysisPaused(detail.status || '', detail.state?.clarification) && ['running', 'queued', 'awaiting_clarification', 'awaiting_quality_continue'].includes(detail.status || ''),
   })
 }
 
@@ -2229,7 +2258,7 @@ const SAMPLE_TASKS: Record<string, ContentAssessmentTaskDetail> = {
   sample_1: buildSample('sample_1', '室温超导材料的研究争议与验证路径',
     '系统梳理室温超导领域的研究争议焦点，分析不同实验验证路径的可行性与局限性，为该领域的后续研究提供清晰的方向指引。',
     [
-      { stage_key: 'document_intake', stage_name: '材料解析与边界确认', status: 'completed', summary: '成功解析评估材料，识别关键词：室温超导、高压物理、材料合成、实验验证' },
+      { stage_key: 'document_intake', stage_name: '需求解析与边界确认', status: 'completed', summary: '成功解析评估材料，识别关键词：室温超导、高压物理、材料合成、实验验证' },
       { stage_key: 'claim_extraction', stage_name: '九字段、要点与指标提取', status: 'completed', summary: '提取评估对象、关键要点和验证指标' },
       { stage_key: 'retrieval', stage_name: '检索证据池', status: 'completed', summary: '从 NSTL 文献库检索到 42 条可追溯证据' },
       { stage_key: 'landscape', stage_name: '趋势与竞争态势', status: 'completed', summary: '定位室温超导领域核心争议点和关键研究方向' },
@@ -2246,7 +2275,7 @@ const SAMPLE_TASKS: Record<string, ContentAssessmentTaskDetail> = {
   sample_2: buildSample('sample_2', '土壤微塑料对农作物生长与食品安全的影响机制',
     '深入分析土壤微塑料污染的来源、分布特征及其在农作物中的迁移富集规律，评估其对食品安全和人体健康的潜在风险。',
     [
-      { stage_key: 'document_intake', stage_name: '材料解析与边界确认', status: 'completed', summary: '识别评估材料：土壤微塑料、农作物吸收、食品安全、健康风险' },
+      { stage_key: 'document_intake', stage_name: '需求解析与边界确认', status: 'completed', summary: '识别评估材料：土壤微塑料、农作物吸收、食品安全、健康风险' },
       { stage_key: 'claim_extraction', stage_name: '九字段、要点与指标提取', status: 'completed', summary: '提取风险表述、关键要点和评价指标' },
       { stage_key: 'retrieval', stage_name: '检索证据池', status: 'completed', summary: '检索到 56 条可追溯证据' },
       { stage_key: 'landscape', stage_name: '趋势与竞争态势', status: 'completed', summary: '定位微塑料土壤污染研究热点和关键研究方向' },
@@ -2263,7 +2292,7 @@ const SAMPLE_TASKS: Record<string, ContentAssessmentTaskDetail> = {
   sample_3: buildSample('sample_3', '基于深度学习的医学影像分析技术在肺癌早期筛查中的应用方法',
     '系统评估深度学习技术在肺部CT影像分析中的最新进展，比较不同模型架构与训练策略在肺结节检测、分割和分类任务中的性能表现。',
     [
-      { stage_key: 'document_intake', stage_name: '材料解析与边界确认', status: 'completed', summary: '识别评估材料：深度学习、医学影像、肺癌筛查、CT影像分析' },
+      { stage_key: 'document_intake', stage_name: '需求解析与边界确认', status: 'completed', summary: '识别评估材料：深度学习、医学影像、肺癌筛查、CT影像分析' },
       { stage_key: 'claim_extraction', stage_name: '九字段、要点与指标提取', status: 'completed', summary: '提取技术要点、比较指标和临床约束' },
       { stage_key: 'retrieval', stage_name: '检索证据池', status: 'completed', summary: '检索到 72 条可追溯证据' },
       { stage_key: 'landscape', stage_name: '趋势与竞争态势', status: 'completed', summary: '定位医学影像 AI 领域前沿热点和竞争态势' },
@@ -2319,7 +2348,7 @@ watch(
 )
 
 watch(needsClarification, (needs) => {
-  if (needs && !clarificationAutoShown.value) {
+  if (needs && !isAnalysisBudgetPaused.value && !clarificationAutoShown.value) {
     clarificationAutoShown.value = true
     openClarificationDialog()
   }

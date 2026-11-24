@@ -21,7 +21,7 @@ CASE_IDS = (
     "assessment-standard",
     "assessment-cost",
 )
-CASE_SNAPSHOT_VERSION = "v3"
+CASE_SNAPSHOT_VERSION = "v5"
 CASE_ROOT = Path(__file__).resolve().parents[1] / "public_cases"
 
 
@@ -129,6 +129,12 @@ def get_case(case_id: str) -> tuple[dict[str, Any], dict[str, Any]]:
     # to the presentation copy so existing cases match newly exported reports.
     from app.services.report_markdown import normalize_saved_citations
     presented = deepcopy(payload)
+    if case_id.startswith("topic-"):
+        from app.services.topic_selection_report import present_topic_detail
+        presented["detail"] = present_topic_detail(presented["detail"])
+    if case_id.startswith("assessment-"):
+        from app.services.report_readability import present_assessment_detail
+        presented["detail"] = present_assessment_detail(presented["detail"])
     detail = presented["detail"]
     for owner in (detail, detail.get("state") or {}):
         if isinstance(owner.get("output_markdown"), str):

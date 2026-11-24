@@ -24,6 +24,8 @@ LEGACY_CHAPTERS = [
 WRITING_RULES = """你是一名撰写科研评议报告的研究者。只依据给定材料和文献可读内容分析。
 每段围绕具体对象、方法或指标作论述，明确已有研究做了什么、本研究与其有何联系和差异。
 直接从本段讨论的研究对象、方法或结果切入，避免连续使用“本指南”“本材料”“本项目”作为段落开头；
+同一要点的创新性、前沿性、先进性分别说明与已有研究的差异、与当前研究进展的关联、方法及验证设计的可比性。
+三段须分别从不同的具体事实切入，不能只替换维度名称重复同一判断；泛指材料或方案的模板主语最多用于其中一段。
 采用研究论文评议的客观书面语，避免行政通知腔、口语化表达、对用户说话和模型自述。
 创新性、前沿性、先进性须结合当前要点及对应来源论证，不以通用定义或文献年份代替分析。
 以准确引用和判断范围体现严谨性。不要输出字段检查、后台编号、
@@ -41,8 +43,52 @@ WRITING_RULES = """你是一名撰写科研评议报告的研究者。只依据�
 来源摘要未提及不能写为原研究未开展、尚未应用、现有研究没有或领域缺乏。判断研究机会应说明拟比较的变量与已知方法的联系。
 不要重复摘要、逐字复述材料或反复说同一适用范围。不要使用'综上所述'、'值得注意的是'、
 '具有重要意义'、'赋能'、'填补空白'等空泛表述。输出结构化 JSON。"""
+WRITING_RULES += """
+结构化输入中单独出现的“未明确”“未提供”“待补充”“待补证”等占位值表示字段没有可用内容，不能作为材料事实照抄，也不要改写成泛泛免责声明。
+正文避免使用“未明确”“待补充”“待补证”作笼统判断。确有某项信息缺失且会影响判断时，改为点明材料没有给出什么、这限制了哪项比较或结论；合并重复缺口，不编造缺失信息，也不列字段清单。"""
 INTERNAL = re.compile(r"结论强度|部分支持|(?:缺少|缺失|未配置|尚未配置).{0,60}(?:字段|锚点|服务)|字段覆盖\s*\d+\s*/\s*\d+|关键词交集\s*\d+\s*项?|质量门|覆盖率将在|字段矩阵|降级结果|字符锚点|内部评分|综合评分|证据等级")
 ABSOLUTE = re.compile(r"全球首创|国际领先|首次实现|完全证明|填补.{0,12}空白")
+_PLACEHOLDER_VALUE_BODY = (
+    r"(?:(?:材料|本材料|项目材料|相关信息|具体内容)(?:中|里|当前)?\s*)?(?:尚未|未|待)(?:明确|提供|补充|补证|说明|确认|核实|标注|填写|提取|定义)"
+    r"|(?:不明确|不详|未知|暂无(?:数据|信息)?|无|[-—–]+|N/?A)"
+)
+_PLACEHOLDER_VALUE = re.compile(rf"^(?:{_PLACEHOLDER_VALUE_BODY})$", re.I)
+_PLACEHOLDER_LABEL = r"(?:研究对象|研究内容|研究问题|核心问题|技术主张|研究主张|研究方法|方法|方法路线|技术路线|对照基础|观察指标|技术指标|验证安排|验证条件|样本设计|数据基础|基线)"
+
+
+def reader_field_value(value) -> str:
+    """Return a reader/model copy of a field, without changing its audit value."""
+    text = str(value or "").strip()
+    normalized = text.strip(" \t\r\n。；;，,、:：\"'“”‘’（）()【】[]")
+    return "" if _PLACEHOLDER_VALUE.fullmatch(normalized) else text
+
+
+def reader_structured_value(value):
+    """Remove standalone placeholders from structured model input recursively."""
+    if isinstance(value, str):
+        return reader_field_value(value)
+    if isinstance(value, list):
+        return [clean for item in value if (clean := reader_structured_value(item)) not in ("", [], {})]
+    if isinstance(value, dict):
+        return {key: clean for key, item in value.items()
+                if (clean := reader_structured_value(item)) not in ("", [], {})}
+    return value
+
+
+def reader_claim_fields(claim) -> dict[str, str]:
+    """Omit standalone extraction placeholders from reader-facing claim fields."""
+    return {str(key): clean for key, value in (claim.claim_fields or {}).items()
+            if (clean := reader_field_value(value))}
+
+
+def _placeholder_only_clause(value: str) -> bool:
+    text = str(value or "").strip().strip(" \t\r\n。；;，,、:：\"'“”‘’（）()【】[]")
+    if _PLACEHOLDER_VALUE.fullmatch(text):
+        return True
+    clauses = re.split(r"[；;，,、]|\s+(?:以及|并且|和)\s+", text)
+    return bool(clauses) and all(re.fullmatch(
+        rf"{_PLACEHOLDER_LABEL}(?:为|是)?\s*[:：]?\s*(?:{_PLACEHOLDER_VALUE_BODY})",
+        clause.strip(), re.I) for clause in clauses)
 UNSUPPORTED_ABSENCE = re.compile(
     # Keep the field-wide subject in the same clause, outside titles/quotes.
     r"(?:现有|已有|在先|相关)(?:研究|文献)[^。；，,：:《》“”]{0,70}(?:未见|未曾|尚未|没有|未采用|未开展|未报道|未涉及|未充分|缺乏)"
@@ -58,14 +104,15 @@ UNSUPPORTED_ABSENCE = re.compile(
 def reader_prose(value: str) -> str:
     """Filter generated narration only, never quotations or uploaded materials."""
     parts = re.split(r"(?<=[。！？；])|\n+", str(value or ""))
-    return "".join(part for part in parts if not INTERNAL.search(part) and not ABSOLUTE.search(part)).strip()
+    return "".join(part for part in parts if not INTERNAL.search(part) and not ABSOLUTE.search(part)
+                   and not _placeholder_only_clause(part)).strip()
 
 
 def point_title(claim) -> str:
     saved = getattr(claim, "display_title", "")
-    if saved:
+    if saved and reader_field_value(saved):
         return saved
-    fields = claim.claim_fields or {}
+    fields = reader_claim_fields(claim)
     named = re.match(r'^(?:本)?(?:论文|项目|指南)?(?:拟研究|拟开展|拟设置)([^，,。；;\n]{4,36})(?:[，,。；;]|$)', claim.text)
     if named:
         return named.group(1).strip()
@@ -151,7 +198,7 @@ def selected_sources(state, claim, limit=6):
                 continue
             concrete, title_overlap = translated_overlap, translated_title
         link = links.get(record.evidence_id)
-        method_match = re.search(r"[A-Za-z][A-Za-z0-9 -]*", str(claim.claim_fields.get("method", "")))
+        method_match = re.search(r"[A-Za-z][A-Za-z0-9 -]*", reader_field_value(claim.claim_fields.get("method", "")))
         method_latin = tokens(method_match.group()) if method_match else set()
         first = method_match.group().split()[0] if method_match else ""
         primary = {first.lower()} if first.isupper() or re.search(r"[A-Z].*[A-Z]|\d", first) else method_latin
@@ -199,22 +246,28 @@ def readable_research_content(record):
 
 def point_packet(state, claim):
     selected = selected_sources(state, claim)
+    fields = reader_claim_fields(claim)
+    extracted_fields = reader_structured_value(state.nine_fields.model_dump())
     return {
         "material_type": state.report_preferences.resolved_artifact_type,
-        "guideline_requirements": [{"requirement": r.text, "material_response": r.response_excerpt,
-            "comparison": r.comparison_note} for r in state.guideline_requirements if r.response_excerpt],
-        "point": {"id": claim.claim_id, "name": point_title(claim), "text": claim.text,
-                  "assertion_type": claim.assertion_type, "fields": claim.claim_fields,
+        "guideline_requirements": [reader_structured_value({"requirement": r.text,
+            "material_response": r.response_excerpt, "comparison": r.comparison_note})
+            for r in state.guideline_requirements if reader_field_value(r.response_excerpt)],
+        "point": {"id": claim.claim_id, "name": point_title(claim), "text": reader_field_value(claim.text),
+                  "assertion_type": claim.assertion_type, "fields": fields,
                   "location": claim.source_page_ref or claim.source_paragraph_ref},
-        "material_design": {"research_content": state.nine_fields.research_content,
-            "technical_route": state.nine_fields.technical_route,
-            "extracted_fields": state.nine_fields.model_dump(),
+        "material_design": {"research_content": extracted_fields.get("research_content", ""),
+            "technical_route": extracted_fields.get("technical_route", ""),
+            "extracted_fields": extracted_fields,
             "submitted_text": state.raw_user_input[:20000],
-            "work_packages": [item.model_dump() for item in state.work_packages
+            "work_packages": [reader_structured_value(item.model_dump())
+                for item in state.work_packages
                 if claim.claim_id in item.source_refs or
                 (claim.source_document_id and claim.source_document_id in item.source_refs)]},
-        "indicators": [item.model_dump() for item in state.indicators if item.source_claim_id == claim.claim_id or claim.claim_id in item.source_claim_ids],
-        "indicator_evaluations": [item.model_dump() for item in state.indicator_validations if item.source_claim_id == claim.claim_id or claim.claim_id in item.source_claim_ids],
+        "indicators": [reader_structured_value(item.model_dump())
+            for item in state.indicators if item.source_claim_id == claim.claim_id or claim.claim_id in item.source_claim_ids],
+        "indicator_evaluations": [reader_structured_value(item.model_dump())
+            for item in state.indicator_validations if item.source_claim_id == claim.claim_id or claim.claim_id in item.source_claim_ids],
         "literature": [{"id": e.evidence_id, "title": e.title, "year": e.year,
                         "content": e.excerpt if e.fulltext_available and e.anchor_verified else e.abstract or e.excerpt,
                         "scope": "正文片段" if e.fulltext_available and e.anchor_verified else "摘要",
@@ -245,9 +298,11 @@ def validated_paragraphs(items, packet, feedback=None, *, review_draft=False):
         # Editorial defects in an assessment draft must reach the source
         # reviewer, which can correct the offending assertion in context.
         # This mode is never used for the publication check below.
-        if not text or invalid_ids or (not review_draft and (reader_prose(text) != text or absence)):
+        if not text or invalid_ids or _placeholder_only_clause(text) or \
+                (not review_draft and (reader_prose(text) != text or absence)):
             reason = ("未返回正文，请写完整自然段" if not text else
                 "引用不存在于当前来源，请从literature选择实际id：" + ", ".join(invalid_ids) if invalid_ids else
+                "正文仅有占位字段或待补充标签，请改为围绕材料中实际提出的研究内容展开；如确有影响判断的信息缺口，具体说明其影响" if _placeholder_only_clause(text) else
                 "从局部来源推断了原研究或领域不存在某项工作：" + absence.group() +
                 "。请比较双方明确记载的做法及本材料的设计意义；不宣称首次或未见系统整合，也不要改成摘要未提及的缺项叙述" if absence else
                 "正文含内部诊断或未经验证的领先性表述，请改为有来源的具体研究分析")
@@ -272,58 +327,59 @@ def validated_paragraphs(items, packet, feedback=None, *, review_draft=False):
     return result
 
 
-async def draft(graph, state):
+async def draft_point(graph, state, claim):
     from .point_evaluation import saved_evaluations, DIMENSIONS
-    if state.report_snapshot:
-        return
     drafts = state.output_json.setdefault("scholarly_drafts", {})
-    for claim in state.claims:
-        packet = point_packet(state, claim)
-        stage_rows = saved_evaluations(state, claim) if not state.report_snapshot else []
-        stage_dimensions = {row.get("dimension") for row in stage_rows if row.get("dimension") in DIMENSIONS}
-        saved = drafts.get(claim.claim_id, {})
-        units = state.output_json.get("scholarly_unit_completion", {}).get(claim.claim_id, {})
-        if packet["literature"] and any(unit.get("status") == "limited" for unit in units.values()):
-            saved = {}
-            drafts.pop(claim.claim_id, None)
-            state.output_json["scholarly_unit_completion"].pop(claim.claim_id, None)
-        saved_judgement_dimensions = {row.get("dimension") for row in saved.get("judgement", []) if row.get("dimension")}
-        missing_stage_dimensions = sorted(
-            set(DIMENSIONS) - stage_dimensions - saved_judgement_dimensions if stage_rows else set())
-        if not packet["literature"]:
-            from .source_recovery import source_limited, limited_point_draft
-            if source_limited(state, claim):
-                drafts[claim.claim_id] = limited_point_draft(state, claim)
-                state.output_json.setdefault("scholarly_unit_completion", {})[claim.claim_id] = {
-                    key: {"status": "limited", "reason": "no_comparable_source"}
-                    for key in ("progress", "comparison", "judgement", "evaluation")}
-            continue
-        review = state.output_json.get("scholarly_source_reviews", {}).get(claim.claim_id, {})
-        pending = review.get("pending_draft") if review.get("failure_kind") == "review_protocol" else None
-        if pending:
-            # Restore the same prose after a transport/protocol interruption.
-            # Verified paragraphs are cached by content and source packet.
-            checked = deduplicate_analysis(await review_source_assertions(graph, state, packet, pending))
-            review = state.output_json["scholarly_source_reviews"][claim.claim_id]
-            saved = drafts.setdefault(claim.claim_id, {})
-            saved.update(checked)
-            if stage_rows:
-                saved["judgement"] = [*stage_rows, *[row for row in saved.get("judgement", [])
-                    if row.get("dimension") not in stage_dimensions]]
+    state.output_json.setdefault("report_point_interruptions", {}).pop(claim.claim_id, None)
+    packet = point_packet(state, claim)
+    stage_rows = saved_evaluations(state, claim) if not state.report_snapshot else []
+    stage_dimensions = {row.get("dimension") for row in stage_rows if row.get("dimension") in DIMENSIONS}
+    saved = drafts.get(claim.claim_id, {})
+    if claim.claim_id in state.output_json.get("public_case_judgements_to_regenerate", []):
+        saved.pop("judgement", None)
+    units = state.output_json.get("scholarly_unit_completion", {}).get(claim.claim_id, {})
+    if packet["literature"] and any(unit.get("status") == "limited" for unit in units.values()):
+        saved = {}
+        drafts.pop(claim.claim_id, None)
+        state.output_json["scholarly_unit_completion"].pop(claim.claim_id, None)
+    saved_judgement_dimensions = {row.get("dimension") for row in saved.get("judgement", []) if row.get("dimension")}
+    missing_stage_dimensions = sorted(
+        set(DIMENSIONS) - stage_dimensions - saved_judgement_dimensions if stage_rows else set())
+    if not packet["literature"]:
+        from .source_recovery import source_limited, limited_point_draft
+        if source_limited(state, claim):
+            drafts[claim.claim_id] = limited_point_draft(state, claim)
             state.output_json.setdefault("scholarly_unit_completion", {})[claim.claim_id] = {
-                key: {"status": "pending" if any(r.get("key") == key and r.get("failure_kind") == "review_protocol"
-                    for r in review.get("feedback", [])) or not saved.get(key) else "completed"}
+                key: {"status": "limited", "reason": "no_comparable_source"}
                 for key in ("progress", "comparison", "judgement", "evaluation")}
-            await graph._emit_stage_update(state)
-            if review.get("failure_kind") == "review_protocol":
-                continue
-        if all(saved.get(key) for key in ("progress", "comparison", "judgement", "evaluation")) and not missing_stage_dimensions:
-            if stage_rows:
-                saved["judgement"] = [*stage_rows, *[
-                    row for row in saved["judgement"] if row.get("dimension") not in stage_dimensions]]
-            continue
-        count = len(packet["literature"])
-        instruction = """逐项研究分析，返回 name(简短研究名称)、progress(研究进展)、comparison(方法与指标比较)、
+        return
+    review = state.output_json.get("scholarly_source_reviews", {}).get(claim.claim_id, {})
+    pending = review.get("pending_draft") if review.get("failure_kind") == "review_protocol" else None
+    if pending:
+        # Restore the same prose after a transport/protocol interruption.
+        # Verified paragraphs are cached by content and source packet.
+        checked = deduplicate_analysis(await review_source_assertions(graph, state, packet, pending))
+        review = state.output_json["scholarly_source_reviews"][claim.claim_id]
+        saved = drafts.setdefault(claim.claim_id, {})
+        saved.update(checked)
+        if stage_rows:
+            saved["judgement"] = [*stage_rows, *[row for row in saved.get("judgement", [])
+                if row.get("dimension") not in stage_dimensions]]
+        state.output_json.setdefault("scholarly_unit_completion", {})[claim.claim_id] = {
+            key: {"status": "pending" if any(r.get("key") == key and r.get("failure_kind") == "review_protocol"
+                for r in review.get("feedback", [])) or not saved.get(key) else "completed"}
+            for key in ("progress", "comparison", "judgement", "evaluation")}
+        await graph._emit_stage_update(state)
+        if review.get("failure_kind") == "review_protocol":
+            return
+    if all(saved.get(key) for key in ("progress", "comparison", "judgement", "evaluation")) and not missing_stage_dimensions:
+        if stage_rows:
+            saved["judgement"] = [*stage_rows, *[
+                row for row in saved["judgement"] if row.get("dimension") not in stage_dimensions]]
+        return
+    count = len(packet["literature"])
+    word_budget = max(600, min(1800, 8000 // max(1, len(state.claims))))
+    instruction = """逐项研究分析，返回 name(简短研究名称)、progress(研究进展)、comparison(方法与指标比较)、
 judgement(创新性、前沿性、先进性和价值判断)、evaluation(分类评价)，均为段落数组，段落结构为
 {text,evidence_ids,kind,dimension}，kind为literature/material/analysis。引用使用evidence_ids，正文不写编号。
 研究进展介绍代表方法的对象、机制与适用问题，dimension使用representatives/advances/trends。
@@ -333,131 +389,105 @@ judgement(创新性、前沿性、先进性和价值判断)、evaluation(分类�
 创新贡献、前沿关联、同口径性能、学术应用价值和判断边界，有依据时展开、无依据时说明不能判断。
 evaluation评价现有材料，不提出修改建议，不安排实施步骤。其dimension使用下方分类维度。
 论文侧重设计、结果支持与复现；项目侧重路线、条件与风险；指南侧重条款、规范衔接与适用性。
-有充分材料且至少四篇相关可读文献时，合计约2200至3000中文字，按实质内容自然展开。
+全文以15至20页为阅读目标，按各要点分配篇幅；不为了页数省略关键判断或引用。
+本要点各章节合计篇幅见下方预算，围绕真正不同的具体问题组织；重复背景只在研究进展中介绍一次。
+judgement与evaluation不要重复相同方法和指标，必要时交叉指向已说明的条件。
 资料简短则简明写作，不为篇幅添加泛论。不逐字复制英文摘要。
 正文不要出现证据ID或要点ID，引用仅放evidence_ids。不要用数字枚举段落。
 数值及带数字的方法名称只允许使用本材料或所引文献中实际出现的写法。段落先写具体研究内容或文献方法，
 不要每段以“本指南”“本材料”“本项目”作公式化开头；少用“旨在”“具有重要意义”等套语，
 不得将材料类型说明、执行过程或证据状态扩写成研究结论。"""
-        if stage_rows:
-            instruction += ("\n评估阶段已完成并校核的维度必须原样保留，不得改写或覆盖。"
-                "仅补充以下尚未形成的三维评价：" + json.dumps(missing_stage_dimensions, ensure_ascii=False)
-                + "；judgement可另写value/limits。其他章节与已保存判断衔接，不改变已有研究结论。\n"
-                + json.dumps({"accepted_stage_evaluations": stage_rows}, ensure_ascii=False))
-        requested = [key for key in ("progress", "comparison", "judgement", "evaluation")
-                     if not saved.get(key) or (key == "judgement" and missing_stage_dimensions)]
-        instruction += "\n仅生成尚未完成的章节：" + json.dumps(requested) + "\n已保存章节：" + json.dumps(saved, ensure_ascii=False)
-        feedback = []
-        payload = await graph._request_model_json(state, stage="report", system_prompt=WRITING_RULES,
-            user_prompt=instruction + "\n分类评价维度：" + json.dumps(evaluation_dimensions(state.report_preferences.resolved_artifact_type), ensure_ascii=False)
-                + "\n" + json.dumps(packet, ensure_ascii=False), max_tokens=6500 if count >= 4 else 3200)
-        payload = payload if isinstance(payload, dict) else {}
-        clean = {key: validated_paragraphs(payload.get(key), packet, feedback) if key in requested else []
-                 for key in ("progress", "comparison", "judgement", "evaluation")}
-        if stage_rows:
-            clean["judgement"] = [*stage_rows, *[row for row in clean["judgement"] if row.get("dimension") not in stage_dimensions]]
-        # Develop distinct scientific questions, not longer versions of the
-        # same summary. Short dossiers deliberately retain natural length.
-        substantive = (len(state.claims) >= 4 and len(state.raw_user_input) + sum(
-            len(d.excerpt) for d in state.assessment_profile.document_records) >= 2000)
-        length = sum(len(p["text"]) for rows in clean.values() for p in rows)
-        if count >= 2 and substantive and length < 3800:
-            extension = await graph._request_model_json(state, stage="report", system_prompt=WRITING_RULES,
-                user_prompt="在以下已有评议基础上补充尚未分析的具体问题，只返回comparison/evaluation段落数组。"
-                    "研究进展与创新判断已形成，不再追加文献简介或重复判断。方法比较分析数据划分、"
-                    "对照公平性、指标含义、误差类型和可重复条件；判断区分方法沿用与可检验的方案改变；"
-                    "评价材料已有对照、观察结果、失败条件和交付核验能支持什么判断，不编写建议。"
-                    "论文侧重实验与复现，项目侧重依赖和里程碑，指南侧重任务边界及验收口径。"
-                    "只展开与本要点及所引文献有关的方面，不添加空泛维度。合计约1800至2400中文字，"
-                    "每部分4至6段，各段讨论不同的具体问题；结构{text,evidence_ids,kind}。数字只用材料或引用原文已出现的内容。\n"
-                    + json.dumps({"sources_and_material": packet, "existing_analysis": clean}, ensure_ascii=False),
-                max_tokens=6500)
-            if isinstance(extension, dict):
-                for key in clean:
-                    seen = {p["text"] for p in clean[key]}
-                    clean[key].extend(p for p in validated_paragraphs(extension.get(key), packet) if p["text"] not in seen)
-        if substantive and count >= 2 and state.report_preferences.resolved_artifact_type in {'project', 'guideline'}:
-            implementation_focus = (
-                '从指南规范性、完整性与应用适用性补充已有评议尚未展开的分析，返回evaluation段落数组。'
-                '分别分析本要点的适用场景与申报任务边界、输入和评价样本的定义、'
-                '验收指标怎样对应实际观察对象、怎样记录困难样本和失败情况、'
-                '独立复核需要怎样的材料与可重复配置。说明验收记录如何影响任务设置，'
-                '区分指南提出的目标和承研单位以后报告的结果。'
-                if state.report_preferences.resolved_artifact_type == 'guideline' else
-                '从项目可行性角度补充已有评议尚未展开的依赖与交付评价，返回evaluation段落数组。'
-                '围绕本要点的实际材料和文献方法，分别分析输入数据与前置条件、路线之间的依赖、'
-                '阶段性交付如何核验、误差与失败怎样影响后续集成、可重复配置如何移交。')
-            implementation = await graph._request_model_json(state, stage='report', system_prompt=WRITING_RULES,
-                user_prompt=implementation_focus +
-                    '给出具体观察对象和验收记录，不重复已有方法简介、指标定义或一般性建议。'
-                    '只写适用于当前研究单元的独立问题，约800至1100中文字；已有分析覆盖的方面不再扩写。'
-                    '评价已提供的材料和实施条件，不编写实施建议；不得自行指定时间、阈值或实验结果。'
-                    '段落结构{text,evidence_ids,kind,dimension}，kind为analysis，文献事实必须引用实际来源。\n'
-                    + '分类维度：' + json.dumps(evaluation_dimensions(state.report_preferences.resolved_artifact_type), ensure_ascii=False) + '\n'
-                    + json.dumps({'source_material':packet,'existing_analysis':clean}, ensure_ascii=False), max_tokens=3500)
-            if isinstance(implementation, dict):
-                seen = {p['text'] for rows in clean.values() for p in rows}
-                clean['evaluation'].extend(p for p in validated_paragraphs(implementation.get('evaluation'), packet)
-                    if p['text'] not in seen)
-        if stage_rows:
-            # Already reviewed appraisals are immutable during report editing.
-            # Review/consolidate only the new prose, then restore their exact text/citations.
-            clean["judgement"] = [row for row in clean["judgement"] if row.get("dimension") not in stage_dimensions]
-        clean = await consolidate_analysis(graph, state, packet, clean)
-        clean = deduplicate_analysis(await review_source_assertions(graph, state, packet, clean))
-        review = state.output_json.get("scholarly_source_reviews", {}).get(claim.claim_id, {})
-        feedback.extend(review.get("feedback", []))
-        protocol_units = {row["key"] for row in review.get("feedback", [])
-                          if row.get("failure_kind") == "review_protocol" and row.get("key")}
-        for key, rows in saved.items():
-            if rows:
-                if key == "judgement" and stage_rows:
-                    known = {(row.get("dimension"), row.get("text")) for row in rows}
-                    clean[key] = [*rows, *[row for row in clean.get(key, [])
-                        if (row.get("dimension"), row.get("text")) not in known]]
-                else:
-                    clean[key] = rows
-        if stage_rows:
-            clean["judgement"] = [*stage_rows, *[row for row in clean.get("judgement", []) if row.get("dimension") not in stage_dimensions]]
-        missing = [key for key in ("progress", "comparison", "judgement", "evaluation") if not clean.get(key)]
-        repair_units = [] if protocol_units else missing
-        if repair_units:
-            repair = await graph._request_model_json(state, stage="report", system_prompt=WRITING_RULES,
-                user_prompt="这是本次唯一的章节定向修复。仅补写missing_units中的章节，保留已有章节和三维评价。"
-                    "根据validation_feedback中的原因，围绕材料和来源实际记载的做法写完整研究分析。"
-                    "返回对应章节的段落数组{text,evidence_ids,kind,dimension}，引用只放evidence_ids。\n"
-                    + json.dumps({"missing_units": repair_units, "validation_feedback": feedback,
-                                  "source_material": packet, "accepted_chapters": clean}, ensure_ascii=False), max_tokens=4500)
-            candidates = {key: validated_paragraphs(repair.get(key), packet, feedback) if isinstance(repair, dict) else [] for key in repair_units}
-            repaired = await review_source_assertions(graph, state, packet, candidates)
-            repair_review = state.output_json.get("scholarly_source_reviews", {}).get(claim.claim_id, {})
-            protocol_units.update(row["key"] for row in repair_review.get("feedback", [])
-                if row.get("failure_kind") == "review_protocol" and row.get("key"))
-            for key in repair_units:
-                clean[key] = repaired.get(key, [])
-        name = str(payload.get("name") or "").strip()
-        if name and len(name) <= 40 and '方法与应用研究' not in name and not INTERNAL.search(name) and tokens(name) & tokens(claim.text + " ".join(claim.claim_fields.values())):
-            claim.display_title = name
-        drafts[claim.claim_id] = clean
-        state.output_json.setdefault("scholarly_unit_completion", {})[claim.claim_id] = {
-            key: {"status": "completed" if clean.get(key) and key not in protocol_units else "pending", "repair_attempted": key in repair_units}
-            for key in ("progress", "comparison", "judgement", "evaluation")}
+    instruction += f"\n本要点新增分析目标约{word_budget}中文字，已保存分析计入总篇幅；复杂判断可据实超出，不直接截断正文。"
+    if stage_rows:
+        instruction += ("\n评估阶段已完成并校核的维度必须原样保留，不得改写或覆盖。"
+            "仅补充以下尚未形成的三维评价：" + json.dumps(missing_stage_dimensions, ensure_ascii=False)
+            + "；judgement可另写value/limits。其他章节与已保存判断衔接，不改变已有研究结论。\n"
+            + json.dumps({"accepted_stage_evaluations": stage_rows}, ensure_ascii=False))
+    requested = [key for key in ("progress", "comparison", "judgement", "evaluation")
+                 if not saved.get(key) or (key == "judgement" and missing_stage_dimensions)]
+    instruction += "\n仅生成尚未完成的章节：" + json.dumps(requested) + "\n已保存章节：" + json.dumps(saved, ensure_ascii=False)
+    feedback = []
+    payload = await graph._request_model_json(state, stage="report", system_prompt=WRITING_RULES,
+        user_prompt=instruction + "\n分类评价维度：" + json.dumps(evaluation_dimensions(state.report_preferences.resolved_artifact_type), ensure_ascii=False)
+            + "\n" + json.dumps(packet, ensure_ascii=False), max_tokens=6500 if count >= 4 else 3200)
+    if payload is None:
+        # Keep accepted chapters and stop a service outage from causing
+        # one failed generation/review cycle for every remaining point.
+        state.output_json["report_point_interruptions"][claim.claim_id] = {"reason": "generation_unavailable"}
         await graph._emit_stage_update(state)
+        return
+    payload = payload if isinstance(payload, dict) else {}
+    clean = {key: validated_paragraphs(payload.get(key), packet, feedback) if key in requested else []
+             for key in ("progress", "comparison", "judgement", "evaluation")}
+    if stage_rows:
+        clean["judgement"] = [*stage_rows, *[row for row in clean["judgement"] if row.get("dimension") not in stage_dimensions]]
+    # No expansion pass based solely on character count. Missing required
+    # scientific dimensions still pass through the validation/repair below.
+    if stage_rows:
+        # Already reviewed appraisals are immutable during report editing.
+        # Review/consolidate only the new prose, then restore their exact text/citations.
+        clean["judgement"] = [row for row in clean["judgement"] if row.get("dimension") not in stage_dimensions]
+    clean = await consolidate_analysis(graph, state, packet, clean)
+    clean = deduplicate_analysis(await review_source_assertions(graph, state, packet, clean))
+    review = state.output_json.get("scholarly_source_reviews", {}).get(claim.claim_id, {})
+    feedback.extend(review.get("feedback", []))
+    protocol_units = {row["key"] for row in review.get("feedback", [])
+                      if row.get("failure_kind") == "review_protocol" and row.get("key")}
+    for key, rows in saved.items():
+        if rows:
+            if key == "judgement" and stage_rows:
+                known = {(row.get("dimension"), row.get("text")) for row in rows}
+                clean[key] = [*rows, *[row for row in clean.get(key, [])
+                    if (row.get("dimension"), row.get("text")) not in known]]
+            else:
+                clean[key] = rows
+    if stage_rows:
+        clean["judgement"] = [*stage_rows, *[row for row in clean.get("judgement", []) if row.get("dimension") not in stage_dimensions]]
+    missing = [key for key in ("progress", "comparison", "judgement", "evaluation") if not clean.get(key)]
+    repair_units = [] if protocol_units else missing
+    if repair_units:
+        repair = await graph._request_model_json(state, stage="report", system_prompt=WRITING_RULES,
+            user_prompt="这是本次唯一的章节定向修复。仅补写missing_units中的章节，保留已有章节和三维评价。"
+                "根据validation_feedback中的原因，围绕材料和来源实际记载的做法写完整研究分析。"
+                "返回对应章节的段落数组{text,evidence_ids,kind,dimension}，引用只放evidence_ids。\n"
+                + json.dumps({"missing_units": repair_units, "validation_feedback": feedback,
+                              "source_material": packet, "accepted_chapters": clean}, ensure_ascii=False), max_tokens=4500)
+        candidates = {key: validated_paragraphs(repair.get(key), packet, feedback) if isinstance(repair, dict) else [] for key in repair_units}
+        repaired = await review_source_assertions(graph, state, packet, candidates)
+        repair_review = state.output_json.get("scholarly_source_reviews", {}).get(claim.claim_id, {})
+        protocol_units.update(row["key"] for row in repair_review.get("feedback", [])
+            if row.get("failure_kind") == "review_protocol" and row.get("key"))
+        for key in repair_units:
+            clean[key] = repaired.get(key, [])
+    name = str(payload.get("name") or "").strip()
+    if name and len(name) <= 40 and '方法与应用研究' not in name and not INTERNAL.search(name) and tokens(name) & tokens(claim.text + " ".join(reader_claim_fields(claim).values())):
+        claim.display_title = name
+    drafts[claim.claim_id] = clean
+    state.output_json.setdefault("scholarly_unit_completion", {})[claim.claim_id] = {
+        key: {"status": "completed" if clean.get(key) and key not in protocol_units else "pending", "repair_attempted": key in repair_units}
+        for key in ("progress", "comparison", "judgement", "evaluation")}
+    await graph._emit_stage_update(state)
+
+
+async def draft(graph, state):
+    if state.report_snapshot:
+        return
+    state.output_json.pop("report_point_interruptions", None)
+    from .analysis_execution import run_point_jobs
+    await run_point_jobs(graph, state, stage="report", claims=state.claims, handler=draft_point,
+        extra_point_maps=("scholarly_drafts", "scholarly_unit_completion", "scholarly_source_reviews",
+                          "scholarly_source_reviews_repair", "report_point_interruptions"),
+        point_timeout_seconds=600, stop_map="report_point_interruptions")
+    if state.output_json.get("report_point_interruptions"):
+        return
+    drafts = state.output_json.setdefault("scholarly_drafts", {})
     state.output_json["scholarly_drafts"] = drafts
     state.output_json["report_source_selection"] = {
         c.claim_id: [e.evidence_id for e in selected_sources(state, c)] for c in state.claims}
     # Save synthesis units independently. A failed conclusion must not clear
     # a source-reviewed summary (or force all point chapters to regenerate).
-    packet = {"material_type": state.report_preferences.resolved_artifact_type,
-              "points": [{"name": point_title(c), "judgement": drafts.get(c.claim_id, {}).get("judgement", []),
-                          "evaluation": drafts.get(c.claim_id, {}).get("evaluation", [])}
-                         for c in state.claims]}
-    literature = {e['id']: e for c in state.claims for e in point_packet(state, c)["literature"]}
-    merged = {"point": {"id": "summary", **packet, "materials": [point_packet(state, c)["point"] for c in state.claims]},
-              "material_design": {"submitted_text": state.raw_user_input[:20000],
-                                  "extracted_fields": state.nine_fields.model_dump()},
-              "indicators": [item.model_dump() for item in state.indicators],
-              "literature": list(literature.values())}
+    from .synthesis_context import bounded_synthesis_packet
+    merged = bounded_synthesis_packet(state, [point_packet(state, c) for c in state.claims])
     units = state.output_json.setdefault("scholarly_synthesis_completion", {})
     pending_drafts = state.output_json.setdefault("scholarly_synthesis_drafts", {})
     keys = {"summary": "scholarly_summary", "conclusion": "scholarly_conclusion"}
