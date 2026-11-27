@@ -12,13 +12,11 @@ export interface FileUploadResult {
 export async function uploadFile(file: File): Promise<FileUploadResult> {
   const formData = new FormData()
   formData.append('file', file)
-  const userScope = await requirePlatformLogin()
+  await requirePlatformLogin()
 
   const response = await fetch(`${API_BASE}/v1/files/upload`, {
     method: 'POST',
-    headers: {
-      'X-User-Scope': userScope,
-    },
+    credentials: 'same-origin',
     body: formData,
   })
 
@@ -53,7 +51,7 @@ export interface CreateRunPayload {
 }
 
 export async function createRun(threadId: string, payload: CreateRunPayload): Promise<Record<string, unknown>> {
-  const userScope = await requirePlatformLogin()
+  await requirePlatformLogin()
   const body = {
     input: [
       {
@@ -69,10 +67,8 @@ export async function createRun(threadId: string, payload: CreateRunPayload): Pr
 
   const resp = await fetch(`${API_BASE}/v1/threads/${threadId}/runs`, {
     method: 'POST',
-    headers: {
-      'Content-Type': 'application/json',
-      'X-User-Scope': userScope,
-    },
+    credentials: 'same-origin',
+    headers: { 'Content-Type': 'application/json' },
     body: JSON.stringify(body),
   })
 

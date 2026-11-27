@@ -17,13 +17,14 @@ else
 fi
 
 NETWORK="${CONTENT_ASSESSMENT_DOCKER_NETWORK:-NSTL-overlay}"
+: "${IMAGE_TAG:?Set a newly built and verified security image tag in .env.test}"
 
 echo "============================================"
 echo " ContentAssessment test server deployment"
 echo " Network: ${NETWORK}"
-echo " Backend image:  ${REGISTRY:-docker-hosted.example.invalid/nstl}/${IMAGE_NAMESPACE:-content-assessment}/content-assessment-backend:${IMAGE_TAG:-v1.1.0}"
-echo " Frontend image: ${REGISTRY:-docker-hosted.example.invalid/nstl}/${IMAGE_NAMESPACE:-content-assessment}/content-assessment-frontend:${IMAGE_TAG:-v1.1.0}"
-echo " Published ports: frontend ${FRONTEND_PUBLISHED_PORT:-18100}, backend ${BACKEND_PUBLISHED_PORT:-17613}"
+echo " Backend image:  ${REGISTRY:-docker-hosted.example.invalid/nstl}/${IMAGE_NAMESPACE:-content-assessment}/content-assessment-backend:${IMAGE_TAG}"
+echo " Frontend image: ${REGISTRY:-docker-hosted.example.invalid/nstl}/${IMAGE_NAMESPACE:-content-assessment}/content-assessment-frontend:${IMAGE_TAG}"
+echo " Published ports: frontend ${FRONTEND_PUBLISHED_PORT:-18100}; backend is internal-only"
 echo "============================================"
 
 if ! docker network inspect "${NETWORK}" >/dev/null 2>&1; then
@@ -94,5 +95,4 @@ fi
 echo ""
 echo "Deployment complete."
 echo "Frontend: http://SERVER_IP:${FRONTEND_PUBLISHED_PORT:-18100}/ai/agent/content_assessment/"
-echo "Backend:  http://SERVER_IP:${BACKEND_PUBLISHED_PORT:-17613}"
-echo "Docs:     http://SERVER_IP:${BACKEND_PUBLISHED_PORT:-17613}/docs"
+echo "Backend API and health are available only through the frontend proxy or inside NSTL-overlay."

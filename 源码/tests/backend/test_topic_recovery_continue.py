@@ -54,7 +54,7 @@ class Manager:
 
 
 @pytest.fixture
-def blocked_repo(monkeypatch):
+def blocked_repo(monkeypatch, authenticated_scope):
     repo = Repository()
     state = TopicSelectionAgent().create_initial_state("海洋抗肿瘤药物诱导凋亡机制研究", analysis_mode="fast")
     blocked = False
@@ -73,13 +73,14 @@ def blocked_repo(monkeypatch):
         "next_retry_at": None, "fingerprint": "stale",
     }
     repo.records["blocked"] = {
-        "task_id": "blocked", "task_type": "智能选题", "user_scope": "tester",
+        "task_id": "blocked", "task_type": "智能选题", "user_scope": "mock_tester",
         "status": "queued", "updated_at": "t1",
         "created_at": "2026-11-16T11:19:00+08:00", "state": state.model_dump(),
     }
     monkeypatch.setattr(routes, "get_task_history_repo", lambda: repo)
     monkeypatch.setattr("app.services.topic_task_persistence.get_task_history_repo", lambda: repo)
-    return repo
+    with authenticated_scope("tester"):
+        yield repo
 
 
 def test_continue_with_supplement_resumes_from_blocked_stage(blocked_repo):

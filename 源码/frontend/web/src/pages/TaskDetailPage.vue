@@ -2131,9 +2131,8 @@ let pageDisposed = false
 async function startSSE(tid: string) {
   stopSSE()
   const generation = progressGeneration
-  let userScope = ''
   try {
-    userScope = await requirePlatformLogin()
+    await requirePlatformLogin()
   } catch (err: any) {
     trackOutcome('content_assessment_detail_sse_start', '订阅任务流', 'failure', {
       task_id: tid,
@@ -2148,7 +2147,7 @@ async function startSSE(tid: string) {
     task_id: tid,
   })
   sseCleanup.value = followTaskProgress<ContentAssessmentTaskDetail>({
-    subscribe: (onChange, onError) => subscribeToTaskStream(tid, userScope, { onState: onChange, onDelta: onChange, onComplete: onChange, onError }),
+    subscribe: (onChange, onError) => subscribeToTaskStream(tid, { onState: onChange, onDelta: onChange, onComplete: onChange, onError }),
     fetch: () => getContentAssessmentTask(tid),
     version: detail => Date.parse(detail.updated_at),
     isLive: detail => ['running', 'queued'].includes(detail.status),

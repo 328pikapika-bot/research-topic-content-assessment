@@ -94,7 +94,6 @@ $env:BACKEND_PORT = [string]$port
 $env:PYTHONPATH = "$mongoCompatDir;$backendDir"
 $env:USE_MEMORY_STORE = "false"
 Set-DefaultEnv "CONTENT_ASSESSMENT_TASK_COLLECTION" "content_assessment_tasks"
-$env:ALLOW_DEFAULT_USER_SCOPE = "true"
 
 $mongoEnvRaw = if ($env:MONGO_ENV) { $env:MONGO_ENV } else { "" }
 $mongoEnv = $mongoEnvRaw.Trim().ToLowerInvariant()
@@ -138,4 +137,4 @@ Write-Host "  Mongo:        ${selectedMongoHost}:${selectedMongoPort} / $($env:M
 Write-Host ""
 
 Set-Location $backendDir
-python -m uvicorn app.main:app --host 0.0.0.0 --port $port --reload
+python -m uvicorn app.main:app --host 127.0.0.1 --port $port --reload

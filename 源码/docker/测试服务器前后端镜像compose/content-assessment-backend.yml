@@ -1,5 +1,8 @@
 version: "3.6"
 
+# Historical configuration only. This old image does not include the security
+# remediation. Use ../docker-compose.test.yml with a newly built IMAGE_TAG.
+
 services:
   service:
     image: docker-hosted.example.invalid/nstl/content-assessment/content-assessment-backend:v1.0.1
@@ -10,7 +13,7 @@ services:
         aliases:
           - backend
     ports:
-      - "17613:38002"
+      - "127.0.0.1:17613:38002"
     environment:
       - TZ=Asia/Shanghai
     volumes:

@@ -24,6 +24,7 @@ import {
 import { assessmentResultState } from './resultSnapshot'
 import { buildClaimEvidencePresentation, type ClaimEvidencePresentation } from './assessmentEvidencePresentation'
 import { readApiError } from './apiErrors'
+import { expireSession } from './nstlAuth'
 
 export type UploadedFileRef = RawUploadedFileRef
 
@@ -359,7 +360,6 @@ async function downloadPublicCaseReport(caseId: string, format: 'docx' | 'pdf' |
 
 export function subscribeToTaskStream(
   taskId: string,
-  userScope: string,
   callbacks: {
     onState?: (detail: ContentAssessmentTaskDetail) => void
     onDelta?: (detail: ContentAssessmentTaskDetail) => void
@@ -367,7 +367,7 @@ export function subscribeToTaskStream(
     onError?: (error: Event) => void
   },
 ): () => void {
-  const stream = new EventSource(`${API_BASE}/v1/content-assessment/tasks/${encodeURIComponent(taskId)}/stream?user_scope=${encodeURIComponent(userScope)}`)
+  const stream = new EventSource(`${API_BASE}/v1/content-assessment/tasks/${encodeURIComponent(taskId)}/stream`)
   const handle = (callback: ((detail: ContentAssessmentTaskDetail) => void) | undefined) => (event: Event) => {
     if (!callback) return
     try {
@@ -382,7 +382,12 @@ export function subscribeToTaskStream(
     handle(callbacks.onComplete)(event)
     stream.close()
   })
-  stream.addEventListener('error', (event) => callbacks.onError?.(event))
+  stream.addEventListener('auth_expired', (event) => {
+    stream.close()
+    expireSession()
+    callbacks.onError?.(event)
+  })
+  stream.addEventListener('error', (event) => { stream.close(); callbacks.onError?.(event) })
   return () => stream.close()
 }
 

@@ -14,6 +14,7 @@ from app.api import routes
 from app.agents.topic_selection.agent import TopicSelectionAgent
 from app.agents.topic_selection.presentation import reader_report, reader_text
 from app.agents.topic_selection.schemas import ThemeNode, ThemeTree, EvidenceRecord, CrossLink, TopicSelectionState
+from app.core.auth import AuthMiddleware
 from app.repositories.content_assessment_task_history import InMemoryTaskHistoryRepository, ContentAssessmentTaskHistoryRepository
 from app.services import topic_selection_report
 from app.services.topic_selection_report import build_topic_docx, build_topic_pdf, build_topic_html, build_topic_markdown, _bounded_export_state
@@ -194,24 +195,24 @@ def test_mongo_delete_rechecks_scope_status_and_version_atomically():
     assert result["deleted_count"] == 0 and result["skipped_reasons"] == {"state_changed": 1}
 
 
-def test_cleanup_api_and_deleted_links_are_scope_safe(monkeypatch):
+def test_cleanup_api_and_deleted_links_are_scope_safe(monkeypatch, session_headers):
     repo = InMemoryTaskHistoryRepository()
     async def seed():
-        await repo.create({"task_id": "done", "user_scope": "reader", "task_type": "智能选题", "status": "completed"})
-        await repo.create({"task_id": "active", "user_scope": "reader", "task_type": "创新性评估", "status": "running"})
+        await repo.create({"task_id": "done", "user_scope": "mock_reader", "task_type": "智能选题", "status": "completed"})
+        await repo.create({"task_id": "active", "user_scope": "mock_reader", "task_type": "创新性评估", "status": "running"})
         await repo.create({"task_id": "other", "user_scope": "other", "task_type": "智能选题", "status": "completed"})
     asyncio.run(seed())
     monkeypatch.setattr(routes, "get_task_history_repo", lambda: repo)
-    monkeypatch.setattr(routes, "is_valid_user_scope", lambda value: bool(value))
     app = FastAPI()
+    app.add_middleware(AuthMiddleware)
     app.include_router(routes.router)
     class Manager:
         def is_running(self, key):
             return key == "active"
     app.state.task_manager = app.state.topic_task_manager = Manager()
     with TestClient(app) as client:
-        assert client.delete("/v1/tasks/history").status_code == 401
-        headers = {"X-User-Scope": "reader"}
+        assert client.delete("/v1/tasks/history", headers={"Origin": "http://127.0.0.1:18093"}).status_code == 401
+        headers = session_headers("reader")
         assert client.get("/v1/tasks/history", headers=headers).json()["eligible_count"] == 1
         assert client.delete("/v1/content-assessment/tasks/active", headers=headers).status_code == 409
         assert client.delete("/v1/tasks/history", headers=headers).json()["deleted_count"] == 1

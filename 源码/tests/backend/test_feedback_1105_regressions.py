@@ -247,7 +247,7 @@ def test_every_tree_card_and_keyword_leaf_stays_inside_the_canvas(monkeypatch):
     assert all(0 <= x0 < x1 <= width and 0 <= y0 < y1 + 52 < height - 30 for (width, height), cards in canvases for x0, y0, x1, y1 in cards)
 
 
-def test_attention_filter_includes_known_and_legacy_statuses(monkeypatch):
+def test_attention_filter_includes_known_and_legacy_statuses(monkeypatch, authenticated_scope):
     from app.api import routes
     from app.repositories.content_assessment_task_history import InMemoryTaskHistoryRepository
     repo = InMemoryTaskHistoryRepository()
@@ -258,9 +258,10 @@ def test_attention_filter_includes_known_and_legacy_statuses(monkeypatch):
     request = SimpleNamespace(app=SimpleNamespace(state=SimpleNamespace(task_manager=manager, topic_task_manager=manager)))
     async def run():
         for i, status in enumerate(('awaiting_confirmation', 'failed', 'old_unknown_status', 'running', 'completed', 'cancelled')):
-            await repo.create({'task_id': str(i), 'user_scope': 'owner', 'task_type': '智能选题', 'status': status})
+            await repo.create({'task_id': str(i), 'user_scope': 'mock_owner', 'task_type': '智能选题', 'status': status})
         result = await routes.list_all_tasks(request, x_user_scope='owner', agent='all', status='attention', search='',
             days=None, created_after=None, created_before=None, page=1, page_size=20)
         assert {item['status'] for item in result['items']} == {'awaiting_confirmation', 'failed', 'old_unknown_status'}
         assert result['total'] == result['statistics']['status_groups']['attention'] == 3
-    asyncio.run(run())
+    with authenticated_scope("owner"):
+        asyncio.run(run())

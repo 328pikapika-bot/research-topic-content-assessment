@@ -67,7 +67,7 @@
 </template>
 
 <script setup lang="ts">
-import { computed, nextTick, onMounted, ref } from 'vue'
+import { computed, nextTick, onBeforeUnmount, onMounted, ref } from 'vue'
 import AppSidebar from './components/AppSidebar.vue'
 import WorkspaceHeader from './components/WorkspaceHeader.vue'
 import ResearchWorkbench from './pages/ResearchWorkbench.vue'
@@ -79,6 +79,7 @@ import ConfirmDialog from './components/ConfirmDialog.vue'
 import { getAgent } from './agents'
 import type { ContentAssessmentRunResponse, ContentAssessmentTaskDetail } from './services/contentAssessmentUiApi'
 import { trackPage, type ContentAssessmentPage } from './tracker/contentAssessmentTracker'
+import { getCurrentUser } from './services/nstlAuth'
 
 const route = ref('home')
 const activeAgent = ref<'assessment' | 'topic' | null>(null)
@@ -92,6 +93,30 @@ const workspaceCommand = ref<{ type: 'clarify' | 'continue' | 'retry' | 'stop' |
 const taskWorkspace = ref({ status: '', running: false })
 const navigationSessionKey = 'content_assessment_active_view'
 const restorableRoutes = new Set(['tasks', 'task-running', 'task-detail', 'topic-task-running', 'topic-task-detail'])
+let sessionUserId = getCurrentUser()?.userId || ''
+
+function clearPrivateWorkspace() {
+  selectedTaskId.value = ''
+  selectedInitialRun.value = null
+  selectedInitialDetail.value = null
+  selectedInitialTopicRun.value = null
+  workspaceCommand.value = null
+  taskWorkspace.value = { status: '', running: false }
+  fromTaskList.value = false
+  homeKey.value++
+  onNavigate('home')
+}
+
+function handleSessionLogout() {
+  sessionUserId = ''
+  clearPrivateWorkspace()
+}
+
+function handleSessionLogin(event: Event) {
+  const userId = String((event as CustomEvent).detail?.userInfo?.userId || '')
+  if (sessionUserId && userId !== sessionUserId) clearPrivateWorkspace()
+  sessionUserId = userId
+}
 const workspaceContext = computed(() => {
   if (route.value === 'tasks') return '历史任务'
   if (route.value === 'task-running') return '任务执行'
@@ -166,6 +191,8 @@ function onViewAllTasks() {
 }
 
 onMounted(() => {
+  window.addEventListener('authLogout', handleSessionLogout)
+  window.addEventListener('authSuccess', handleSessionLogin)
   try {
     const saved = JSON.parse(sessionStorage.getItem(navigationSessionKey) || '{}') as { page?: string; taskId?: string }
     if (saved.page && restorableRoutes.has(saved.page) && (saved.page === 'tasks' || saved.taskId)) {
@@ -182,5 +209,10 @@ onMounted(() => {
     task_id: selectedTaskId.value || '',
     restored: false,
   })
+})
+
+onBeforeUnmount(() => {
+  window.removeEventListener('authLogout', handleSessionLogout)
+  window.removeEventListener('authSuccess', handleSessionLogin)
 })
 </script>

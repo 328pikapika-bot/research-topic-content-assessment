@@ -25,6 +25,12 @@ export interface ParsedFileMeta {
 export class FileParserService {
   private parsedFilesKey = 'content-assessment_parsed_files'
 
+  constructor() { this.clearLegacyCache() }
+
+  private clearLegacyCache() {
+    try { localStorage.removeItem(this.parsedFilesKey) } catch { /* storage may be unavailable */ }
+  }
+
   async parseFile(file: File): Promise<ParsedFile> {
     const fileType = this.getFileType(file.name)
     const fileId = this.generateFileId()
@@ -102,13 +108,12 @@ export class FileParserService {
   }
 
   async saveParsedFiles(parsedFiles: ParsedFileMeta[]): Promise<void> {
-    const userScope = await requirePlatformLogin()
+    this.clearLegacyCache()
+    await requirePlatformLogin()
     const response = await fetch(`${API_BASE}/v1/parsed-files/batch`, {
       method: 'POST',
-      headers: {
-        'Content-Type': 'application/json',
-        'X-User-Scope': userScope,
-      },
+      credentials: 'same-origin',
+      headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({
         files: parsedFiles.map((f) => ({
           fileId: f.fileId,
@@ -129,67 +134,47 @@ export class FileParserService {
 
     const result = await response.json()
     console.log(`[OK] 文件已保存到后端: ${result.saved}/${result.total}`)
-    try {
-      const metadataOnly = parsedFiles.map((f) => ({
-        fileId: f.fileId,
-        name: f.name,
-        type: f.type,
-        size: f.size,
-        parsedAt: f.parsedAt,
-        content: '',
-      }))
-      localStorage.setItem(this.parsedFilesKey, JSON.stringify(metadataOnly))
-    } catch { /* ignore */ }
   }
 
   async getParsedFiles(): Promise<ParsedFile[]> {
-    try {
-      const userScope = await requirePlatformLogin()
-      const response = await fetch(`${API_BASE}/v1/parsed-files?include_content=true`, {
-        headers: { 'X-User-Scope': userScope },
-      })
-      if (response.ok) {
-        const result = await response.json()
-        return result.data.map((f: any) => ({
-          fileId: f.file_id,
-          name: f.name,
-          type: f.type,
-          content: f.content,
-          size: f.size,
-          parsedAt: f.parsed_at,
-          url: f.url,
-        }))
-      }
-    } catch (err) {
-      console.warn('后端加载失败:', err)
-    }
-
-    try {
-      const data = localStorage.getItem(this.parsedFilesKey)
-      return data ? JSON.parse(data) : []
-    } catch {
-      return []
-    }
+    this.clearLegacyCache()
+    await requirePlatformLogin()
+    const response = await fetch(`${API_BASE}/v1/parsed-files?include_content=true`, {
+      credentials: 'same-origin',
+    })
+    if (!response.ok) throw new Error(parseParsedFileError(await response.text()) || '后端文件加载失败，请稍后重试。')
+    const result = await response.json()
+    return (Array.isArray(result.data) ? result.data : []).map((f: any) => ({
+      fileId: f.file_id,
+      name: f.name,
+      type: f.type,
+      content: f.content,
+      size: f.size,
+      parsedAt: f.parsed_at,
+      url: f.url,
+    }))
   }
 
   async clearParsedFiles(): Promise<void> {
+    this.clearLegacyCache()
     try {
-      const userScope = await requirePlatformLogin()
-      await fetch(`${API_BASE}/v1/parsed-files`, {
+      await requirePlatformLogin()
+      const response = await fetch(`${API_BASE}/v1/parsed-files`, {
         method: 'DELETE',
-        headers: { 'X-User-Scope': userScope },
+        credentials: 'same-origin',
       })
+      if (!response.ok) throw new Error('后端文件清理失败。')
     } catch { /* ignore */ }
-    localStorage.removeItem(this.parsedFilesKey)
   }
 
   async deleteParsedFile(fileId: string): Promise<void> {
     if (!fileId) return
+    this.clearLegacyCache()
     try {
-      const userScope = await requirePlatformLogin()
+      await requirePlatformLogin()
       await fetch(`${API_BASE}/v1/parsed-files/${encodeURIComponent(fileId)}`, {
         method: 'DELETE',
-        headers: { 'X-User-Scope': userScope },
+        credentials: 'same-origin',
       })
     } catch { /* ignore */ }
   }

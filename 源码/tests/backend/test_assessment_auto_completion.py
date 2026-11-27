@@ -20,13 +20,13 @@ from test_homepage_priority import api, repository, complete_fields
 from test_point_evaluation import material, paragraphs
 
 
-def test_all_six_homepage_cases_pass_http_preview_and_start_without_extra_fields(api, monkeypatch):
+def test_all_six_homepage_cases_pass_http_preview_and_start_without_extra_fields(api, monkeypatch, session_headers):
     client, app = api
     from app.services import nine_fields_preview as preview_module
     monkeypatch.setattr(preview_module, 'DeepSeekClient', lambda: pytest.fail('Complete cases must not invoke extraction models'))
     for case in current_cases():
         # Separate accounts avoid confusing quota limits with input validation.
-        headers = {'X-User-Scope': 'case-' + case['id']}
+        headers = session_headers('case-' + case['id'])
         preview = client.post('/v1/content-assessment/preview-nine-fields', headers=headers,
             json={'user_input': case['input'], 'uploaded_files': [], 'artifact_type': 'auto'})
         assert preview.status_code == 200, (case['id'], preview.text)
@@ -43,12 +43,12 @@ def test_all_six_homepage_cases_pass_http_preview_and_start_without_extra_fields
 
 
 @pytest.mark.parametrize("failed", [False, True])
-def test_incomplete_start_is_rejected_before_creating_task_and_releases_slot(api, repository, monkeypatch, failed):
+def test_incomplete_start_is_rejected_before_creating_task_and_releases_slot(api, repository, monkeypatch, failed, session_headers):
     client, app = api
     async def preview(*args):
         return {"nine_fields": {}, "resolved_artifact_type": "paper", "extraction_failed": failed}
     monkeypatch.setattr(routes, "preview_nine_fields", preview)
-    response = client.post("/v1/content-assessment/run", headers={"X-User-Scope": "alice"},
+    response = client.post("/v1/content-assessment/run", headers=session_headers("alice"),
                            json={"user_input": "请评估这篇论文"})
     assert response.status_code == (503 if failed else 422)
     assert response.json()["detail"]["code"] == ("recognition_failed" if failed else "assessment_input_incomplete")
@@ -57,19 +57,19 @@ def test_incomplete_start_is_rejected_before_creating_task_and_releases_slot(api
     app.state.task_manager.start_pipeline.assert_not_awaited()
 
 
-def test_complete_start_does_not_repeat_recognition(api, monkeypatch):
+def test_complete_start_does_not_repeat_recognition(api, monkeypatch, session_headers):
     client, _ = api
     async def forbidden(*args):
         pytest.fail("Confirmed complete input must not call recognition again")
     monkeypatch.setattr(routes, "preview_nine_fields", forbidden)
-    response = client.post("/v1/content-assessment/run", headers={"X-User-Scope": "alice"},
+    response = client.post("/v1/content-assessment/run", headers=session_headers("alice"),
         json={"user_input": "完整论文", "artifact_type": "paper", "nine_fields": complete_fields().model_dump()})
     assert response.status_code == 200
     assert not response.json()["state"]["confirmation"]["needed"]
 
 
 @pytest.mark.parametrize("legacy", [False, True])
-def test_retry_keeps_same_task_saved_analysis_and_account_scope(api, repository, legacy):
+def test_retry_keeps_same_task_saved_analysis_and_account_scope(api, repository, legacy, session_headers):
     client, app = api
     state = material()
     state.output_json["reader_point_evaluations"] = {"C1": paragraphs()[:2]}
@@ -80,18 +80,18 @@ def test_retry_keeps_same_task_saved_analysis_and_account_scope(api, repository,
         state.confirmation.reason = "assessment_analysis"
     else:
         interrupt_generation(state, "assessment", "assessment_analysis", "生成中断")
-    asyncio.run(repository.create({"task_id": "saved", "user_scope": "alice", "task_type": "创新性评估",
+    asyncio.run(repository.create({"task_id": "saved", "user_scope": "mock_alice", "task_type": "创新性评估",
         "status": state.current_stage, "state": state.model_dump()}))
     url = "/v1/content-assessment/tasks/saved/confirmation"
     body = {"selected_option": "retry_generation"}
-    assert client.post(url, headers={"X-User-Scope": "bob"}, json=body).status_code == 404
-    result = client.post(url, headers={"X-User-Scope": "alice"}, json=body)
+    assert client.post(url, headers=session_headers("bob"), json=body).status_code == 404
+    result = client.post(url, headers=session_headers("alice"), json=body)
     assert result.status_code == 200, result.text
     assert result.json()["run_id"] == "saved"
     assert result.json()["state"]["output_json"]["reader_point_evaluations"]["C1"] == paragraphs()[:2]
     assert not result.json()["state"]["confirmation"]["needed"]
-    assert asyncio.run(repository.statistics("alice"))["total"] == 1
-    assert client.post(url, headers={"X-User-Scope": "alice"}, json=body).status_code == 409
+    assert asyncio.run(repository.statistics("mock_alice"))["total"] == 1
+    assert client.post(url, headers=session_headers("alice"), json=body).status_code == 409
     app.state.task_manager.start_pipeline.assert_awaited_once()
 
 

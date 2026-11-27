@@ -592,8 +592,14 @@ class RecordingModelClient:
 
 
 def test_server_model_enriches_claim_extraction_and_records_usage(monkeypatch) -> None:
+    from unittest.mock import AsyncMock
     monkeypatch.setattr(graph_module, "CONTENT_ASSESSMENT_LLM_ENABLED", True)
     monkeypatch.setattr(graph_module, "LITERATURE_SEARCH_API_URL", "")
+    monkeypatch.setattr("app.services.nine_fields_preview.preview_nine_fields", AsyncMock(return_value={
+        "nine_fields": ResearchNineFields(research_direction="器官芯片",
+            research_content="构建多器官芯片互作系统", key_technologies=["微流控", "共培养"]).model_dump(),
+        "resolved_artifact_type": "project", "missing_fields": [], "extraction_failed": False,
+    }))
     client = RecordingModelClient()
     graph = ContentAssessmentGraph(model_client=client)  # type: ignore[arg-type]
 

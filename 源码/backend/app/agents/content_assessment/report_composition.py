@@ -745,6 +745,18 @@ def freeze_snapshot(state: ContentAssessmentState, condensation_passes: int = 0,
         state.versions.chart_data_snapshot_version = "assessment-charts-v2"
     context_keys = ("assessment_profile", "boundary_matrix", "nine_fields", "quality_gate", "report_preferences", "report_metrics", "versions")
     render_context = {key: getattr(state, key).model_dump() for key in context_keys}
+    if research:
+        # Reader-facing metadata is a projection. Preserve original extracted
+        # values in the live task and audit data, while avoiding empty-field
+        # placeholders on the cover of newly generated V7 reports.
+        from .scholarly_report import reader_structured_value
+        for key in ("assessment_profile", "boundary_matrix", "nine_fields"):
+            render_context[key] = reader_structured_value(render_context[key])
+        cover_metadata["assessment_object"] = (
+            cover_metadata["assessment_object"]
+            if reader_structured_value(cover_metadata["assessment_object"])
+            else "用户提交的研究材料")
+        cover_metadata["assessment_goal"] = reader_structured_value(cover_metadata["assessment_goal"])
     render_context["report_plan"] = state.report_plan.model_dump(exclude={"section_specs", "sections"})
     render_context["search_trace"] = state.output_json.get("search_trace", [])
     stage_trace = [] if historical else [item.model_dump() for item in state.stage_trace]

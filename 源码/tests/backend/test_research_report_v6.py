@@ -191,6 +191,9 @@ def test_new_report_omits_version_disclaimer_and_placeholder_fields_without_muta
         assert placeholder not in docx_text
     assert claim.claim_fields == original_fields
     assert s.nine_fields.model_dump() == original_nine_fields
+    saved_claim = next(item for item in s.report_snapshot.audit_data["claims"] if item["claim_id"] == claim.claim_id)
+    assert saved_claim["claim_fields"] == original_fields
+    assert "assessment_goal" not in s.report_snapshot.render_context["assessment_profile"]
 
 
 def test_reader_prose_drops_only_standalone_placeholder_sentences():

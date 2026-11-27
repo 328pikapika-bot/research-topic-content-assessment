@@ -218,7 +218,7 @@ def test_prefilled_rule_assessments_are_not_completed_model_analysis():
     assert state.stage_progress["comparison"].completed == 0
 
 
-def test_analysis_continue_endpoint_uses_saved_stage_without_changing_inputs(monkeypatch):
+def test_analysis_continue_endpoint_uses_saved_stage_without_changing_inputs(monkeypatch, authenticated_scope):
     from types import SimpleNamespace
     from unittest.mock import AsyncMock
     from app.api import routes
@@ -235,10 +235,11 @@ def test_analysis_continue_endpoint_uses_saved_stage_without_changing_inputs(mon
     resume = AsyncMock()
     monkeypatch.setattr(routes, "get_task_history_repo", lambda: repository)
     monkeypatch.setattr(routes, "_resume_task", resume)
-    response = asyncio.run(routes.submit_content_assessment_confirmation(
-        "budget-task", ContentAssessmentConfirmationRequest(selected_option="continue_analysis",
-            supplemental_input="不应改变的材料", scope_summary="不应覆盖原边界"),
-        x_user_scope="platform_admin", task_manager=manager))
+    with authenticated_scope("platform_admin"):
+        response = asyncio.run(routes.submit_content_assessment_confirmation(
+            "budget-task", ContentAssessmentConfirmationRequest(selected_option="continue_analysis",
+                supplemental_input="不应改变的材料", scope_summary="不应覆盖原边界"),
+            x_user_scope="platform_admin", task_manager=manager))
     assert response.status == "running"
     continued = response.state
     assert continued.current_stage == continued.resume_from_stage == "comparison"

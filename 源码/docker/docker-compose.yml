@@ -17,16 +17,17 @@
 services:
   # ==================== 后端 FastAPI 服务 ====================
   backend:
-    image: ${CONTENT_ASSESSMENT_BACKEND_IMAGE:-docker-hosted.example.invalid/nstl/content-assessment/content-assessment-backend:v1.0.1}
+    image: ${CONTENT_ASSESSMENT_BACKEND_IMAGE:?Set a backend image built from the verified security revision}
     container_name: datahub-agentkit-content-assessment-backend
     restart: unless-stopped
     ports:
-      - "${BACKEND_PORT:-17607}:38002"
+      - "127.0.0.1:${BACKEND_PORT:-17607}:38002"
     env_file:
       # 让容器完整继承项目根目录 .env 中的检索网关、DeepSeek 等配置。
       # 下方 environment 中的容器内专用配置会覆盖同名 env_file 值。
       - ../.env
     environment:
+      - ENV=${ENV:-local}
       # 平台级 — 使用内容评估智能体独立数据库。
       - MONGO_ENV=${MONGO_ENV:-test}
       - MONGO_LOCAL_HOST=${MONGO_LOCAL_HOST:-127.0.0.1}
@@ -53,7 +54,11 @@ services:
       - CONTENT_ASSESSMENT_EVENT_COLLECTION=${CONTENT_ASSESSMENT_EVENT_COLLECTION:-content_assessment_task_events}
       - ALLOW_DEFAULT_USER_SCOPE=${ALLOW_DEFAULT_USER_SCOPE:-false}
       - CONTENT_ASSESSMENT_MOCK_AUTH_ENABLED=${CONTENT_ASSESSMENT_MOCK_AUTH_ENABLED:-false}
+      - CONTENT_ASSESSMENT_MOCK_AUTH_ALLOWED=${CONTENT_ASSESSMENT_MOCK_AUTH_ALLOWED:-false}
       - CONTENT_ASSESSMENT_MOCK_USERS=${CONTENT_ASSESSMENT_MOCK_USERS:-}
+      - CONTENT_ASSESSMENT_SESSION_SECRET=${CONTENT_ASSESSMENT_SESSION_SECRET:-}
+      # Local frontend is HTTP; enable Secure only behind HTTPS.
+      - CONTENT_ASSESSMENT_AUTH_COOKIE_SECURE=${CONTENT_ASSESSMENT_AUTH_COOKIE_SECURE:-false}
     volumes:
       - content-assessment-logs:/app/data/logs
       - content-assessment-uploads:/app/data/uploads
@@ -68,11 +73,11 @@ services:
 
   # ==================== 前端 Nginx 服务 ====================
   frontend:
-    image: ${CONTENT_ASSESSMENT_FRONTEND_IMAGE:-docker-hosted.example.invalid/nstl/content-assessment/content-assessment-frontend:v1.0.1}
+    image: ${CONTENT_ASSESSMENT_FRONTEND_IMAGE:?Set a frontend image built from the verified security revision}
     container_name: datahub-agentkit-content-assessment-frontend
     restart: unless-stopped
     ports:
-      - "${FRONTEND_PORT:-18093}:38003"
+      - "127.0.0.1:${FRONTEND_PORT:-18093}:38003"
     environment:
       - BACKEND_HOST=backend
       - BACKEND_PORT=38002

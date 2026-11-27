@@ -115,8 +115,10 @@ def point_title(claim) -> str:
     fields = reader_claim_fields(claim)
     named = re.match(r'^(?:本)?(?:论文|项目|指南)?(?:拟研究|拟开展|拟设置)([^，,。；;\n]{4,36})(?:[，,。；;]|$)', claim.text)
     if named:
-        return named.group(1).strip()
-    value = str(fields.get("method") or claim.text)
+        candidate = reader_field_value(named.group(1).strip())
+        if candidate:
+            return candidate
+    value = str(fields.get("method") or reader_field_value(claim.text))
     value = re.sub(r"^(?:本研究|本项目|项目|论文|拟|计划|将|采用|提出|建立|开展|研究|通过)+", "", value).strip(" ：:，,。")
     value = re.split(r"[。；;\n]|，(?=拟|并|以|比较|验证)", value)[0]
     if len(value) > 30:
@@ -126,7 +128,7 @@ def point_title(claim) -> str:
         else:
             value = re.split(r"[，,；;。]", claim.text)[0]
             value = re.sub(r"^(?:论文|项目|指南)?(?:拟研究|拟开展|拟设置)", "", value)
-    return value or "研究方法与验证设计"
+    return reader_field_value(value) or "研究要点"
 
 
 def tokens(text):

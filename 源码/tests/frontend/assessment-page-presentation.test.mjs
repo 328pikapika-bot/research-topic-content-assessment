@@ -31,6 +31,7 @@ test('task API adapter preserves stage evaluations and reader comparisons before
     if (name === './resultSnapshot') return snapshotContext.exports
     if (name === './assessmentEvidencePresentation') return {}
     if (name === './apiErrors') return {}
+    if (name === './nstlAuth') return { requirePlatformLogin: async () => {}, expireSession: () => {} }
     throw new Error(`Unexpected dependency: ${name}`)
   } }
   const adapterSource = fs.readFileSync(new URL('../../frontend/web/src/services/contentAssessmentUiApi.ts', import.meta.url), 'utf8')

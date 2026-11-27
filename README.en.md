@@ -18,10 +18,10 @@ You need Python 3.11, Node.js 20, MongoDB, and your own model, literature search
 
 ## Configuration
 
-Set model keys, the MongoDB password, and external service URLs through environment variables; see `源码/.env.example`. `VITE_NSTL_DEMO_PASSWORD` is only for a frontend demo entry and is bundled into the frontend build. It is not production authentication. Example loopback addresses and `example.invalid` must be replaced for deployment.
+Set model keys, database credentials, test accounts, session signing keys, and external service URLs through backend environment variables. The former fixed frontend login and caller-supplied identity scope have been withdrawn. Private APIs require a server-verified signed HttpOnly session. Test authentication is disabled by default and real platform SSO is not implemented. The optional one-click demo uses a dedicated shared identity in test/testing only; its task and material data are shared. See the Chinese README and archived test deployment records for current configuration boundaries.
 
 ## Verification and limits
 
-A research-proposal agent appears in historical plans but is not a third verified workflow. Real task replay fixtures and reports are excluded, so some historical QA cases need replacement data. Configuration and mocked request tests passed; real model/search services and production deployment were not exercised. The public code was statically reviewed on 2026-11-04.
+A research-proposal agent appears in historical plans but is not a third verified workflow. Real task replay fixtures and reports are excluded, so some historical QA cases need replacement data. Historical records report a test v1.7 deployment on 2026-11-25, including login/logout, closed backend host port, and one-click demo checks. This library review did not repeat live checks. The original security scan was not rerun; production SSO and HTTPS gateway validation remain separate. The current manifest requires v5 public-case snapshots, while the library has nine v2 gzip files and no v5 snapshot directory.
 
 See the [publication notes](仓库发布说明.md) for the included files. Local archives remain outside the repository.

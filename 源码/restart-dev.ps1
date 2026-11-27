@@ -121,7 +121,6 @@ $env:PYTHONPATH = "$mongoCompatDir;$bDir"
 $env:BACKEND_PORT = [string]$backendPort
 $env:USE_MEMORY_STORE = "false"
 Set-DefaultEnv "CONTENT_ASSESSMENT_TASK_COLLECTION" "content_assessment_tasks"
-$env:ALLOW_DEFAULT_USER_SCOPE = "true"
 
 $mongoEnvRaw = if ($env:MONGO_ENV) { $env:MONGO_ENV } else { "" }
 $mongoEnv = $mongoEnvRaw.Trim().ToLowerInvariant()
@@ -152,7 +151,7 @@ if ($mongoEnv -in @("local", "本地")) {
     }
 }
 
-Start-Process python -ArgumentList "-m","uvicorn","app.main:app","--host","0.0.0.0","--port",[string]$backendPort,"--reload" -WorkingDirectory $bDir -WindowStyle Minimized
+Start-Process python -ArgumentList "-m","uvicorn","app.main:app","--host","127.0.0.1","--port",[string]$backendPort,"--reload" -WorkingDirectory $bDir -WindowStyle Minimized
 Write-Host "  Backend starting..." -ForegroundColor Green
 Write-Host "  Waiting for backend..." -ForegroundColor Gray
 $ok = $false

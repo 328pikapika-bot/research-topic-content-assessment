@@ -103,7 +103,5 @@ def is_valid_user_scope(scope: str | None) -> bool:
     value = (scope or "").strip()
     if not value:
         return False
-    if ALLOW_DEFAULT_USER_SCOPE:
-        return True
     lowered = value.lower()
     return lowered not in {"default", "unknown", "mock_user_id", "test_user", "test_account"} and not lowered.startswith(("mock_", "fake_", "test_", "nstl_user_"))

@@ -5,6 +5,9 @@ version: "3.6"
 # - Gateway should keep /api/service/nstl/ai/agent/content-assessment/** unchanged
 # - Frontend nginx rewrites /api/service/nstl/ai/agent/content-assessment/v1/... to backend /v1/...
 # - Do not use the generic backend alias on the shared NSTL-overlay network
+# Historical configuration only: v1.0.1 images do not include the security fix.
+# For a new deployment, build this revision with a new immutable IMAGE_TAG and
+# use ../docker-compose.test.yml, which declares the current authentication env.
 
 services:
   web:
@@ -36,8 +39,6 @@ services:
       NSTL-overlay:
         aliases:
           - agent-content-assessment-backend
-    ports:
-      - "17613:38002"
     environment:
       - TZ=Asia/Shanghai
     volumes:

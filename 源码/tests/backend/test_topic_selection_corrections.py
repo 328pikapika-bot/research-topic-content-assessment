@@ -77,7 +77,7 @@ class Manager:
 
 
 @pytest.fixture
-def correction_repo(monkeypatch):
+def correction_repo(monkeypatch, authenticated_scope):
     repo = Repository()
     state = TopicSelectionAgent().create_initial_state("城市人居环境与居民健康风险关联性研究", analysis_mode="fast")
     for trace in state.stage_trace:
@@ -92,10 +92,11 @@ def correction_repo(monkeypatch):
     state.versions.evidence_pool_version = "old-evidence"
     state.versions.report_version = "old-report"
     state.stage_artifacts = {"input_modeling": {"analysis": "保留"}, "retrieval_evidence": {"analysis": "清空"}}
-    repo.records["original"] = {"task_id": "original", "task_type": "智能选题", "user_scope": "reviewer", "status": "awaiting_review", "updated_at": "initial", "created_at": "2026-10-08T10:00:00+08:00", "state": state.model_dump()}
+    repo.records["original"] = {"task_id": "original", "task_type": "智能选题", "user_scope": "mock_reviewer", "status": "awaiting_review", "updated_at": "initial", "created_at": "2026-10-08T10:00:00+08:00", "state": state.model_dump()}
     monkeypatch.setattr(routes, "get_task_history_repo", lambda: repo)
     monkeypatch.setattr("app.services.topic_task_persistence.get_task_history_repo", lambda: repo)
-    return repo
+    with authenticated_scope("reviewer"):
+        yield repo
 
 
 async def return_task(manager):

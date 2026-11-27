@@ -104,6 +104,12 @@ body {
 .platform-login-error { min-height: 18px; margin: 0; color: #c54545; font-size: 12px; }
 .platform-login-submit { height: 42px; border-radius: 9px; color: #fff; background: #004098; font-weight: 700; cursor: pointer; }
 .platform-login-submit:hover { background: #003777; }
+.platform-login-demo { margin-top: 3px; padding: 16px; border: 1px solid #dce6f1; border-radius: 9px; background: #f5f9ff; }
+.platform-login-demo p { margin: 0 0 10px; color: #365b86; font-size: 13px; overflow-wrap: anywhere; }
+.platform-login-demo-button { width: 100%; min-height: 40px; padding: 8px 12px; border: 1px solid #004098; border-radius: 8px; background: #fff; color: #004098; font-weight: 700; cursor: pointer; }
+.platform-login-demo-button:hover { background: #eaf2ff; }
+.platform-login-demo-button:disabled { opacity: .6; cursor: wait; }
+.platform-login-demo .platform-login-demo-note { margin: 10px 0 0; color: #71839a; font-size: 12px; line-height: 1.6; }
 
 @media (max-width: 720px) {
   .platform-header__inner { padding: 0 16px; min-height: 60px; }

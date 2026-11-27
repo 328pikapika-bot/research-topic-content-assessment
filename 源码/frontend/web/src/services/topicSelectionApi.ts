@@ -1,4 +1,4 @@
-import { requirePlatformLogin } from './nstlAuth'
+import { expireSession, requirePlatformLogin } from './nstlAuth'
 import { readApiError } from './apiErrors'
 import type { GenerationRecovery } from './generationRecovery'
 
@@ -21,14 +21,14 @@ export interface TopicTaskDetail extends TopicTask { raw_user_input: string; sta
 export interface TopicTask { recovery?: GenerationRecovery | null }
 
 async function headers(json = false): Promise<Record<string, string>> {
-  const scope = await requirePlatformLogin()
-  return json ? { 'Content-Type': 'application/json', 'X-User-Scope': scope } : { 'X-User-Scope': scope }
+  await requirePlatformLogin()
+  return json ? { 'Content-Type': 'application/json' } : {}
 }
 async function messageFor(response: Response): Promise<string> {
   return (await readApiError(response)).message
 }
 async function request<T>(path: string, init: RequestInit = {}): Promise<T> {
-  const response = await fetch(`${API_BASE}${path}`, { ...init, headers: { ...(await headers(Boolean(init.body))), ...(init.headers || {}) } })
+  const response = await fetch(`${API_BASE}${path}`, { ...init, credentials: 'same-origin', headers: { ...(await headers(Boolean(init.body))), ...(init.headers || {}) } })
   if (!response.ok) throw await readApiError(response)
   return response.json() as Promise<T>
 }
@@ -44,14 +44,14 @@ export function listTopicSelectionTasks(params: { status?: string; search?: stri
 }
 export async function getTopicSelectionTask(taskId: string) {
   if (taskId.startsWith('public-case:')) {
-    const response = await fetch(`${API_BASE}/v1/public-cases/${encodeURIComponent(taskId.slice('public-case:'.length))}`)
+    const response = await fetch(`${API_BASE}/v1/public-cases/${encodeURIComponent(taskId.slice('public-case:'.length))}`, { credentials: 'same-origin' })
     if (!response.ok) throw await readApiError(response)
     return (await response.json() as { data: TopicTaskDetail }).data
   }
   return request<{ success: boolean; data: TopicTaskDetail }>(`/v1/topic-selection/tasks/${encodeURIComponent(taskId)}`).then((body) => body.data)
 }
 export async function getTopicReportChart(taskId: string, chartKey: string): Promise<string> {
-  const response = await fetch(`${API_BASE}/v1/topic-selection/tasks/${encodeURIComponent(taskId)}/report/charts/${encodeURIComponent(chartKey)}`, { headers: await headers() })
+  const response = await fetch(`${API_BASE}/v1/topic-selection/tasks/${encodeURIComponent(taskId)}/report/charts/${encodeURIComponent(chartKey)}`, { credentials: 'same-origin', headers: await headers() })
   if (!response.ok) throw await readApiError(response)
   return response.status === 204 ? '' : URL.createObjectURL(await response.blob())
 }
@@ -67,7 +67,7 @@ export async function fetchTopicReportBlob(taskId: string, format: 'docx' | 'pdf
   const endpoint = taskId.startsWith('public-case:')
     ? `/v1/public-cases/${encodeURIComponent(taskId.slice('public-case:'.length))}/export?format=${format}`
     : `/v1/topic-selection/tasks/${encodeURIComponent(taskId)}/export?format=${format}`
-  const response = await fetch(`${API_BASE}${endpoint}`, { headers: taskId.startsWith('public-case:') ? {} : await headers(), signal, cache: 'no-store' })
+  const response = await fetch(`${API_BASE}${endpoint}`, { credentials: 'same-origin', headers: taskId.startsWith('public-case:') ? {} : await headers(), signal, cache: 'no-store' })
   if (!response.ok) throw new Error(await messageFor(response))
   return { blob: await response.blob(), disposition: response.headers.get('content-disposition') || '' }
 }
@@ -81,7 +81,16 @@ export async function downloadTopicReport(taskId: string, format: 'docx' | 'pdf'
   link.download = encoded ? decodeURIComponent(encoded) : (fallback || `智能选题正式报告.${format}`); document.body.appendChild(link); link.click(); window.setTimeout(() => { link.remove(); URL.revokeObjectURL(target) }, 1000)
 }
 export async function subscribeToTopicTaskStream(taskId: string, callbacks: { onChange: (detail: TopicTaskDetail) => void; onError?: () => void }) {
-  const scope = await requirePlatformLogin(); const stream = new EventSource(`${API_BASE}/v1/topic-selection/tasks/${encodeURIComponent(taskId)}/stream?user_scope=${encodeURIComponent(scope)}`)
+  await requirePlatformLogin(); const stream = new EventSource(`${API_BASE}/v1/topic-selection/tasks/${encodeURIComponent(taskId)}/stream`)
   const handle = (event: MessageEvent) => callbacks.onChange(JSON.parse(event.data) as TopicTaskDetail)
-  stream.addEventListener('state', handle); stream.addEventListener('delta', handle); stream.addEventListener('complete', (event) => { handle(event as MessageEvent); stream.close() }); stream.onerror = () => callbacks.onError?.(); return () => stream.close()
+  stream.addEventListener('state', handle)
+  stream.addEventListener('delta', handle)
+  stream.addEventListener('complete', (event) => { handle(event as MessageEvent); stream.close() })
+  stream.addEventListener('auth_expired', () => {
+    stream.close()
+    expireSession()
+    callbacks.onError?.()
+  })
+  stream.onerror = () => { stream.close(); callbacks.onError?.() }
+  return () => stream.close()
 }

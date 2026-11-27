@@ -12,6 +12,7 @@ from app.agents.content_assessment.material_extraction import material_context
 from app.agents.content_assessment.schemas import ContentAssessmentRunRequest, ResearchNineFields, UploadedFileRef
 from app.agents.topic_selection.agent import TopicSelectionAgent
 from app.core import task_manager, topic_task_manager
+from app.core.auth import AuthMiddleware
 from app.core.rate_limiter import RateLimiter, TaskSlotUnavailable, TaskStateChanged
 from app.repositories.content_assessment_task_history import InMemoryTaskHistoryRepository
 from app.services import nine_fields_preview, task_persistence, topic_task_persistence
@@ -34,6 +35,7 @@ def repository(monkeypatch):
 @pytest.fixture
 def api(repository, monkeypatch):
     app = FastAPI()
+    app.add_middleware(AuthMiddleware)
     app.include_router(routes.router)
     app.state.task_manager = task_manager.TaskManager()
     app.state.topic_task_manager = topic_task_manager.TopicTaskManager()
@@ -70,9 +72,9 @@ def test_scenario_id_is_allowlisted():
 
 
 @pytest.mark.parametrize("active_status", ["queued", "running"])
-def test_run_preserves_confirmed_fields_and_rejects_sixth_per_agent(api, repository, active_status):
+def test_run_preserves_confirmed_fields_and_rejects_sixth_per_agent(api, repository, active_status, session_headers):
     client, app = api
-    headers = {"X-User-Scope": "alice"}
+    headers = session_headers("alice")
     body = {"artifact_type": "project", "user_input": "手填方案", "nine_fields": complete_fields().model_dump()}
     assert client.post("/v1/content-assessment/run", headers=headers, json={**body, "nine_fields": {}}).status_code == 422
     for _ in range(5):
@@ -84,7 +86,7 @@ def test_run_preserves_confirmed_fields_and_rejects_sixth_per_agent(api, reposit
         assert state["raw_user_input"] == body["user_input"]
         assert "技术路线：路线" not in state["raw_user_input"]
         if active_status == "running":
-            asyncio.run(repository.update(result.json()["run_id"], "alice", {"status": "running"}))
+            asyncio.run(repository.update(result.json()["run_id"], "mock_alice", {"status": "running"}))
     denied = client.post("/v1/content-assessment/run", headers=headers, json=body)
     assert denied.status_code == 429
     detail = denied.json()["detail"]
@@ -98,7 +100,7 @@ def test_run_preserves_confirmed_fields_and_rejects_sixth_per_agent(api, reposit
     topic_state = topic.json()["state"]
     assert topic_state["input_profile"]["desired_candidate_count"] == 5
     assert topic_state["input_profile"]["time_range"] == []
-    assert client.post("/v1/content-assessment/run", headers={"X-User-Scope": "bob"}, json=body).status_code == 200
+    assert client.post("/v1/content-assessment/run", headers=session_headers("bob"), json=body).status_code == 200
 
 
 def test_limiter_idempotence_ownership_and_global_limit():
@@ -183,17 +185,17 @@ def test_cancel_before_worker_entry_releases_slot(manager_class, initial_state):
     asyncio.run(check())
 
 
-def test_unified_history_over_100_real_states_pagination_and_user_isolation(api, repository):
+def test_unified_history_over_100_real_states_pagination_and_user_isolation(api, repository, session_headers):
     client, _app = api
     statuses = ["running", "processing", "queued", "awaiting_confirmation", "awaiting_review", "awaiting_correction"]
     async def seed():
         for i in range(126):
-            await repository.create({"task_id": str(i), "user_scope": "alice", "status": statuses[i % 6],
+            await repository.create({"task_id": str(i), "user_scope": "mock_alice", "status": statuses[i % 6],
                 "task_type": "智能选题" if i % 2 else "创新性评估", "title": f"历史任务{i}",
                 "summary": "needle" if i == 1 else "普通任务", "created_at": "2026-10-01T12:00:00+08:00"})
-        await repository.create({"task_id": "private", "user_scope": "bob", "status": "queued"})
+        await repository.create({"task_id": "private", "user_scope": "mock_bob", "status": "queued"})
     asyncio.run(seed())
-    headers = {"X-User-Scope": "alice"}
+    headers = session_headers("alice")
     for status, expected in [("all", 126), ("running", 63), ("queued", 21), ("awaiting_confirmation", 21), ("awaiting_review", 21), ("awaiting_correction", 21)]:
         data = client.get("/v1/tasks", headers=headers, params={"status": status, "page_size": 10}).json()
         assert data["total"] == expected
@@ -208,28 +210,28 @@ def test_unified_history_over_100_real_states_pagination_and_user_isolation(api,
     assert client.get("/v1/tasks", headers=headers, params={"agent": "topic"}).json()["total"] == 63
     assert client.get("/v1/tasks", headers=headers, params={"search": "needle"}).json()["total"] == 1
     assert client.get("/v1/tasks", headers=headers, params={"created_after": "2026-10-02T00:00:00+08:00"}).json()["total"] == 0
-    assert client.get("/v1/tasks", headers={"X-User-Scope": "bob"}).json()["total"] == 1
+    assert client.get("/v1/tasks", headers=session_headers("bob")).json()["total"] == 1
 
 
-def test_stop_delete_and_cross_agent_user_protection(api, repository):
+def test_stop_delete_and_cross_agent_user_protection(api, repository, session_headers):
     client, app = api
     state = ContentAssessmentGraph().create_initial_state("停止删除测试")
     async def seed():
         for task_id, kind in [("own", "创新性评估"), ("foreign-agent", "智能选题")]:
-            await repository.create({"task_id": task_id, "user_scope": "alice", "task_type": kind,
+            await repository.create({"task_id": task_id, "user_scope": "mock_alice", "task_type": kind,
                 "status": "queued", "state": state.model_dump()})
-            await app.state.task_manager.rate_limiter.check_and_acquire("alice", task_id)
+            await app.state.task_manager.rate_limiter.check_and_acquire("mock_alice", task_id)
     asyncio.run(seed())
-    assert client.post("/v1/content-assessment/tasks/own/stop", headers={"X-User-Scope": "bob"}).status_code == 404
-    headers = {"X-User-Scope": "alice"}
+    assert client.post("/v1/content-assessment/tasks/own/stop", headers=session_headers("bob")).status_code == 404
+    headers = session_headers("alice")
     assert client.post("/v1/content-assessment/tasks/foreign-agent/stop", headers=headers).status_code == 404
     assert client.delete("/v1/content-assessment/tasks/foreign-agent", headers=headers).status_code == 404
     assert client.post("/v1/content-assessment/tasks/own/stop", headers=headers).status_code == 200
-    assert asyncio.run(repository.get("own", "alice"))["status"] == "cancelled"
-    assert asyncio.run(app.state.task_manager.rate_limiter.usage("alice"))["occupied"] == 1
+    assert asyncio.run(repository.get("own", "mock_alice"))["status"] == "cancelled"
+    assert asyncio.run(app.state.task_manager.rate_limiter.usage("mock_alice"))["occupied"] == 1
     assert client.post("/v1/content-assessment/tasks/own/confirmation", headers=headers, json={"selected_option": "continue"}).status_code == 409
     assert client.delete("/v1/content-assessment/tasks/own", headers=headers).status_code == 200
-    assert asyncio.run(repository.get("own", "alice")) is None
+    assert asyncio.run(repository.get("own", "mock_alice")) is None
 
 
 def test_restart_fails_only_orphaned_active_records_preserves_pauses(repository):
@@ -272,13 +274,13 @@ def test_worker_start_failure_records_failed_and_releases_slot(kind, resume, rep
     asyncio.run(check())
 
 
-def test_preview_all_files_owned_no_task_creation_missing_left_empty(api, repository, monkeypatch):
+def test_preview_all_files_owned_no_task_creation_missing_left_empty(api, repository, monkeypatch, session_headers):
     client, _app = api
     calls = []
     class ParsedRepo:
         async def get(self, file_id, scope, **kwargs):
             calls.append((file_id, scope))
-            return {"name": file_id, "content": f"材料-{file_id}"} if scope == "alice" else None
+            return {"name": file_id, "content": f"材料-{file_id}"} if scope == "mock_alice" else None
     class Model:
         async def generate_json(self, **kwargs):
             assert all(value in kwargs["user_prompt"] for value in ("材料-one", "材料-two", "补充文字"))
@@ -288,13 +290,13 @@ def test_preview_all_files_owned_no_task_creation_missing_left_empty(api, reposi
     monkeypatch.setattr(nine_fields_preview, "get_parsed_file_repo", ParsedRepo)
     monkeypatch.setattr(nine_fields_preview, "DeepSeekClient", Model)
     body = {"user_input": "补充文字", "uploaded_files": [{"file_id": "one", "name": "one.txt"}, {"file_id": "two", "name": "two.txt"}]}
-    result = client.post("/v1/content-assessment/preview-nine-fields", headers={"X-User-Scope": "alice"}, json=body)
+    result = client.post("/v1/content-assessment/preview-nine-fields", headers=session_headers("alice"), json=body)
     assert result.status_code == 200
     assert result.json()["nine_fields"]["research_goal"] == ""
     assert result.json()["missing_fields"] == ["artifact_type"]
-    assert calls == [("one", "alice"), ("two", "alice")]
-    assert asyncio.run(repository.statistics("alice"))["total"] == 0
-    assert client.post("/v1/content-assessment/preview-nine-fields", headers={"X-User-Scope": "bob"}, json=body).status_code == 404
+    assert calls == [("one", "mock_alice"), ("two", "mock_alice")]
+    assert asyncio.run(repository.statistics("mock_alice"))["total"] == 0
+    assert client.post("/v1/content-assessment/preview-nine-fields", headers=session_headers("bob"), json=body).status_code == 404
 
 
 def test_preview_failure_is_editable_and_empty_preview_does_not_call_model(monkeypatch):
@@ -436,7 +438,7 @@ def test_natural_language_model_preview_keeps_only_required_information(monkeypa
 
 
 @pytest.mark.parametrize('legacy', [False, True])
-def test_supplement_resumes_same_task_and_keeps_raw_material_source(api, repository, monkeypatch, legacy):
+def test_supplement_resumes_same_task_and_keeps_raw_material_source(api, repository, monkeypatch, legacy, session_headers):
     from app.agents.content_assessment.material_extraction import material_sources, locate
     from app.agents.content_assessment.schemas import ContentAssessmentState
     client, app = api
@@ -448,7 +450,7 @@ def test_supplement_resumes_same_task_and_keeps_raw_material_source(api, reposit
     state.confirmation.needed = True
     state.confirmation.reason = 'missing_fields'
     state.confirmation.options = [{'value': 'supplement_fields', 'label': '补充并继续'}]
-    asyncio.run(repository.create({'task_id': 'supplement-test', 'user_scope': 'alice', 'task_type': '创新性评估', 'status': 'awaiting_confirmation', 'state': state.model_dump(mode='json'), 'updated_at': 'original'}))
+    asyncio.run(repository.create({'task_id': 'supplement-test', 'user_scope': 'mock_alice', 'task_type': '创新性评估', 'status': 'awaiting_confirmation', 'state': state.model_dump(mode='json'), 'updated_at': 'original'}))
     class Model:
         async def generate_json(self, **kwargs): return {'nine_fields': {}, 'artifact_type': 'guideline'}
         async def aclose(self): pass
@@ -456,7 +458,7 @@ def test_supplement_resumes_same_task_and_keeps_raw_material_source(api, reposit
     supplement = '关键技术：图神经网络检索。配套指南仅用作参考。'
     body = {'selected_option': 'supplement_fields'}
     body.update({'nine_fields': ResearchNineFields(research_direction='检索', research_content='排序', technical_route='图模型').model_dump()} if legacy else {'supplemental_input': supplement})
-    response = client.post('/v1/content-assessment/tasks/supplement-test/confirmation', headers={'X-User-Scope': 'alice'}, json=body)
+    response = client.post('/v1/content-assessment/tasks/supplement-test/confirmation', headers=session_headers('alice'), json=body)
     assert response.status_code == 200, response.text
     data = response.json()
     assert data['run_id'] == 'supplement-test'
@@ -465,7 +467,7 @@ def test_supplement_resumes_same_task_and_keeps_raw_material_source(api, reposit
     assert resumed.report_preferences.resolved_artifact_type == 'project'
     assert resumed.nine_fields.missing_for_type('project') == []
     assert app.state.task_manager.start_pipeline.await_count == 1
-    assert asyncio.run(repository.statistics('alice'))['total'] == 1
+    assert asyncio.run(repository.statistics('mock_alice'))['total'] == 1
     if not legacy:
         source = next(s for s in material_sources(resumed) if s.file_id == 'user_supplement_1')
         assert source.content == supplement
@@ -499,7 +501,7 @@ def test_primary_heading_and_ambiguous_technical_route_do_not_default_project():
     assert infer_artifact_type('研究方向：检索\n研究内容：排序\n技术路线：向量编码', []) == 'unknown'
 
 
-def test_incomplete_task_supplement_keeps_same_paused_task(api, repository, monkeypatch):
+def test_incomplete_task_supplement_keeps_same_paused_task(api, repository, monkeypatch, session_headers):
     client, app = api
     state = ContentAssessmentGraph().create_initial_state('请评估这份指南')
     state.report_preferences.resolved_artifact_type = 'guideline'
@@ -507,17 +509,17 @@ def test_incomplete_task_supplement_keeps_same_paused_task(api, repository, monk
     state.confirmation.needed = True
     state.confirmation.reason = 'missing_fields'
     state.confirmation.options = [{'value': 'supplement_fields', 'label': '补充并继续'}]
-    record = {'task_id': 'still-paused', 'user_scope': 'alice', 'task_type': '创新性评估', 'status': 'awaiting_confirmation', 'state': state.model_dump(mode='json'), 'updated_at': 'original'}
+    record = {'task_id': 'still-paused', 'user_scope': 'mock_alice', 'task_type': '创新性评估', 'status': 'awaiting_confirmation', 'state': state.model_dump(mode='json'), 'updated_at': 'original'}
     asyncio.run(repository.create(record))
     class Model:
         async def generate_json(self, **kwargs): return {'nine_fields': {}, 'artifact_type': 'guideline'}
         async def aclose(self): pass
     monkeypatch.setattr(nine_fields_preview, 'DeepSeekClient', Model)
-    response = client.post('/v1/content-assessment/tasks/still-paused/confirmation', headers={'X-User-Scope': 'alice'}, json={'selected_option': 'supplement_fields', 'supplemental_input': '研究目标：建设检索系统'})
+    response = client.post('/v1/content-assessment/tasks/still-paused/confirmation', headers=session_headers('alice'), json={'selected_option': 'supplement_fields', 'supplemental_input': '研究目标：建设检索系统'})
     assert response.status_code == 422
     assert '考核指标' in response.json()['detail'] and '应用场景' in response.json()['detail']
     assert '研究目标' not in response.json()['detail']
-    assert (asyncio.run(repository.get('still-paused', 'alice')))['state'] == record['state']
+    assert (asyncio.run(repository.get('still-paused', 'mock_alice')))['state'] == record['state']
     assert app.state.task_manager.start_pipeline.await_count == 0
 
 
@@ -531,7 +533,7 @@ def test_unreadable_attachment_is_parse_failure_not_user_missing_fields(monkeypa
     assert any('损坏材料.txt' in warning for warning in result['warnings'])
 
 
-def test_supplement_rechecks_original_attachment_before_asking_again(api, repository, monkeypatch):
+def test_supplement_rechecks_original_attachment_before_asking_again(api, repository, monkeypatch, session_headers):
     from app.agents.content_assessment.schemas import ContentAssessmentState, UploadedFileDigest
     client, app = api
     state = ContentAssessmentGraph().create_initial_state('请评估这份指南')
@@ -542,11 +544,11 @@ def test_supplement_rechecks_original_attachment_before_asking_again(api, reposi
     state.confirmation.needed = True
     state.confirmation.reason = 'missing_fields'
     state.confirmation.options = [{'value': 'supplement_fields', 'label': '补充并继续'}]
-    asyncio.run(repository.create({'task_id': 'original-review', 'user_scope': 'alice',
+    asyncio.run(repository.create({'task_id': 'original-review', 'user_scope': 'mock_alice',
         'task_type': '创新性评估', 'status': 'awaiting_confirmation',
         'state': state.model_dump(mode='json'), 'updated_at': 'original'}))
     monkeypatch.setattr(nine_fields_preview, 'DeepSeekClient', lambda: pytest.fail('Original material and supplement suffice'))
-    response = client.post('/v1/content-assessment/tasks/original-review/confirmation', headers={'X-User-Scope': 'alice'},
+    response = client.post('/v1/content-assessment/tasks/original-review/confirmation', headers=session_headers('alice'),
         json={'selected_option': 'supplement_fields', 'supplemental_input': '研究目标：统一试验条件；参考论文仅作背景'})
     assert response.status_code == 200, response.text
     resumed = ContentAssessmentState.model_validate(response.json()['state'])

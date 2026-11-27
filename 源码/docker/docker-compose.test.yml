@@ -1,10 +1,10 @@
 # 内容评估智能体测试环境 Portainer Stack
 #
 # 部署目标：127.0.0.1
-# 对外端口：前端 18100，后端 17613
+# 对外端口：前端 18100；后端仅在 NSTL-overlay 容器网络内访问
 # 容器端口：前端 38003，后端 38002
 #
-# 远程镜像由 tcp://127.0.0.1:2375 构建并推送到：
+# 远程镜像由 REMOTE_DOCKER_HOST（本机示例：tcp://localhost:2376）构建并推送到：
 # docker-hosted.example.invalid/nstl/content-assessment/
 #
 # 模型配置：
@@ -18,12 +18,9 @@
 services:
   # 后端 FastAPI 服务。服务名和网络别名使用项目唯一前缀，避免与同机好问题智能体冲突。
   content_assessment_backend:
-    image: ${REGISTRY:-docker-hosted.example.invalid/nstl}/${IMAGE_NAMESPACE:-content-assessment}/content-assessment-backend:${IMAGE_TAG:-v1.1.0}
+    image: ${REGISTRY:-docker-hosted.example.invalid/nstl}/${IMAGE_NAMESPACE:-content-assessment}/content-assessment-backend:${IMAGE_TAG:?Set a newly built and verified security image tag}
     container_name: content-assessment-backend-test
     restart: always
-    ports:
-      # 左侧是服务器宿主机端口，右侧是容器内部 FastAPI 端口。
-      - "${BACKEND_PUBLISHED_PORT:-17613}:38002"
     # 与好问题智能体一致：容器每次启动时显式锁定模型 profile。
     command:
       - /bin/sh
@@ -43,7 +40,13 @@ services:
       - ALLOWED_ORIGINS=${ALLOWED_ORIGINS:-http://127.0.0.1:18100,http://localhost:18100,http://127.0.0.1:18100,https://www.nstl.gov.cn}
       - ALLOW_DEFAULT_USER_SCOPE=${ALLOW_DEFAULT_USER_SCOPE:-false}
       - CONTENT_ASSESSMENT_MOCK_AUTH_ENABLED=${CONTENT_ASSESSMENT_MOCK_AUTH_ENABLED:-false}
+      - CONTENT_ASSESSMENT_MOCK_AUTH_ALLOWED=${CONTENT_ASSESSMENT_MOCK_AUTH_ALLOWED:-false}
+      # 仅测试环境的共享体验账号；默认关闭，不用于个人材料或生产环境。
+      - CONTENT_ASSESSMENT_DEMO_LOGIN_ENABLED=${CONTENT_ASSESSMENT_DEMO_LOGIN_ENABLED:-false}
+      - CONTENT_ASSESSMENT_DEMO_USERNAME=${CONTENT_ASSESSMENT_DEMO_USERNAME:-}
       - CONTENT_ASSESSMENT_MOCK_USERS=${CONTENT_ASSESSMENT_MOCK_USERS:-}
+      - CONTENT_ASSESSMENT_SESSION_SECRET=${CONTENT_ASSESSMENT_SESSION_SECRET:-}
+      - CONTENT_ASSESSMENT_AUTH_COOKIE_SECURE=${CONTENT_ASSESSMENT_AUTH_COOKIE_SECURE:-true}
       - MONGO_ENV=${MONGO_ENV:-test}
       - MONGO_LOCAL_HOST=${MONGO_LOCAL_HOST:-127.0.0.1}
       - MONGO_TEST_HOST=${MONGO_TEST_HOST:-127.0.0.1}
@@ -89,7 +92,7 @@ services:
         aliases:
           - content-assessment-backend
     healthcheck:
-      # 健康检查访问容器内部端口，不使用宿主机端口 17613。
+      # 健康检查访问容器内部端口；后端不发布宿主机端口。
       test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:38002/system/health')"]
       interval: 30s
       timeout: 5s
@@ -102,7 +105,7 @@ services:
 
   # 前端 Nginx 静态站点和 API 反向代理。
   content_assessment_frontend:
-    image: ${REGISTRY:-docker-hosted.example.invalid/nstl}/${IMAGE_NAMESPACE:-content-assessment}/content-assessment-frontend:${IMAGE_TAG:-v1.1.0}
+    image: ${REGISTRY:-docker-hosted.example.invalid/nstl}/${IMAGE_NAMESPACE:-content-assessment}/content-assessment-frontend:${IMAGE_TAG:?Set a newly built and verified security image tag}
     container_name: content-assessment-frontend-test
     restart: always
     ports:

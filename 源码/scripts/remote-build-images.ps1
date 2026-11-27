@@ -1,8 +1,8 @@
 param(
-    [string]$DockerHost = $(if ($env:REMOTE_DOCKER_HOST) { $env:REMOTE_DOCKER_HOST } elseif ($env:DOCKER_HOST) { $env:DOCKER_HOST } else { "tcp://127.0.0.1:2375" }),
+    [string]$DockerHost = $(if ($env:REMOTE_DOCKER_HOST) { $env:REMOTE_DOCKER_HOST } elseif ($env:DOCKER_HOST) { $env:DOCKER_HOST } else { "" }),
     [string]$Registry = $(if ($env:REGISTRY) { $env:REGISTRY } else { "docker-hosted.example.invalid/nstl" }),
     [string]$Namespace = $(if ($env:IMAGE_NAMESPACE) { $env:IMAGE_NAMESPACE } else { "content-assessment" }),
-    [string]$Version = $(if ($env:IMAGE_TAG) { $env:IMAGE_TAG } else { "v1.1.0" }),
+    [string]$Version = $(if ($env:IMAGE_TAG) { $env:IMAGE_TAG } else { "" }),
     [string]$PythonBaseImage = $(if ($env:PYTHON_BASE_IMAGE) { $env:PYTHON_BASE_IMAGE } else { "docker.1ms.run/library/python:3.11-slim-bookworm" }),
     [string]$NodeBaseImage = $(if ($env:NODE_BASE_IMAGE) { $env:NODE_BASE_IMAGE } else { "docker.1ms.run/library/node:20-alpine" }),
     [string]$NginxBaseImage = $(if ($env:NGINX_BASE_IMAGE) { $env:NGINX_BASE_IMAGE } else { "docker.1ms.run/library/nginx:1.27-alpine" }),
@@ -20,6 +20,14 @@ param(
 )
 
 $ErrorActionPreference = "Stop"
+
+if ([string]::IsNullOrWhiteSpace($DockerHost)) {
+    throw "Set REMOTE_DOCKER_HOST or DOCKER_HOST before using this remote build script."
+}
+
+if ([string]::IsNullOrWhiteSpace($Version) -and -not $CheckOnly) {
+    throw "Specify -Version or IMAGE_TAG with a new immutable tag for the verified source revision."
+}
 
 $root = Split-Path -Parent $PSScriptRoot
 Set-Location $root
@@ -46,7 +54,7 @@ function Write-Step {
 function Invoke-DockerChecked {
     param([Parameter(Mandatory = $true)][string[]]$CommandArgs)
 
-    Write-Host "> docker $($dockerArgs -join ' ') $($CommandArgs -join ' ')" -ForegroundColor DarkGray
+    Write-Host "> docker -H <configured> $($CommandArgs -join ' ')" -ForegroundColor DarkGray
     & docker @dockerArgs @CommandArgs
     if ($LASTEXITCODE -ne 0) {
         throw "docker $($CommandArgs -join ' ') failed with exit code $LASTEXITCODE"
@@ -54,7 +62,7 @@ function Invoke-DockerChecked {
 }
 
 Write-Step "ContentAssessment remote image build"
-Write-Host "Remote Docker host: $DockerHost"
+Write-Host "Remote Docker host: configured"
 Write-Host "Backend image:      $backendImage"
 Write-Host "Frontend image:     $frontendImage"
 Write-Host "Python base image:  $PythonBaseImage"
@@ -92,7 +100,7 @@ Write-Host "Dirty worktree:     $(if ($gitChanges.Count -gt 0) { 'true' } else {
 
 if (-not $SkipPush -and $HarborUser -and $HarborPass) {
     Write-Step "Logging in to registry"
-    Write-Host "> docker $($dockerArgs -join ' ') login $HarborUrl -u $HarborUser --password-stdin" -ForegroundColor DarkGray
+    Write-Host "> docker -H <configured> login $HarborUrl -u $HarborUser --password-stdin" -ForegroundColor DarkGray
     $HarborPass | & docker @dockerArgs login $HarborUrl -u $HarborUser --password-stdin
 
     if ($LASTEXITCODE -ne 0) {
@@ -188,4 +196,4 @@ if ($SkipPush) {
 }
 Write-Host "Deploy with these test-server compose files:" -ForegroundColor Green
 Write-Host "  docker/docker-compose.test.yml (Portainer Stack source)"
-Write-Host "Published ports: frontend 18100 -> 38003, backend 17613 -> 38002"
+Write-Host "Published ports: frontend 18100 -> 38003; backend remains internal to NSTL-overlay"

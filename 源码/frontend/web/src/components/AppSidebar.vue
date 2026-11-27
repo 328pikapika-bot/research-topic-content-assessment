@@ -222,9 +222,10 @@ function showLogin() {
   closeMobileSidebar()
 }
 
-function logout() {
-  getAuthManager().logout()
+async function logout() {
+  const loggedOut = await getAuthManager().logout()
   closeMobileSidebar()
+  if (!loggedOut) window.alert('服务器未能确认退出登录，请稍后重试。')
 }
 
 function handleKeydown(event: KeyboardEvent) {

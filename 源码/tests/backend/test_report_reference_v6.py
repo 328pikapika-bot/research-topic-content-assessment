@@ -280,7 +280,7 @@ def test_reference_report_real_pagination_toc_and_links(tmp_path):
         assert state.report_metrics.page_target_reason
 
 
-def test_inline_export_keeps_user_scope_and_rejects_other_formats(monkeypatch):
+def test_inline_export_keeps_user_scope_and_rejects_other_formats(monkeypatch, session_headers):
     import asyncio
     from fastapi.testclient import TestClient
     from app.api import routes
@@ -289,21 +289,20 @@ def test_inline_export_keeps_user_scope_and_rejects_other_formats(monkeypatch):
     repository = InMemoryTaskHistoryRepository()
     state = ContentAssessmentState(raw_user_input="隔离接口报告", current_stage="completed")
     freeze_snapshot(state)
-    asyncio.run(repository.create({"task_id": "reference-api-qa", "user_scope": "owner", "state": state.model_dump(), "status": "completed", "updated_at": "fixed"}))
+    asyncio.run(repository.create({"task_id": "reference-api-qa", "user_scope": "mock_owner", "state": state.model_dump(), "status": "completed", "updated_at": "fixed"}))
     monkeypatch.setattr(routes, "get_task_history_repo", lambda: repository)
     export_scopes = []
     def render_pdf(state):
         export_scopes.append(state.user_scope)
         return b"%PDF-isolated", "隔离报告.pdf"
     monkeypatch.setattr(routes, "build_pdf", render_pdf)
-    monkeypatch.setattr(routes, "ALLOW_DEFAULT_USER_SCOPE", False)
     with TestClient(app) as client:
         url = "/v1/content-assessment/tasks/reference-api-qa/export"
         assert client.get(url + "?format=pdf&disposition=inline").status_code == 401
-        assert client.get(url + "?format=pdf&disposition=inline", headers={"X-User-Scope": "other"}).status_code == 404
-        response = client.get(url + "?format=pdf&disposition=inline", headers={"X-User-Scope": "owner"})
+        assert client.get(url + "?format=pdf&disposition=inline", headers=session_headers("other")).status_code == 404
+        response = client.get(url + "?format=pdf&disposition=inline", headers=session_headers("owner"))
         assert response.status_code == 200
         assert response.headers["content-disposition"].startswith("inline;")
         assert response.content == b"%PDF-isolated"
-        assert export_scopes == ["owner"]
-        assert client.get(url + "?format=md&disposition=inline", headers={"X-User-Scope": "owner"}).status_code == 422
+        assert export_scopes == ["mock_owner"]
+        assert client.get(url + "?format=md&disposition=inline", headers=session_headers("owner")).status_code == 422

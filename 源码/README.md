@@ -29,11 +29,15 @@ Compose 只读取 `.env.local`，不会把仓库已有的 `.env` 中其他配置
 服务健康后访问：
 
 - 前端：<http://localhost:18093/ai/agent/content_assessment/>
-- 后端 API 文档：<http://localhost:17607/docs>
+- 后端 API 文档：<http://localhost:17607/docs>（本地调试端口仅绑定 loopback）
 - 后端健康：<http://localhost:17607/system/health>
 - MongoDB 健康：<http://localhost:17607/system/health/mongo>
 
-本地演示登录为 `admin` / `123456`，仅用于本地开发，不可作为生产账号。MongoDB、日志和上传内容使用 Docker 命名卷持久化。停止服务运行 `docker compose --env-file .env.local -f docker/compose.local.yml down`；删除数据库及其他卷会丢失本地数据，只有明确需要清空时才运行 `down --volumes`。
+用户任务 API 要求服务端验证的 HttpOnly 会话。默认不启用模拟登录；如需在本地测试登录，在 `.env.local` 中设置 `ENV=local`、`CONTENT_ASSESSMENT_MOCK_AUTH_ALLOWED=true`、`CONTENT_ASSESSMENT_MOCK_AUTH_ENABLED=true`，并配置 `CONTENT_ASSESSMENT_MOCK_USERS`（格式为 `username:password`，密码至少 12 字符）及至少 32 字节的随机 `CONTENT_ASSESSMENT_SESSION_SECRET`。不要把真实凭据提交到仓库。本地 loopback HTTP 使用 `CONTENT_ASSESSMENT_AUTH_COOKIE_SECURE=false`，HTTPS 环境使用 `true`。
+
+当前源码尚未接入平台统一认证：关闭模拟登录后，私有业务 API 会拒绝访问。生产镜像默认 `ENV=production`，启动时禁止启用模拟登录；完成统一认证的服务端票据校验、账号映射和回归前，不得将本次认证改动直接发布到生产。测试部署必须重新构建本次源码并使用新的镜像 tag；现有 `v1.0.1`、`v1.1.0` 等历史镜像不代表已包含修复。
+
+MongoDB、日志和上传内容使用 Docker 命名卷持久化。停止服务运行 `docker compose --env-file .env.local -f docker/compose.local.yml down`；删除数据库及其他卷会丢失本地数据，只有明确需要清空时才运行 `down --volumes`。
 
 MongoDB 数据库名默认为 `content_assessment_agent`。首次创建数据卷时 Compose 自动执行 `database/init/001_indexes.js`。数据库结构、检查、索引重建和数据清理说明见 [database/README.md](database/README.md)。
 

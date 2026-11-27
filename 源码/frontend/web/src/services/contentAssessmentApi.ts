@@ -1,4 +1,4 @@
-import { requirePlatformLogin } from './nstlAuth'
+import { expireSession, requirePlatformLogin } from './nstlAuth'
 import { readUploadError } from './fileUploadErrors'
 import { readApiError } from './apiErrors'
 import type { NineFields } from './homepageDraft'
@@ -96,12 +96,12 @@ export interface RunContentAssessmentPayload {
 }
 
 async function headers(json = false): Promise<Record<string, string>> {
-  const userScope = await requirePlatformLogin()
-  return json ? { 'Content-Type': 'application/json', 'X-User-Scope': userScope } : { 'X-User-Scope': userScope }
+  await requirePlatformLogin()
+  return json ? { 'Content-Type': 'application/json' } : {}
 }
 
 async function request<T>(path: string, init: RequestInit = {}): Promise<T> {
-  const response = await fetch(`${API_BASE}${path}`, { ...init, headers: { ...(await headers(Boolean(init.body))), ...(init.headers || {}) } })
+  const response = await fetch(`${API_BASE}${path}`, { ...init, credentials: 'same-origin', headers: { ...(await headers(Boolean(init.body))), ...(init.headers || {}) } })
   if (!response.ok) throw await readApiError(response)
   return response.json() as Promise<T>
 }
@@ -161,7 +161,7 @@ export function deleteContentAssessmentTask(taskId: string) {
 export async function uploadMaterial(file: File): Promise<UploadedFileRef> {
   const form = new FormData()
   form.append('file', file)
-  const response = await fetch(`${API_BASE}/v1/files/upload`, { method: 'POST', headers: await headers(), body: form })
+  const response = await fetch(`${API_BASE}/v1/files/upload`, { method: 'POST', credentials: 'same-origin', headers: await headers(), body: form })
   if (!response.ok) throw await readUploadError(response)
   const body = await response.json()
   const data = body.data || body
@@ -174,7 +174,7 @@ export function createReportRevision(taskId: string) {
 
 export async function fetchReportBlob(taskId: string, format: 'docx' | 'pdf' | 'md' | 'zip' = 'docx', disposition: 'attachment' | 'inline' = 'attachment', signal?: AbortSignal) {
   const artifact = format === 'zip' ? 'evidence' : 'report'
-  const response = await fetch(`${API_BASE}/v1/content-assessment/tasks/${encodeURIComponent(taskId)}/export?format=${format}&artifact=${artifact}&disposition=${disposition}`, { headers: await headers(), signal })
+  const response = await fetch(`${API_BASE}/v1/content-assessment/tasks/${encodeURIComponent(taskId)}/export?format=${format}&artifact=${artifact}&disposition=${disposition}`, { credentials: 'same-origin', headers: await headers(), signal })
   if (!response.ok) throw new Error(await messageFor(response))
   return { blob: await response.blob(), disposition: response.headers.get('content-disposition') || '' }
 }
@@ -204,12 +204,17 @@ export async function downloadReport(taskId: string, format: 'docx' | 'pdf' | 'm
 }
 
 export async function subscribeToTaskStream(taskId: string, callbacks: { onChange: (detail: ContentAssessmentTaskDetail) => void; onError?: () => void }) {
-  const scope = await requirePlatformLogin()
-  const stream = new EventSource(`${API_BASE}/v1/content-assessment/tasks/${encodeURIComponent(taskId)}/stream?user_scope=${encodeURIComponent(scope)}`)
+  await requirePlatformLogin()
+  const stream = new EventSource(`${API_BASE}/v1/content-assessment/tasks/${encodeURIComponent(taskId)}/stream`)
   const handle = (event: MessageEvent) => callbacks.onChange(JSON.parse(event.data) as ContentAssessmentTaskDetail)
   stream.addEventListener('state', handle)
   stream.addEventListener('delta', handle)
   stream.addEventListener('complete', (event) => { handle(event as MessageEvent); stream.close() })
-  stream.onerror = () => callbacks.onError?.()
+  stream.addEventListener('auth_expired', () => {
+    stream.close()
+    expireSession()
+    callbacks.onError?.()
+  })
+  stream.onerror = () => { stream.close(); callbacks.onError?.() }
   return () => stream.close()
 }

@@ -48,13 +48,12 @@ from app.agents.topic_selection.schemas import (
     TopicSelectionState,
 )
 from app.core.config import (
-    ALLOW_DEFAULT_USER_SCOPE,
     FEEDBACK_UPLOAD_DIR,
     MAX_UPLOAD_FILE_COUNT,
     MAX_UPLOAD_FILE_SIZE_BYTES,
     UPLOAD_DIR,
-    is_valid_user_scope,
 )
+from app.core.auth import AUTH_COOKIE_NAME, AuthSessionStorageError, authenticate_session, get_authenticated_user_scope
 from app.core.task_manager import TaskManager
 from app.core.rate_limiter import TaskSlotUnavailable, TaskStateChanged
 from app.core.topic_task_manager import TopicTaskManager
@@ -162,11 +161,21 @@ def _get_topic_task_manager(request: Request) -> TopicTaskManager:
 
 
 def _resolve_user_scope(x_user_scope: str | None) -> str:
-    scope = (x_user_scope or "").strip()
-    if not is_valid_user_scope(scope):
-        detail = "请先登录平台账号" if not ALLOW_DEFAULT_USER_SCOPE else "无效的用户标识"
-        raise HTTPException(status_code=401, detail=detail)
+    # The ASGI auth middleware derives this value from a signed HttpOnly
+    # session. A caller-provided X-User-Scope is never an identity assertion.
+    scope = get_authenticated_user_scope()
+    if not scope:
+        raise HTTPException(status_code=401, detail="请先登录平台账号")
     return scope
+
+
+async def _stream_session_is_valid(request: Request, user_scope: str) -> bool:
+    # An already-open stream must stop after logout, password rotation or expiry.
+    try:
+        user = await authenticate_session(request.cookies.get(AUTH_COOKIE_NAME))
+    except AuthSessionStorageError:
+        return False
+    return user is not None and user["user_id"] == user_scope
 
 
 def _display_task_title(task: dict[str, Any]) -> str:
@@ -559,6 +568,9 @@ async def upload_and_parse_file(
             "anchor_schema_version": "anchor-v1",
             "sensitive_check_status": "passed",
         }, user_scope, 1)
+        # Only the server upload path may bind a stored file to an owner.
+        # The client-parsed metadata normalizer deliberately ignores this field.
+        record["stored_name"] = target.name
         _, errors, data = await get_parsed_file_repo().batch_create([record])
         if errors:
             raise ParsedFileError(str(errors[0]))
@@ -588,11 +600,25 @@ async def upload_and_parse_file(
 
 
 @router.get("/v1/files/{stored_name}")
-async def get_uploaded_file(stored_name: str) -> FileResponse:
+async def get_uploaded_file(
+    stored_name: str,
+    x_user_scope: str | None = Header(default=None, alias="X-User-Scope"),
+) -> FileResponse:
     if not re.fullmatch(r"file_[a-f0-9]{16}\.(pdf|txt|md|docx|xlsx|csv|pptx)", stored_name):
         raise HTTPException(status_code=404, detail="文件不存在")
-    target = Path(UPLOAD_DIR) / stored_name
-    if not target.exists():
+    user_scope = _resolve_user_scope(x_user_scope)
+    file_id = Path(stored_name).stem
+    try:
+        record = await get_parsed_file_repo().get(file_id, user_scope, include_content=False)
+    except ParsedFileError as exc:
+        logger.warning("Uploaded file metadata lookup failed file_id=%s", file_id)
+        raise HTTPException(status_code=503, detail="文件暂时不可用，请稍后重试") from exc
+    if not record or record.get("stored_name") != stored_name:
+        raise HTTPException(status_code=404, detail="文件不存在")
+
+    upload_root = Path(UPLOAD_DIR).resolve()
+    target = (upload_root / stored_name).resolve()
+    if target.parent != upload_root or not target.is_file():
         raise HTTPException(status_code=404, detail="文件不存在")
     return FileResponse(target)
 
@@ -792,6 +818,7 @@ async def create_report_revision(
 @router.get("/v1/content-assessment/tasks/{task_id}/stream")
 async def stream_task(
     task_id: str,
+    request: Request,
     x_user_scope: str | None = Header(default=None, alias="X-User-Scope"),
     user_scope: str | None = Query(default=None),
 ) -> StreamingResponse:
@@ -801,6 +828,9 @@ async def stream_task(
     async def events():
         last_updated = ""
         while True:
+            if not await _stream_session_is_valid(request, user_scope):
+                yield f"event: auth_expired\ndata: {json.dumps({'message': '登录已失效，请重新登录'}, ensure_ascii=False)}\n\n"
+                return
             task = await repo.get(task_id, user_scope)
             if not task or task.get("task_type", "创新性评估") != "创新性评估":
                 yield f"event: error\ndata: {json.dumps({'message': '任务不存在'}, ensure_ascii=False)}\n\n"
@@ -816,7 +846,7 @@ async def stream_task(
                 return
             await asyncio.sleep(0.25)
 
-    return StreamingResponse(events(), media_type="text/event-stream", headers={"Cache-Control": "no-cache", "X-Accel-Buffering": "no"})
+    return StreamingResponse(events(), media_type="text/event-stream", headers={"Cache-Control": "no-store", "X-Accel-Buffering": "no"})
 
 
 @router.get("/v1/content-assessment/tasks", response_model=ContentAssessmentTaskHistoryListResponse)
@@ -1316,6 +1346,7 @@ async def run_topic_selection(
 @router.get("/v1/topic-selection/tasks/{task_id}/stream")
 async def stream_topic_selection_task(
     task_id: str,
+    request: Request,
     x_user_scope: str | None = Header(default=None, alias="X-User-Scope"),
     user_scope: str | None = Query(default=None),
 ) -> StreamingResponse:
@@ -1325,6 +1356,9 @@ async def stream_topic_selection_task(
     async def events():
         last_updated = ""
         while True:
+            if not await _stream_session_is_valid(request, scope):
+                yield f"event: auth_expired\ndata: {json.dumps({'message': '登录已失效，请重新登录'}, ensure_ascii=False)}\n\n"
+                return
             task = await repo.get(task_id, scope)
             if not task or task.get("task_type") != "智能选题":
                 yield f"event: error\ndata: {json.dumps({'message': '任务不存在'}, ensure_ascii=False)}\n\n"
@@ -1339,7 +1373,7 @@ async def stream_topic_selection_task(
                 return
             await asyncio.sleep(0.25)
 
-    return StreamingResponse(events(), media_type="text/event-stream", headers={"Cache-Control": "no-cache"})
+    return StreamingResponse(events(), media_type="text/event-stream", headers={"Cache-Control": "no-store", "X-Accel-Buffering": "no"})
 
 
 @router.get("/v1/topic-selection/tasks")

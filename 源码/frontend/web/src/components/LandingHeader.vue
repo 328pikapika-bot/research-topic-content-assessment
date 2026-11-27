@@ -66,7 +66,9 @@ function handleAuthSuccess(event: Event) {
 }
 function handleAuthLogout() { userName.value = ''; localAuthenticated.value = false; historyOpen.value = false; historyItems.value = [] }
 function handleLogin() { getAuthManager().showLoginModal() }
-function handleLogout() { getAuthManager().logout() }
+async function handleLogout() {
+  if (!(await getAuthManager().logout())) window.alert('服务器未能确认退出登录，请稍后重试。')
+}
 async function handleHistoryToggle() {
   if (!canUseAuthenticatedActions.value) {
     trackOutcome('platform_header_task_history', '历史任务', 'blocked', { reason: 'unauthenticated' })

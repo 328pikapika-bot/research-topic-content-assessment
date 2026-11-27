@@ -86,6 +86,7 @@ def test_valid_historical_report_keeps_frozen_name_despite_changed_input():
 
 
 def test_material_completion_remains_readable_while_eighteen_searches_wait(monkeypatch):
+    monkeypatch.setattr("app.agents.content_assessment.public_literature.supplement", AsyncMock())
     async def run():
         loop = asyncio.get_running_loop()
         loop.set_default_executor(ThreadPoolExecutor(max_workers=2))
